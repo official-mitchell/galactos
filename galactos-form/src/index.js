@@ -1,9 +1,11 @@
-/* 2026-11-03: form Worker. Emails submissions to a verified inbox. Not wired into the site (MAX-1027). */
+/* 2026-11-03: form Worker. Emails submissions to a verified inbox. Called by the final CTA form.
+   2026-12-07: allow https://www.galactos.io, the live origin. Redeploy with `npm run deploy`. */
 import { EmailMessage } from "cloudflare:email";
 import { createMimeMessage } from "mimetext";
 
 const ALLOWED_ORIGINS = [
 	"https://galactos.io",
+	"https://www.galactos.io",
 	"http://localhost:5173",
 	"http://localhost:8443",
 ];
