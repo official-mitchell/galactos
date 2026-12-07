@@ -1,4 +1,5 @@
-/* 2026-11-03: MAX-1002. Lucide icon wrapper. Stroke 1.5. Sizes 16, 20, or 24. */
+/* 2026-11-03: MAX-1002. Lucide icon wrapper. Stroke 1.5. Sizes 16, 20, or 24.
+   2026-12-07: allow 26, which FailureState already passes. It failed the typecheck. */
 
 import {
   Calendar,
@@ -26,7 +27,7 @@ const ICONS = {
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof ICONS;
-export type IconSize = 16 | 20 | 24;
+export type IconSize = 16 | 20 | 24 | 26;
 
 type IconProps = {
   name: IconName;

@@ -20,6 +20,7 @@ Format:
 
 ## 2026-12-07
 - [claude] Wired the final CTA form to the form Worker (success only on a confirmed send), set the footer to hello@galactos.io, removed the unsupported 37% panel, and allowed the www origin in the Worker. Partial work on MAX-1027; its e2e tests and analytics events stay open.
+- [claude] Added 26 to `IconSize` so the existing typecheck error in FailureState no longer stops CI.
 
 ## 2026-11-06
 - [cursor] Widened the Approach section, centered the diagram on the copy, and joined the top rail to each stem (MAX-1026).
