@@ -1,9 +1,11 @@
-/* 2026-11-03: form Worker. Emails submissions to a verified inbox. Not wired into the site (MAX-1027). */
+/* 2026-11-03: form Worker. Emails submissions to a verified inbox.
+   2026-12-07: allow https://www.galactos.io. Send from hello@galactos.io. */
 import { EmailMessage } from "cloudflare:email";
 import { createMimeMessage } from "mimetext";
 
 const ALLOWED_ORIGINS = [
 	"https://galactos.io",
+	"https://www.galactos.io",
 	"http://localhost:5173",
 	"http://localhost:8443",
 ];
@@ -43,14 +45,14 @@ export default {
 		if (!text) return reply({ ok: false, error: "Empty form" }, 400);
 
 		const msg = createMimeMessage();
-		msg.setSender({ name: "Galactos site", addr: "forms@galactos.io" });
+		msg.setSender({ name: "Galactos site", addr: "hello@galactos.io" });
 		msg.setRecipient(env.DESTINATION);
 		msg.setSubject("New galactos.io form submission");
 		msg.addMessage({ contentType: "text/plain", data: text });
 
 		try {
 			await env.SEND_EMAIL.send(
-				new EmailMessage("forms@galactos.io", env.DESTINATION, msg.asRaw())
+				new EmailMessage("hello@galactos.io", env.DESTINATION, msg.asRaw())
 			);
 		} catch {
 			return reply({ ok: false, error: "Could not send" }, 500);

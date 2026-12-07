@@ -18,6 +18,12 @@ Format:
 
 ---
 
+## 2026-12-07
+- [cursor] Replaced four new color literals with `var(--on-accent)` and `var(--shadow-sm)` so `lint:tokens` can pass. Allowed icon size 26 so FailureState typechecks.
+- [cursor] Final CTA posts to the form Worker and the footer uses hello@galactos.io. Worker source allows https://www.galactos.io and sends from hello@galactos.io (MAX-1027, partial). A direct Worker POST already returned ok.
+
+---
+
 ## 2026-11-06
 - [cursor] Widened the Approach section, centered the diagram on the copy, and joined the top rail to each stem (MAX-1026).
 - [cursor] MAX-1029 §10.1: prerender `/`, `/privacy`, and `/terms`; canonical sentence in meta, Open Graph, JSON-LD, and the footer; OG 1200×630, favicon, robots, sitemap, 404. Share preview and Search Console stay open.

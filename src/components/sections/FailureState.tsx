@@ -1,4 +1,5 @@
-/* 2026-11-05: Widened the copy column and enlarged the step cards, icons, and nodes.
+/* 2026-12-07: step-card shadow uses var(--shadow-sm) instead of a raw rgba.
+   2026-11-05: Widened the copy column and enlarged the step cards, icons, and nodes.
    2026-11-05: Rebuilt #section-divergence to match galactos-mock-component-success.png.
    Top: headline plus five step cards ending in the unresolved authoritative state.
    Bottom: “Component success is not evidence of end-to-end completion,” with reported vs verified lanes.
@@ -307,7 +308,7 @@ export function FailureState() {
           background: var(--surface-raised);
           border: 1px solid var(--border-default);
           border-radius: 8px;
-          box-shadow: 0 1px 2px rgba(15, 30, 46, 0.06);
+          box-shadow: var(--shadow-sm);
         }
         .dark .divergence__card { box-shadow: none; }
         .divergence__step--alert .divergence__card {

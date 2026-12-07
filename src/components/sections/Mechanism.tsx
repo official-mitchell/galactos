@@ -1,4 +1,5 @@
-/* 2026-11-05: Enlarged the local-success diagram: cards, icons, dashed joins, and the obligation circle.
+/* 2026-12-07: checkmark strokes use var(--on-accent) so lint:tokens passes.
+   2026-11-05: Enlarged the local-success diagram: cards, icons, dashed joins, and the obligation circle.
    2026-11-05: Rebuilt the diagram to match galactos-mock-section-3-local-success:
    seven local steps, all OK, dashed gaps, and an unresolved business obligation.
    2026-11-04: MAX-1014 starts the S3→S4 closing line on the shared seam x.
@@ -313,8 +314,8 @@ export function Mechanism() {
           content: "";
           width: 6px;
           height: 3px;
-          border-left: 1.5px solid #fff;
-          border-bottom: 1.5px solid #fff;
+          border-left: 1.5px solid var(--on-accent);
+          border-bottom: 1.5px solid var(--on-accent);
           transform: rotate(-45deg) translate(0, -1px);
         }
         .s3-gap {

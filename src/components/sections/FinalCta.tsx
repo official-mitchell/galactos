@@ -1,4 +1,5 @@
-/* 2026-11-06: MAX-1029 footer microline is CANONICAL_DEFINITION. Privacy and Terms link to real routes.
+/* 2026-12-07: form posts to the form Worker and shows success only after it confirms. Footer uses hello@galactos.io.
+   2026-11-06: MAX-1029 footer microline is CANONICAL_DEFINITION. Privacy and Terms link to real routes.
    2026-11-04: MAX-1014 S10→S11 band edge is 1px border-strong. No gradient.
    2026-11-04: MAX-1011 carries the CTA reader question and spine terminal seam from sections.ts.
    2026-11-03: MAX-998 raised font sizes under 12px to 12px.
@@ -6,6 +7,10 @@
 import React, { useState } from 'react';
 import { CANONICAL_DEFINITION } from '../../content/copy';
 import { storySectionProps } from '../../content/sections';
+
+const CONTACT_EMAIL = 'hello@galactos.io';
+const FORM_ENDPOINT =
+  import.meta.env.VITE_FORM_ENDPOINT || 'https://galactos-form.opatowsky77.workers.dev';
 
 /* ── Always-dark tokens ── */
 const P    = '#F8F6F3';
@@ -150,19 +155,37 @@ export function FinalCta() {
   const [workflow,  setWorkflow]  = useState('');
   const [distrust,  setDistrust]  = useState('');
   const [emailErr,  setEmailErr]  = useState('');
+  const [sending,   setSending]   = useState(false);
+  const [sendFailed, setSendFailed] = useState(false);
 
   function validateEmail(v: string) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (sending) return;
     if (!validateEmail(email)) {
       setEmailErr('Please enter a valid email address.');
       return;
     }
     setEmailErr('');
-    setSubmitted(true);
+    setSendFailed(false);
+    setSending(true);
+    try {
+      const response = await fetch(FORM_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, company, email, workflow, distrust }),
+      });
+      const result = await response.json();
+      if (!response.ok || result.ok !== true) throw new Error('Form was not accepted');
+      setSubmitted(true);
+    } catch {
+      setSendFailed(true);
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -238,7 +261,7 @@ export function FinalCta() {
 
             {/* Inline form — expands on click */}
             <div style={{
-              maxHeight: formOpen ? 640 : 0,
+              maxHeight: formOpen ? 820 : 0,
               overflow: 'hidden',
               transition: 'max-height 420ms cubic-bezier(0.4,0,0.2,1)',
             }}>
@@ -274,10 +297,20 @@ export function FinalCta() {
                       value={distrust} onChange={setDistrust}
                       multiline rows={3}
                     />
+                    {sendFailed && (
+                      <p role="alert" style={{
+                        fontFamily: 'var(--font-body)', fontSize: 13, lineHeight: 1.5,
+                        color: P85, margin: '0 0 14px',
+                      }}>
+                        Your message did not send. Try again, or email{' '}
+                        <a href={`mailto:${CONTACT_EMAIL}`} style={{ color: P }}>{CONTACT_EMAIL}</a>.
+                      </p>
+                    )}
                     {/* Form actions */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: 20, marginTop: 4 }}>
                       <button
                         type="submit"
+                        disabled={sending}
                         style={{
                           fontFamily: 'var(--font-body)', fontWeight: 600,
                           fontSize: 13, letterSpacing: '0.04em',
@@ -289,7 +322,7 @@ export function FinalCta() {
                         onMouseEnter={e => { (e.currentTarget as HTMLElement).style.backgroundColor = P10; }}
                         onMouseLeave={e => { (e.currentTarget as HTMLElement).style.backgroundColor = 'transparent'; }}
                       >
-                        Send
+                        {sending ? 'Sending…' : 'Send'}
                       </button>
                       <button
                         type="button"
@@ -389,7 +422,7 @@ export function SiteFooter() {
 
           {/* Right: contact + links */}
           <div className="footer-links">
-            <a href="mailto:hello@galactos.example" style={{
+            <a href={`mailto:${CONTACT_EMAIL}`} style={{
               display: 'block', fontFamily: 'var(--font-body)', fontWeight: 400,
               fontSize: 13, color: P55,
               textDecoration: 'none', marginBottom: 14,
@@ -398,7 +431,7 @@ export function SiteFooter() {
               onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = P85; }}
               onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = P55; }}
             >
-              hello@galactos.example
+              {CONTACT_EMAIL}
             </a>
             <div style={{ display: 'flex', gap: 20 }}>
               {([['Privacy', '/privacy'], ['Terms', '/terms']] as const).map(([label, href]) => (

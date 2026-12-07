@@ -1,4 +1,5 @@
-/* 2026-11-05: legend row under the plates removed.
+/* 2026-12-07: mark glyph uses var(--on-accent) so lint:tokens passes.
+   2026-11-05: legend row under the plates removed.
    2026-11-05: MAX-1021 visual target is galactos-mock-show-proof.png.
    Cards show a domain subtitle, a status rail, and a tinted Actual row.
    2026-11-05: MAX-1021 §6.2. Plates share REPORTED / ACTUAL / VERIFIED.
@@ -135,7 +136,7 @@ function SpecimenRow({
             height: 16,
             borderRadius: '50%',
             background: color,
-            color: '#fff',
+            color: 'var(--on-accent)',
             fontSize: 10,
             lineHeight: '16px',
             textAlign: 'center',
