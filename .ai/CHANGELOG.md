@@ -20,7 +20,7 @@ Format:
 ---
 
 ## 2026-12-08
-- [cursor] MAX-1562 removed the 37% panel from Recognition. MAX-1279 added a hidden form trap and Worker rejection plus a per-IP rate limit. Canonical host, privacy copy, Worker redeploy, and the public email stay with the owner.
+- [cursor] MAX-1562 removed the 37% panel from Recognition. MAX-1279 added a hidden form trap. The Worker rate limit uses Cloudflare's shared binding, not memory inside one instance. Canonical host, privacy copy, Worker redeploy, and the public email stay with the owner.
 
 ## 2026-12-07
 - [cursor] Replaced four new color literals with `var(--on-accent)` and `var(--shadow-sm)` so `lint:tokens` can pass. Allowed icon size 26 so FailureState typechecks.
