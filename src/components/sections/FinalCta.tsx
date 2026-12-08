@@ -1,4 +1,5 @@
-/* 2026-12-07: form posts to the form Worker and shows success only after it confirms. Footer uses hello@galactos.io.
+/* 2026-12-08: MAX-1279 hidden spam-trap field. A filled trap is not submitted as a real message.
+   2026-12-07: form posts to the form Worker and shows success only after it confirms. Footer uses hello@galactos.io.
    2026-11-06: MAX-1029 footer microline is CANONICAL_DEFINITION. Privacy and Terms link to real routes.
    2026-11-04: MAX-1014 S10→S11 band edge is 1px border-strong. No gradient.
    2026-11-04: MAX-1011 carries the CTA reader question and spine terminal seam from sections.ts.
@@ -157,6 +158,7 @@ export function FinalCta() {
   const [emailErr,  setEmailErr]  = useState('');
   const [sending,   setSending]   = useState(false);
   const [sendFailed, setSendFailed] = useState(false);
+  const [trap, setTrap] = useState('');
 
   function validateEmail(v: string) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
@@ -176,7 +178,7 @@ export function FinalCta() {
       const response = await fetch(FORM_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, company, email, workflow, distrust }),
+        body: JSON.stringify({ name, company, email, workflow, distrust, company_website: trap }),
       });
       const result = await response.json();
       if (!response.ok || result.ok !== true) throw new Error('Form was not accepted');
@@ -278,6 +280,18 @@ export function FinalCta() {
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} noValidate>
+                    <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', height: 0, overflow: 'hidden' }}>
+                      <label htmlFor="company_website">Company website</label>
+                      <input
+                        id="company_website"
+                        name="company_website"
+                        type="text"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        value={trap}
+                        onChange={(event) => setTrap(event.target.value)}
+                      />
+                    </div>
                     <div className="s11-form-grid">
                       <Field id="f-name" label="Name" value={name} onChange={setName} />
                       <Field id="f-company" label="Company" value={company} onChange={setCompany} />

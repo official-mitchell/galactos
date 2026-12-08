@@ -1,4 +1,5 @@
-/* 2026-11-05: Meter and accordion waits are 3× slower. The list reserves the tallest open card so the page below does not move.
+/* 2026-12-08: MAX-1562 removed the 37% panel. The cited source does not contain that figure.
+   2026-11-05: Meter and accordion waits are 3× slower. The list reserves the tallest open card so the page below does not move.
    2026-11-05: MAX-1022 rebuilt to galactos-mock-recognition.png.
    Accordions open and close from top to bottom. The meter draws across three checks to the outcome X.
    Both motions share one loop. Reduced motion and ?motion=final hold the first card open and the meter complete.
@@ -155,11 +156,6 @@ function Meter({ step }: { step: number }) {
           )
         })}
       </ol>
-      <div className="recognition-stat">
-        <p className="recognition-stat__value">37%</p>
-        <p className="text-body">of AI-enabled customer service workflows had a material mismatch.</p>
-        <p className="text-label">Consumer study · 2025</p>
-      </div>
     </div>
   )
 }
@@ -393,27 +389,6 @@ export function Recognition() {
         .recognition-meter li[data-on="true"][data-mark="divergence"] .recognition-meter__label {
           color: var(--accent-divergence);
         }
-        .recognition-stat {
-          display: grid;
-          grid-template-columns: auto 1fr;
-          gap: 8px 16px;
-          margin-top: 22px;
-          padding-top: 16px;
-          border-top: 1px solid var(--border-default);
-          align-items: center;
-        }
-        .recognition-stat__value {
-          margin: 0;
-          font-family: var(--font-display);
-          font-weight: 700;
-          font-size: 48px;
-          line-height: 0.95;
-          letter-spacing: -0.03em;
-          color: var(--text-primary);
-          grid-row: 1 / span 2;
-        }
-        .recognition-stat .text-body { margin: 0; max-width: 24ch; font-size: 14px; }
-        .recognition-stat .text-label { margin: 0; color: var(--text-muted); grid-column: 2; }
         .recognition-list { display: flex; flex-direction: column; gap: 12px; }
         .recognition-card {
           border: 1px solid var(--border-default);

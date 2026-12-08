@@ -1,4 +1,5 @@
 <!-- Created 2026-11-03: add-only dated log of agent revisions. Newest date first.
+     2026-12-08: Logged Release 0 removal of the 37% panel and the form spam trap.
      2026-11-03: MAX-998 type-scale bullet.
      2026-11-03: MAX-1003 dark mode wiring bullet.
      2026-11-03: MAX-994 dev-only preview bar and style guide.
@@ -17,6 +18,9 @@ Format:
 ```
 
 ---
+
+## 2026-12-08
+- [cursor] MAX-1562 removed the 37% panel from Recognition. MAX-1279 added a hidden form trap and Worker rejection plus a per-IP rate limit. Canonical host, privacy copy, Worker redeploy, and the public email stay with the owner.
 
 ## 2026-12-07
 - [cursor] Replaced four new color literals with `var(--on-accent)` and `var(--shadow-sm)` so `lint:tokens` can pass. Allowed icon size 26 so FailureState typechecks.
