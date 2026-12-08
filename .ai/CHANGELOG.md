@@ -1,4 +1,5 @@
 <!-- Created 2026-11-03: add-only dated log of agent revisions. Newest date first.
+     2026-12-07: Logged the Content Architecture v2 checklist in instructions/prd.
      2026-11-03: MAX-998 type-scale bullet.
      2026-11-03: MAX-1003 dark mode wiring bullet.
      2026-11-03: MAX-994 dev-only preview bar and style guide.
@@ -19,6 +20,7 @@ Format:
 ---
 
 ## 2026-12-07
+- [cursor] Added `instructions/prd/galactos-content-architecture-v2-build-checklist.md` (brief, page copy, layouts, pass criteria for the content rework).
 - [cursor] Replaced four new color literals with `var(--on-accent)` and `var(--shadow-sm)` so `lint:tokens` can pass. Allowed icon size 26 so FailureState typechecks.
 - [cursor] Final CTA posts to the form Worker and the footer uses hello@galactos.io. Worker source allows https://www.galactos.io and sends from hello@galactos.io (MAX-1027, partial). A direct Worker POST already returned ok.
 
