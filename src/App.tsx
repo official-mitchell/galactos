@@ -9,10 +9,8 @@
    2026-11-03: MAX-996 honors ?mode= and hides the preview bar when ?shot=1. setMode events stay in dev.
    2026-11-04: MAX-1006 marks main with data-anim so final and reduced captures share one settled state.
    2026-11-04: MAX-1013. Main is the skip-to-content target. */
-import React, { useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { SiteHeader } from './components/shell/SiteHeader';
-import { Spine } from './components/shell/Spine';
-import { Seams } from './components/shell/Seams';
 import { Hero } from './components/sections/Hero';
 import { CaseSection } from './components/sections/CaseSection';
 import { Recognition } from './components/sections/Recognition';
@@ -24,7 +22,8 @@ import { FinalCta } from './components/sections/FinalCta';
 import { SiteFooter } from './components/shell/SiteFooter';
 import { LegalPage } from './components/LegalPage';
 import { StyleGuide } from './components/StyleGuide';
-import { MotionLab } from './motion/MotionLab';
+
+const PageTrace = lazy(() => import('./components/shell/PageTrace').then((mod) => ({ default: mod.PageTrace })));
 
 type Page = 'landing' | 'styleguide';
 
@@ -67,6 +66,8 @@ export default function App({ initialPath = '/' }: { initialPath?: string }) {
     typeof window !== 'undefined' ? getInitialPage() : 'landing'
   );
   const [showLab, setShowLab] = useState(false);
+  const [trace, setTrace] = useState(false);
+  const [Lab, setLab] = useState<React.ComponentType | null>(null);
   useEffect(() => {
     const on = new URLSearchParams(window.location.search).get('fixture') === 'motion';
     setShowLab(on);
@@ -95,6 +96,25 @@ export default function App({ initialPath = '/' }: { initialPath?: string }) {
     window.addEventListener('galactos:set-mode', onMode);
     return () => window.removeEventListener('galactos:set-mode', onMode);
   }, []);
+
+  useEffect(() => {
+    let cancel = false
+    const start = () => { if (!cancel) setTrace(true) }
+    const idle = window.requestIdleCallback?.(start, { timeout: 2000 })
+    const timer = idle == null ? window.setTimeout(start, 1) : 0
+    return () => {
+      cancel = true
+      if (idle != null) window.cancelIdleCallback?.(idle)
+      if (timer) window.clearTimeout(timer)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!showLab) return
+    let cancel = false
+    void import('./motion/MotionLab').then((mod) => { if (!cancel) setLab(() => mod.MotionLab) })
+    return () => { cancel = true }
+  }, [showLab])
 
   /* System preference */
   useEffect(() => {
@@ -144,11 +164,10 @@ export default function App({ initialPath = '/' }: { initialPath?: string }) {
       ) : (
         /* Landing page with real site header */
         <div className="page-frame">
-          <Spine />
-          <Seams />
+          {trace ? <Suspense fallback={null}><PageTrace /></Suspense> : null}
           <SiteHeader isDark={isDark} onToggleMode={() => setIsDark(d => !d)} />
           <main id="content" data-anim="page">
-            {showLab ? <MotionLab /> : null}
+            {Lab ? <Lab /> : null}
             <Hero />
             <CaseSection />
             <Recognition />
