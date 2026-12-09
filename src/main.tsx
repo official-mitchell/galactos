@@ -13,6 +13,7 @@ async function boot() {
   if (import.meta.env.DEV) {
     const source = window.__galactosThemeSource
     if (source === 'stored' || source === 'system') console.log(source)
+    await import('./motion/register')
     const { installGalactosHarness } = await import('./harness/devBridge')
     installGalactosHarness()
   }

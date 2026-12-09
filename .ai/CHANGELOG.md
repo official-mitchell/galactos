@@ -22,7 +22,7 @@ Format:
 ## 2026-12-09
 - [cursor] Replaced the landing page with the v2 static sections: hook, case, recognition, deliverables, failure map, method, engagement, invitation. Trust stays off the page. MAX-1520, MAX-1521, MAX-1543–MAX-1551 except MAX-1550.
 - [cursor] Hero nodes name pass and fail in text. The deliverables table scrolls inside itself on a narrow screen. DrawSVG and MotionPath no longer load with the first page.
-- [cursor] The scroll trace loads after the first paint so its animation code is not in the first script.
+- [cursor] The scroll trace loads after the first paint so its animation code is not in the first script. Development still registers that code before the first render so the pause check can reach it.
 
 ## 2026-12-08
 - [cursor] Recorded the v2 content order in the execution plan. Official address is https://galactos.io. The section issues already existed; the working order is on MAX-1521.
