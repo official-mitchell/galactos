@@ -1,4 +1,5 @@
-/* 2026-11-04: MAX-1013. Anchor crawl plus a keyboard path through the header and mobile menu. */
+/* 2026-12-09: the CTA height check polls, because React replaces the prerendered header shortly after load.
+   2026-11-04: MAX-1013. Anchor crawl plus a keyboard path through the header and mobile menu. */
 import { expect, test } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
@@ -62,8 +63,7 @@ test('mobile menu traps focus, Escape closes, and the CTA stays visible', async 
   const header = page.locator('header')
   const cta = header.getByRole('link', { name: 'Walk me through the workflow' })
   await expect(cta).toBeVisible()
-  const box = await cta.boundingBox()
-  expect(box && box.height).toBeGreaterThanOrEqual(44)
+  await expect.poll(async () => (await cta.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44)
 
   await header.getByRole('button', { name: 'Open menu' }).focus()
   await page.keyboard.press('Enter')
