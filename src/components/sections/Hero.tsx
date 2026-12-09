@@ -80,18 +80,12 @@ export function Hero() {
               <li
                 key={node.id}
                 className={node.mark === 'bad' ? 'hero-card hero-card-divergence' : 'hero-card hero-card-success'}
+                aria-label={node.mark === 'bad' ? `${node.label}, failed` : `${node.label}, passed`}
                 style={{ minWidth: 0 }}
               >
-                <span
-                  aria-hidden="true"
-                  style={{
-                    display: 'inline-block',
-                    width: 12,
-                    height: 12,
-                    borderRadius: 999,
-                    background: node.mark === 'bad' ? 'var(--accent-divergence)' : 'var(--accent-success)',
-                  }}
-                />
+                <span aria-hidden="true" style={{ color: node.mark === 'bad' ? 'var(--accent-divergence)' : 'var(--accent-success)' }}>
+                  {node.mark === 'bad' ? '×' : '●'}
+                </span>
                 <span className={node.mark === 'bad' ? 'hero-card-highlight' : 'hero-card-title'}>{node.label}</span>
               </li>
             ))}

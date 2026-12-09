@@ -51,7 +51,8 @@ export function Deliverables() {
         >
           {SAMPLE}
         </pre>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <div style={{ overflowX: 'auto' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 520 }}>
           <caption className="text-label" style={{ textAlign: 'left', marginBottom: 8 }}>
             What the diagnostic includes, and what the optional sprint adds
           </caption>
@@ -76,6 +77,7 @@ export function Deliverables() {
             ))}
           </tbody>
         </table>
+        </div>
         <p className="text-body" style={{ marginTop: 28, maxWidth: 680 }}>
           <strong>“Our team and eval tools already do this.”</strong> They may. Eval tools run tests. Someone still has to decide what done means for your business and which record proves it. If your team can already show that, you don't need us.
         </p>
