@@ -1,4 +1,5 @@
 <!-- Created 2026-11-03: Linear-backed execution order for Galactos (P-MAX-21).
+     2026-12-08: Added the v2 content releases. Official address is https://galactos.io.
      2026-11-03: Owner closed the Phase 1 gate. Visual target is the four mocks named below plus Dev Mode file iGhSTY4TzNtuGE3rDQNO3C node 1:3. MAX-994–996 are unblocked.
      2026-11-03: Added the parallel execution waves (Phase 1 infra through Phase 10) under "Parallel execution". -->
 
@@ -161,8 +162,27 @@ The first pair to start is MAX-994 and MAX-995.
 4. After file changes, append a line to [CHANGELOG.md](./CHANGELOG.md).
 5. Prefer existing checklist source named on issues: `galactos-implementation-checklist.md` (project doc path `claude/galactos-implementation-checklist.md` in Linear). If that file is not in this repo yet, do not invent a replacement checklist—port or link it as part of Phase 0/1 work.
 
+## v2 content (current)
+
+The old phase list above stays as history. New homepage work follows the Content Architecture v2 checklist and these Linear parents. One branch for the static nine-section page. Do not mix that rewrite with motion or the method page.
+
+Official address, decided 2026-12-08: `https://galactos.io`. Sitemap, robots, and the `SITE_ORIGIN` default already use it. Redirecting `www.galactos.io` is a host setting, tracked on [MAX-1564](https://linear.app/maximus-automaton/issue/MAX-1564). It does not block the rewrite. Redeploying the form Worker stays [MAX-1563](https://linear.app/maximus-automaton/issue/MAX-1563).
+
+| Order | Issue | What |
+| --- | --- | --- |
+| 0 | [MAX-1519](https://linear.app/maximus-automaton/issue/MAX-1519) | Live fixes. Code from PR 3 is on main. Owner steps remain. |
+| 1 | [MAX-1520](https://linear.app/maximus-automaton/issue/MAX-1520) | Groundwork: section ids, header, spine, tests, case file, copy file |
+| 2 | [MAX-1521](https://linear.app/maximus-automaton/issue/MAX-1521) | Nine sections, static, in the order on that issue |
+| 3 | [MAX-1522](https://linear.app/maximus-automaton/issue/MAX-1522) | Owner decisions. Do not invent the bio or the "what we need" lines. |
+| 4 | [MAX-1523](https://linear.app/maximus-automaton/issue/MAX-1523) | Checks and measurement, including the three e2e tests that fail on the current page |
+| 5 | [MAX-1524](https://linear.app/maximus-automaton/issue/MAX-1524) | Motion, after the words |
+| 6 | [MAX-1525](https://linear.app/maximus-automaton/issue/MAX-1525) | Method page and sample handoff |
+
+Section order on MAX-1521: Hook, One case, Recognition, Deliverables, Failure map, Method, Engagement, Trust, Invitation. Leave Trust out until the bio exists. Leave the Engagement "what we need" lines out until those answers exist.
+
 ## Changelog (this file)
 
+- 2026-12-08: v2 content order recorded. Official address is https://galactos.io. PR 3 is on main.
 - 2026-11-05: Phase 8 closed. MAX-1023, MAX-1024, and MAX-1025 marked Done. Mock compare and owner visual sign-off stay open.
 - 2026-11-05: Phase 7 implementation closed against galactos-mock-recognition.png. Owner visual sign-off stays open.
 - 2026-11-05: Owner overrode the Phase 7 gate. Phase 8 Act IV started: MAX-1023, MAX-1024, MAX-1025.
