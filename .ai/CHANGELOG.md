@@ -20,7 +20,6 @@ Format:
 ---
 
 ## 2026-12-09
-- [cursor] The mobile menu test polls the CTA height, since React now swaps in the header slightly after load.
 - [cursor] First render runs in a transition so React yields. CI Lighthouse found a 255 ms task against a 200 ms limit; locally the longest task is now 72 ms or less.
 - [cursor] Replaced the landing page with the v2 static sections: hook, case, recognition, deliverables, failure map, method, engagement, invitation. Trust stays off the page. MAX-1520, MAX-1521, MAX-1543–MAX-1551 except MAX-1550.
 - [cursor] Hero nodes name pass and fail in text. The deliverables table scrolls inside itself on a narrow screen. DrawSVG and MotionPath no longer load with the first page.
