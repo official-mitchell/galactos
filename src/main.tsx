@@ -1,5 +1,4 @@
-/* 2026-12-09: first render runs in a transition so React yields and no single task passes 200 ms on a slow runner.
-   2026-12-09: GSAP registers from PageTrace, after the first paint.
+/* 2026-12-09: GSAP registers from PageTrace, after the first paint.
    2026-11-03: app entry. Styles live in src/styles (MAX-993).
    2026-11-03: MAX-996 installs the dev-only capture bridge before first render.
    2026-11-03: MAX-1003 logs theme source (stored|system) in dev only.
@@ -19,14 +18,11 @@ async function boot() {
     installGalactosHarness()
   }
   captureWebVitals()
-  const root = ReactDOM.createRoot(document.getElementById('root')!)
-  React.startTransition(() => {
-    root.render(
-      <React.StrictMode>
-        <App />
-      </React.StrictMode>,
-    )
-  })
+  ReactDOM.createRoot(document.getElementById('root')!).render(
+    <React.StrictMode>
+      <App />
+    </React.StrictMode>,
+  )
 }
 
 void boot()
