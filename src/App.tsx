@@ -1,4 +1,5 @@
-/* 2026-11-06: MAX-1029 renders /privacy and /terms from the URL.
+/* 2026-12-09: v2 landing mounts eight sections. Trust, Failure state, Mechanism, New standard, and Cross-domain stay in the repo and off the page.
+   2026-11-06: MAX-1029 renders /privacy and /terms from the URL.
    2026-11-04: MAX-1014 mounts scroll seams beside the spine.
    2026-11-04: MAX-1012 mounts the scroll spine on the landing page only.
    2026-11-03: MAX-998 raised font sizes under 12px to 12px.
@@ -13,15 +14,12 @@ import { SiteHeader } from './components/shell/SiteHeader';
 import { Spine } from './components/shell/Spine';
 import { Seams } from './components/shell/Seams';
 import { Hero } from './components/sections/Hero';
-import { FailureState } from './components/sections/FailureState';
-import { Mechanism } from './components/sections/Mechanism';
-import { NewStandard } from './components/sections/NewStandard';
-import { CrossDomain } from './components/sections/CrossDomain';
+import { CaseSection } from './components/sections/CaseSection';
 import { Recognition } from './components/sections/Recognition';
-import { Intervention } from './components/sections/Intervention';
-import { Outputs } from './components/sections/Outputs';
+import { Deliverables } from './components/sections/Deliverables';
+import { FailureMap } from './components/sections/FailureMap';
 import { Method } from './components/sections/Method';
-import { Credibility } from './components/sections/Credibility';
+import { Engagement } from './components/sections/Engagement';
 import { FinalCta } from './components/sections/FinalCta';
 import { SiteFooter } from './components/shell/SiteFooter';
 import { LegalPage } from './components/LegalPage';
@@ -152,15 +150,12 @@ export default function App({ initialPath = '/' }: { initialPath?: string }) {
           <main id="content" data-anim="page">
             {showLab ? <MotionLab /> : null}
             <Hero />
-            <FailureState />
-            <Mechanism />
-            <NewStandard />
-            <CrossDomain />
+            <CaseSection />
             <Recognition />
-            <Intervention />
-            <Outputs />
+            <Deliverables />
+            <FailureMap />
             <Method />
-            <Credibility />
+            <Engagement />
             <FinalCta />
           </main>
           <SiteFooter />

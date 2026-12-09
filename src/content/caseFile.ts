@@ -1,10 +1,17 @@
-/* 2026-11-03: MAX-1001 single case file.
+/* 2026-12-09: five-step refund case for section 2. pending is neither success nor failure.
+   2026-11-03: MAX-1001 single case file.
    2026-11-03: no invented trace id. Times are milliseconds. */
 
-export type CaseStepStatus = 'completed' | 'ok' | 'closed' | 'not-completed' | 'divergence'
+export type CaseStepStatus = 'completed' | 'ok' | 'closed' | 'not-completed' | 'divergence' | 'pending'
+
+export type CaseResult = 'confirmed' | 'pending' | 'failed' | 'wrong'
 
 export type CaseStep = {
   id: string
+  step: string
+  reported: string
+  actual: string
+  result: CaseResult
   system: string
   action: string
   detail: string
@@ -15,55 +22,73 @@ export type CaseStep = {
 
 export const caseFile = {
   trace: {
-    caseId: '2026-CS-004821',
+    caseId: 'illustrative-cancel-refund',
     started: '2026-01-02T09:14:33Z',
-    observer: 'galactos-verifier-v2',
+    observer: 'illustrative',
   },
-  amount: '$48.00',
-  renewalDate: '2026-02-02',
   steps: [
     {
-      id: 'step-intent',
+      id: 'request-read',
+      step: 'Request read',
+      reported: 'Cancel and refund',
+      actual: 'Confirmed: read correctly',
+      result: 'confirmed',
       system: 'CONVERSATION',
-      action: 'Request understood.',
-      detail: 'Customer asks to cancel and refund.',
+      action: 'Request read.',
+      detail: 'Cancel and refund.',
       tMs: 0,
       tag: null,
-      status: 'completed',
+      status: 'ok',
     },
     {
-      id: 'step-policy',
+      id: 'policy-check',
+      step: 'Policy check',
+      reported: 'Eligible',
+      actual: 'Confirmed: right rule',
+      result: 'confirmed',
       system: 'POLICY',
-      action: 'Policy retrieved.',
-      detail: 'Policy lookup returned the cancellation rule.',
-      tMs: 142,
+      action: 'Policy check.',
+      detail: 'Eligible.',
+      tMs: 1300,
       tag: null,
       status: 'ok',
     },
     {
-      id: 'step-payment',
+      id: 'refund-call',
+      step: 'Refund call',
+      reported: 'HTTP 200',
+      actual: 'Pending: not yet settled',
+      result: 'pending',
       system: 'PAYMENT API',
-      action: 'Refund action accepted.',
-      detail: 'Payment API returned 200. Amount is the case amount.',
-      tMs: 388,
-      tag: '200 OK',
-      status: 'ok',
+      action: 'Refund call.',
+      detail: 'HTTP 200.',
+      tMs: 4000,
+      tag: '200',
+      status: 'pending',
     },
     {
-      id: 'step-ticket',
-      system: 'SUPPORT SYSTEM',
-      action: 'Ticket closed.',
-      detail: 'Support ticket marked closed.',
-      tMs: 640,
-      tag: 'Case closed',
-      status: 'closed',
+      id: 'cancel-call',
+      step: 'Cancel call',
+      reported: 'Accepted',
+      actual: 'Failed: never applied',
+      result: 'failed',
+      system: 'SUBSCRIPTION',
+      action: 'Cancel call.',
+      detail: 'Accepted, never applied.',
+      tMs: 5200,
+      tag: null,
+      status: 'divergence',
     },
     {
-      id: 'step-subscription',
-      system: 'SUBSCRIPTION AUTHORITY',
-      action: 'Subscription still active.',
-      detail: 'Next renewal still scheduled.',
-      tMs: 640,
+      id: 'help-desk',
+      step: 'Help desk',
+      reported: 'Ticket resolved',
+      actual: 'Wrong: customer will be charged again',
+      result: 'wrong',
+      system: 'SUPPORT',
+      action: 'Help desk.',
+      detail: 'Ticket resolved.',
+      tMs: 6100,
       tag: null,
       status: 'divergence',
     },

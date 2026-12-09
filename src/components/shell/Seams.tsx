@@ -1,5 +1,5 @@
-/* 2026-11-04: MAX-1014 seam lines. Hero→S2 is a dashed drop scrubbed with scroll.
-   S3→S4 is a closing line with an arrow. Both end on the paired data-seam-end anchor.
+/* 2026-12-09: the s3-s4 seam left with the retired sections. Hero still drops into the case.
+   2026-11-04: MAX-1014 seam lines. Hero→S2 is a dashed drop scrubbed with scroll.
    Band edges stay in CSS (1px border-strong, no gradient). */
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
@@ -20,7 +20,6 @@ type SeamBox = {
 
 const PAIRS: { id: string; kind: SeamKind }[] = [
   { id: 'hero-s2', kind: 'dashed' },
-  { id: 's3-s4', kind: 'arrow' },
 ]
 
 function measure(root: HTMLElement): SeamBox[] {

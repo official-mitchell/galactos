@@ -1,4 +1,5 @@
-/* 2026-11-03: MAX-998 raised font sizes under 12px to 12px.
+/* 2026-12-09: nav is Deliverables, Method, Engagement. CTA matches the hero button.
+   2026-11-03: MAX-998 raised font sizes under 12px to 12px.
    2026-11-03: decomposed from the Figma Make landing export into the root app (MAX-993).
    2026-11-04: MAX-1013. Anchors come from sections.ts. Scroll border, skip link,
    mobile focus trap, and nav_click.
@@ -14,9 +15,9 @@ interface SiteHeaderProps {
 }
 
 const NAV_LINKS: { label: string; key: NavAnchorKey }[] = [
-  { label: 'Diagnostic', key: 'diagnostic' },
+  { label: 'Deliverables', key: 'deliverables' },
   { label: 'Method', key: 'method' },
-  { label: 'About', key: 'about' },
+  { label: 'Engagement', key: 'engagement' },
 ];
 
 function focusableIn(root: HTMLElement): HTMLElement[] {
@@ -134,7 +135,7 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
         justifyContent: 'center',
       }}
     >
-      Audit Your Workflow
+      Walk me through the workflow
     </a>
   );
 

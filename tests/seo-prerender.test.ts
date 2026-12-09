@@ -29,15 +29,12 @@ test('canonical definition is identical in meta, Open Graph, JSON-LD, and the vi
 test('view-source of / contains the H1 and each section headline', () => {
   const phrases = [
     'Your AI workflow can say',
-    'Every component can report success while the workflow still fails.',
-    'Component success is not evidence of end-to-end completion.',
-    '“Done” has two meanings.',
-    'This problem appears anywhere AI crosses systems.',
-    'When this becomes a Galactos problem.',
-    'The AI Workflow Reliability Diagnostic.',
-    'What you leave with.',
+    'Every step passed. The subscription is still active.',
+    'Any one of these is reason to check.',
+    'A definition of done, and the evidence for every gap.',
+    "Six ways a finished workflow isn't finished.",
     'Follow the business outcome, not the green checks.',
-    'One business outcome',
+    'One workflow. Diagnose it, then fix it if you choose.',
     "Have a workflow you don't completely trust?",
   ]
   const visible = home

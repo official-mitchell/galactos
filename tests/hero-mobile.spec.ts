@@ -24,6 +24,6 @@ test('hero copy and diagram stay readable at 390', async ({ page }) => {
     const clipped = await card.evaluate((el) => el.scrollWidth - el.clientWidth)
     expect(clipped).toBeLessThanOrEqual(1)
   }
-  await expect(hero.locator('.hero-card-highlight')).toHaveText(/Subscription still active/)
+  await expect(hero.locator('.hero-card-highlight')).toHaveText(/outcome/)
   await expect(hero.locator('.hero-steps')).toBeHidden()
 })

@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
 
 const widths = ['1440x900-light', '768x1024-light', '390x844-light'] as const
 
-const pairs = ['hero-s2', 's3-s4'] as const
+const pairs = ['hero-s2'] as const
 
 async function ready(page: import('@playwright/test').Page) {
   await page.waitForFunction(() => document.documentElement.dataset.galactosReady === 'true')
@@ -30,24 +30,18 @@ test('seam start and end share an x', async ({ page }, testInfo) => {
   }
 })
 
-test('hero drop is dashed and S3 closes with an arrow', async ({ page }, testInfo) => {
+test('hero drop is dashed', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== '1440x900-light', 'One viewport checks the line paint.')
   await page.goto('/?motion=final')
   await ready(page)
   await page.waitForFunction(() => document.querySelector('[data-seam-line="hero-s2"]')?.getAttribute('data-seam-drawn') === 'true')
-  await page.waitForFunction(() => document.querySelector('[data-seam-line="s3-s4"]')?.getAttribute('data-seam-drawn') === 'true')
 
-  const paint = await page.evaluate(() => {
+  const dash = await page.evaluate(() => {
     const dashed = document.querySelector<SVGLineElement>('[data-seam-line="hero-s2"] line')
-    const arrow = document.querySelector<SVGLineElement>('[data-seam-line="s3-s4"] line')
-    return {
-      dash: dashed ? getComputedStyle(dashed).strokeDasharray : '',
-      marker: arrow?.getAttribute('marker-end') ?? '',
-    }
+    return dashed ? getComputedStyle(dashed).strokeDasharray : ''
   })
-  expect(paint.dash).not.toBe('none')
-  expect(paint.dash).not.toBe('')
-  expect(paint.marker).toContain('seam-arrow')
+  expect(dash).not.toBe('none')
+  expect(dash).not.toBe('')
 })
 
 test('S7 and S11 band edges are 1px border-strong', async ({ page }, testInfo) => {
@@ -61,7 +55,7 @@ test('S7 and S11 band edges are 1px border-strong', async ({ page }, testInfo) =
     document.body.appendChild(probe)
     const expected = getComputedStyle(probe).borderTopColor
     probe.remove()
-    return ['section-intervention', 'section-cta'].map((id) => {
+    return ['section-engagement', 'section-cta'].map((id) => {
       const section = document.getElementById(id)
       if (!section) return { id, ok: false }
       const style = getComputedStyle(section)

@@ -29,5 +29,5 @@ test('text stays visible when JavaScript is off', async ({ page }) => {
     }
   })
   expect(shell).toEqual({ bodyHidden: false, rootHidden: false })
-  await expect(page.locator('main')).toContainText('Galactos investigates consequential')
+  await expect(page.locator('main')).toContainText('Galactos checks whether one critical workflow')
 })

@@ -20,8 +20,8 @@ export const evidenceLedger: EvidenceRecord[] = [
   {
     id: 'E1',
     status: 'OK',
-    kind: 'RESEARCH · 2025',
-    label: 'A customer-service benchmark scores the agent on the final data state, not the conversation.',
+    kind: 'RESEARCH · 2024',
+    label: 'The τ-bench agent benchmark scores agents by the final database state, not the conversation.',
     href: 'https://arxiv.org/abs/2406.12045',
     sectionId: 'section-standard',
   },

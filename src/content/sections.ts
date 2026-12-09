@@ -1,4 +1,5 @@
-/* 2026-11-05: S10 label is Approach. DOM id stays section-credibility.
+/* 2026-12-09: v2 page order. Eight sections. Trust stays out until the bio exists.
+   2026-11-05: S10 label is Approach. DOM id stays section-credibility.
    2026-11-03: single source of section anchors. DOM ids still match the Make export until the revamp.
    2026-11-04: MAX-1011 readerQuestion and seam on each section. Owner read-through stays unsigned.
    2026-11-04: MAX-1013 nav labels resolve through navAnchors (S7, S9, S10, S11, S4). */
@@ -22,102 +23,74 @@ export const bannedProductPagePatterns = [
   'pricing-card styling',
 ] as const
 
-/** Checklist §1.1 and §4.1. `id` is the current anchor; do not invent new hashes until shell nav is rebuilt. */
+/** Content Architecture v2. Trust is omitted until the owner supplies the lines. */
 export const sections: SectionEntry[] = [
   {
     number: '01',
     id: 'section-hero',
     act: 'I',
-    label: 'Hero',
+    label: 'Hook',
     component: 'Hero',
-    readerQuestion: "Done isn't done?",
+    readerQuestion: 'My workflow can report success and still be wrong.',
     seam: 'trace continues down',
   },
   {
     number: '02',
-    id: 'section-divergence',
+    id: 'section-case',
     act: 'I',
-    label: 'Failure state',
-    component: 'FailureState',
-    readerQuestion: 'Show me.',
-    seam: 'The business process did not complete.',
+    label: 'One case',
+    component: 'CaseSection',
+    readerQuestion: 'Green steps do not prove the customer got what they asked for.',
+    seam: 'pending is not failed',
   },
   {
     number: '03',
-    id: 'section-mechanism',
-    act: 'I',
-    label: 'Mechanism',
-    component: 'Mechanism',
-    readerQuestion: 'Why does this happen?',
-    seam: "a different standard for 'done'",
+    id: 'section-recognition',
+    act: 'II',
+    label: 'Recognition',
+    component: 'Recognition',
+    readerQuestion: 'At least one of these is us, or this is not for us.',
   },
   {
     number: '04',
-    id: 'section-verification',
+    id: 'section-deliverables',
     act: 'II',
-    label: 'New standard',
-    component: 'NewStandard',
-    readerQuestion: 'What is the standard?',
-    seam: 'signature line',
+    label: 'Deliverables',
+    component: 'Deliverables',
+    readerQuestion: 'I know what we would get, and why we would not just write it ourselves.',
   },
   {
     number: '05',
-    id: 'section-proof',
-    act: 'II',
-    label: 'Cross-domain',
-    component: 'CrossDomain',
-    readerQuestion: 'Is this only support?',
-    seam: 'does this apply to us?',
+    id: 'section-failures',
+    act: 'III',
+    label: 'Failure map',
+    component: 'FailureMap',
+    readerQuestion: 'They check much more than model output.',
   },
   {
     number: '06',
-    id: 'section-diagnostic',
+    id: 'section-method',
     act: 'III',
-    label: 'Recognition',
-    component: 'Recognition',
-    readerQuestion: 'Is this us?',
-    seam: 'boundary line',
+    label: 'Method',
+    component: 'Method',
+    readerQuestion: 'Findings rest on evidence, and guesses are labeled as guesses.',
   },
   {
     number: '07',
-    id: 'section-intervention',
+    id: 'section-engagement',
     act: 'IV',
-    label: 'Intervention',
-    component: 'Intervention',
-    readerQuestion: 'What is the engagement?',
+    label: 'Engagement',
+    component: 'Engagement',
+    readerQuestion: 'I can buy the diagnosis alone.',
     seam: 'scope box',
   },
   {
     number: '08',
-    id: 'section-deliverables',
-    act: 'IV',
-    label: 'Outputs',
-    component: 'Outputs',
-    readerQuestion: 'What do I leave with?',
-  },
-  {
-    number: '09',
-    id: 'section-method',
-    act: 'IV',
-    label: 'Method',
-    component: 'Method',
-    readerQuestion: 'How is it done?',
-  },
-  {
-    number: '10',
-    id: 'section-credibility',
-    act: 'V',
-    label: 'Approach',
-    component: 'Credibility',
-    readerQuestion: 'Why trust this?',
-  },
-  {
-    number: '11',
     id: 'section-cta',
     act: 'V',
-    label: 'Final CTA',
+    label: 'Invitation',
     component: 'FinalCta',
-    readerQuestion: "What's next?",
+    readerQuestion: 'I can describe one workflow without handing over data.',
     seam: 'spine terminal node',
   },
 ]
@@ -140,13 +113,11 @@ export function storySectionProps(id: string): {
   }
 }
 
-/** Checklist §4.3. Keys are nav labels; values are section numbers (S7 is Intervention). */
 const NAV_SECTION_NUMBERS = {
-  diagnostic: '07',
-  method: '09',
-  about: '10',
-  workflow: '11',
-  verification: '04',
+  deliverables: '04',
+  method: '06',
+  engagement: '07',
+  workflow: '08',
   hero: '01',
 } as const
 
@@ -159,11 +130,10 @@ function sectionByNumber(number: string): SectionEntry {
 }
 
 export const navAnchors: Record<NavAnchorKey, SectionEntry> = {
-  diagnostic: sectionByNumber(NAV_SECTION_NUMBERS.diagnostic),
+  deliverables: sectionByNumber(NAV_SECTION_NUMBERS.deliverables),
   method: sectionByNumber(NAV_SECTION_NUMBERS.method),
-  about: sectionByNumber(NAV_SECTION_NUMBERS.about),
+  engagement: sectionByNumber(NAV_SECTION_NUMBERS.engagement),
   workflow: sectionByNumber(NAV_SECTION_NUMBERS.workflow),
-  verification: sectionByNumber(NAV_SECTION_NUMBERS.verification),
   hero: sectionByNumber(NAV_SECTION_NUMBERS.hero),
 }
 

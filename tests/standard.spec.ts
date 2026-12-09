@@ -1,28 +1,10 @@
-/* 2026-11-05: MAX-1020 §6.1. Final motion completes both lanes and the glossary term is focusable. */
+/* 2026-12-09: the old two-lane standard section is off the page. Method shows six steps. */
 import { expect, test } from '@playwright/test'
 
-test('motion final completes both standard lanes and the glossary term is described', async ({ page }) => {
-  await page.addInitScript(() => {
-    window.addEventListener('galactos:analytics', (event) => {
-      const detail = (event as CustomEvent<{ name?: string }>).detail
-      if (detail?.name === 's4_view') {
-        ;(window as unknown as { __s4?: number }).__s4 = ((window as unknown as { __s4?: number }).__s4 ?? 0) + 1
-      }
-    })
-  })
-  await page.goto('/?motion=final')
+test('method shows six steps and the one research note', async ({ page }) => {
+  await page.goto('/?motion=final#section-method')
   await page.waitForFunction(() => document.documentElement.dataset.galactosReady === 'true')
-  const section = page.locator('#section-verification')
-  await expect(section).toHaveAttribute('data-lanes', 'complete')
-  await expect(section).toHaveAttribute('data-terminal', 'filled')
-  await expect(section.getByRole('heading', { name: 'Reported' })).toBeVisible()
-  await expect(section.getByRole('heading', { name: 'Verified' })).toBeVisible()
-  await expect(section.getByText('Self-reported completion')).toBeVisible()
-  await expect(section.getByText('Verification begins where local success ends.')).toBeVisible()
-  await expect(section.locator('#authoritative-state-note')).toHaveCount(0)
-  await expect(section.locator('[data-evidence="E1"]')).toHaveCount(0)
-  const viewed = await page.evaluate(
-    () => (window as unknown as { __s4?: number }).__s4 ?? 0,
-  )
-  expect(viewed).toBeGreaterThan(0)
+  const section = page.locator('#section-method')
+  await expect(section.getByRole('listitem')).toHaveCount(6)
+  await expect(section.locator('[data-evidence="E1"]')).toBeVisible()
 })

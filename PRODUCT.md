@@ -1,4 +1,5 @@
-<!-- 2026-11-04: Impeccable init. Confirmed with the owner: reader, position, and evidence constraint. -->
+<!-- 2026-12-09: v2 readers and eight-section order. Trust is omitted until the bio exists.
+     2026-11-04: Impeccable init. Confirmed with the owner: reader, position, and evidence constraint. -->
 
 # Product
 
@@ -10,7 +11,7 @@ web
 
 ## Users
 
-The primary reader owns a consequential AI-enabled workflow and is deciding whether a bounded reliability diagnostic is worth a conversation.
+Three skeptical readers. The technical founder asks whether their engineers could do this. The engineering lead asks what Galactos needs, what it will touch, and whether this is only evals. The product manager asks which customer outcomes go wrong unnoticed. Success is a reader who can decide whether to have a conversation about one workflow.
 
 ## Product Purpose
 

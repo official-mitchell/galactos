@@ -696,7 +696,8 @@ body {
 }
 
 .hero-card-step,
-.hero-flags--mobile { display: none; }
+.hero-flags--mobile,
+.hero-steps { display: none; }
 
 @media (max-width: 959px) {
   .hero-diagram-grid,

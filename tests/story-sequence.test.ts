@@ -7,23 +7,20 @@ import { fileURLToPath } from 'node:url'
 import { bannedProductPagePatterns, sections } from '../src/content/sections.ts'
 
 const expected = [
-  ["Done isn't done?", 'trace continues down'],
-  ['Show me.', 'The business process did not complete.'],
-  ['Why does this happen?', "a different standard for 'done'"],
-  ['What is the standard?', 'signature line'],
-  ['Is this only support?', 'does this apply to us?'],
-  ['Is this us?', 'boundary line'],
-  ['What is the engagement?', 'scope box'],
-  ['What do I leave with?', undefined],
-  ['How is it done?', undefined],
-  ['Why trust this?', undefined],
-  ["What's next?", 'spine terminal node'],
+  ['My workflow can report success and still be wrong.', 'trace continues down'],
+  ['Green steps do not prove the customer got what they asked for.', 'pending is not failed'],
+  ['At least one of these is us, or this is not for us.', undefined],
+  ['I know what we would get, and why we would not just write it ourselves.', undefined],
+  ['They check much more than model output.', undefined],
+  ['Findings rest on evidence, and guesses are labeled as guesses.', undefined],
+  ['I can buy the diagnosis alone.', 'scope box'],
+  ['I can describe one workflow without handing over data.', 'spine terminal node'],
 ] as const
 
 test('each section has one reader question and the checklist seam', () => {
-  assert.equal(sections.length, 11)
+  assert.equal(sections.length, 8)
   const questions = sections.map((section) => section.readerQuestion)
-  assert.equal(new Set(questions).size, 11)
+  assert.equal(new Set(questions).size, 8)
   sections.forEach((section, index) => {
     const [question, seam] = expected[index]
     assert.equal(section.readerQuestion, question)
