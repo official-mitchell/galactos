@@ -1,4 +1,5 @@
-/* 2026-11-03: MAX-1003 theme persistence and first-paint dark base.
+/* 2026-12-09: The border check waits until the stylesheet has applied.
+   2026-11-03: MAX-1003 theme persistence and first-paint dark base.
    Runs with the CI project (390×844 light). Dark first paint overrides colorScheme. */
 import { expect, test } from '@playwright/test'
 
@@ -26,11 +27,12 @@ test('header theme toggle persists across reload', async ({ page }) => {
   await page.goto('/?shot=1')
   const toggle = page.getByRole('button', { name: 'Switch to dark mode' })
   await expect(toggle).toHaveCount(1)
-  const box = await toggle.evaluate((el) => {
-    const style = getComputedStyle(el)
-    return { borderWidth: style.borderTopWidth, borderStyle: style.borderTopStyle, svg: el.querySelector('svg')?.innerHTML ?? '' }
-  })
-  expect(box.borderStyle === 'none' || box.borderWidth === '0px').toBe(true)
+  await expect.poll(async () =>
+    toggle.evaluate((el) => {
+      const style = getComputedStyle(el)
+      return style.borderTopStyle === 'none' || style.borderTopWidth === '0px'
+    }),
+  ).toBe(true)
   await toggle.click()
   await expect(page.getByRole('button', { name: 'Switch to light mode' })).toHaveCount(1)
   await expect(page.locator('html')).toHaveClass(/dark/)
