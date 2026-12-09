@@ -20,6 +20,7 @@ Format:
 ---
 
 ## 2026-12-09
+- [cursor] Plausible loads after the page load event and an idle moment, not as an async tag in the head. It showed up as a 115-130 ms task in a 4x CPU-throttled Lighthouse run. Tried a first-render transition for the 255 ms CI task: CI got worse (TBT 457 ms), so both commits were reverted.
 - [cursor] Replaced the landing page with the v2 static sections: hook, case, recognition, deliverables, failure map, method, engagement, invitation. Trust stays off the page. MAX-1520, MAX-1521, MAX-1543–MAX-1551 except MAX-1550.
 - [cursor] Hero nodes name pass and fail in text. The deliverables table scrolls inside itself on a narrow screen. DrawSVG and MotionPath no longer load with the first page.
 - [cursor] The scroll trace loads after the first paint so its animation code is not in the first script. Development still registers that code before the first render so the pause check can reach it.
