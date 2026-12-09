@@ -1,5 +1,6 @@
 /* 2026-11-03: form Worker. Emails submissions to a verified inbox.
-   2026-12-07: allow https://www.galactos.io. Send from hello@galactos.io. */
+   2026-12-07: allow https://www.galactos.io. Send from hello@galactos.io.
+   2026-12-08: MAX-1279 rejects a filled company_website trap. Rate limit uses the Worker binding, not isolate memory. */
 import { EmailMessage } from "cloudflare:email";
 import { createMimeMessage } from "mimetext";
 
@@ -39,7 +40,15 @@ export default {
 			return reply({ ok: false, error: "Bad request" }, 400);
 		}
 
+		if (String(data.company_website || "").trim()) {
+			return reply({ ok: false, error: "Rejected" }, 400);
+		}
+		const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+		const { success } = await env.FORM_LIMIT.limit({ key: ip });
+		if (!success) return reply({ ok: false, error: "Too many requests" }, 429);
+
 		const text = Object.entries(data)
+			.filter(([key]) => key !== "company_website")
 			.map(([k, v]) => `${k}: ${String(v).slice(0, 2000)}`)
 			.join("\n");
 		if (!text) return reply({ ok: false, error: "Empty form" }, 400);
