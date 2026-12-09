@@ -20,6 +20,7 @@ Format:
 ---
 
 ## 2026-12-08
+- [cursor] Recorded the v2 content order in the execution plan. Official address is https://galactos.io. The section issues already existed; the working order is on MAX-1521.
 - [cursor] MAX-1562 removed the 37% panel from Recognition. MAX-1279 added a hidden form trap. The Worker rate limit uses Cloudflare's shared binding, not memory inside one instance. Canonical host, privacy copy, Worker redeploy, and the public email stay with the owner.
 
 ## 2026-12-07
