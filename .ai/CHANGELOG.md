@@ -24,6 +24,7 @@ Format:
 - [cursor] Hero nodes name pass and fail in text. The deliverables table scrolls inside itself on a narrow screen. DrawSVG and MotionPath no longer load with the first page.
 - [cursor] The scroll trace loads after the first paint so its animation code is not in the first script. Development still registers that code before the first render so the pause check can reach it.
 - [cursor] The theme toggle check waits until the border rule has applied.
+- [cursor] The pause checks wait until the development motion harness has registered.
 
 ## 2026-12-08
 - [cursor] Recorded the v2 content order in the execution plan. Official address is https://galactos.io. The section issues already existed; the working order is on MAX-1521.
