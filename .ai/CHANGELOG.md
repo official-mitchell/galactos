@@ -1,4 +1,5 @@
 <!-- Created 2026-11-03: add-only dated log of agent revisions. Newest date first.
+     2026-12-09: Logged MAX-1542, v2 page text moved into copy.ts.
      2026-12-09: Logged the form Worker deploy and the 60-second rate-limit window.
      2026-12-08: Logged Release 0 removal of the 37% panel and the form spam trap.
      2026-11-03: MAX-998 type-scale bullet.
@@ -21,6 +22,7 @@ Format:
 ---
 
 ## 2026-12-09
+- [cursor] MAX-1542 moved the v2 page text from Hero, CaseSection, Recognition, Deliverables, FailureMap, Method, Engagement and the FinalCta lede into `homeCopy` in `src/content/copy.ts`. The prerendered page text is identical before and after. FinalCta form labels and states, and the legal pages, were not part of the rewrite and stay where they are.
 - [cursor] Deployed galactos-form. Cloudflare rejects a 600-second rate-limit window, so FORM_LIMIT is 1 post per IP per 60 seconds. The repo now matches the deployed Worker.
 - [cursor] Plausible loads after the page load event and an idle moment, not as an async tag in the head. It showed up as a 115-130 ms task in a 4x CPU-throttled Lighthouse run. Tried a first-render transition for the 255 ms CI task: CI got worse (TBT 457 ms), so both commits were reverted.
 - [cursor] Replaced the landing page with the v2 static sections: hook, case, recognition, deliverables, failure map, method, engagement, invitation. Trust stays off the page. MAX-1520, MAX-1521, MAX-1543–MAX-1551 except MAX-1550.

@@ -1,18 +1,15 @@
-/* 2026-12-09: v2 hook. Five nodes, no cards of detail. Link goes to deliverables.
+/* 2026-12-09: MAX-1542 text comes from homeCopy.hero.
+   2026-12-09: v2 hook. Five nodes, no cards of detail. Link goes to deliverables.
    2026-11-05: Phone size drops the headline and turns the diagram into a vertical rail.
    2026-11-03: layout and copy matched to instructions/design/mocks/galactos-mock-hero.png. */
 import React from 'react'
 import { trackEvent } from '../../analytics/track'
+import { homeCopy } from '../../content/copy'
 import { scrollTo, sectionHref, storySectionProps } from '../../content/sections'
 import { SeamAnchor } from '../shell/SeamAnchor'
 
-const NODES = [
-  { id: 'model', label: 'model', mark: 'ok' },
-  { id: 'api', label: 'API', mark: 'ok' },
-  { id: 'job', label: 'job', mark: 'ok' },
-  { id: 'ticket', label: 'ticket', mark: 'ok' },
-  { id: 'outcome', label: 'outcome', mark: 'bad' },
-] as const
+const text = homeCopy.hero
+const NODES = text.nodes
 
 export function Hero() {
   return (
@@ -25,7 +22,7 @@ export function Hero() {
       <div className="container-editorial hero-grid">
         <div className="hero-left" style={{ position: 'relative', zIndex: 1 }}>
           <p className="text-label" style={{ marginBottom: 16 }}>
-            For teams already running AI agents
+            {text.eyebrow}
           </p>
           <h1
             className="text-display-xl"
@@ -38,10 +35,10 @@ export function Hero() {
               maxWidth: 520,
             }}
           >
-            Your AI workflow can say “done” before the real work is done.
+            {text.headline}
           </h1>
           <p className="text-lede" style={{ marginBottom: 28, maxWidth: 460, fontSize: 17 }}>
-            Galactos checks whether one critical workflow produces its intended business outcome, then shows your engineers what to test and fix.
+            {text.lede}
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16 }}>
             <a
@@ -54,7 +51,7 @@ export function Hero() {
                 scrollTo(sectionHref('workflow'))
               }}
             >
-              Walk me through the workflow
+              {text.primaryCta}
             </a>
             <a
               href={sectionHref('deliverables')}
@@ -67,11 +64,11 @@ export function Hero() {
               }}
               style={{ fontSize: 15, paddingLeft: 2, minHeight: 44 }}
             >
-              See what your engineers receive
+              {text.secondaryCta}
             </a>
           </div>
           <p className="text-meta" style={{ marginTop: 18 }}>
-            One workflow. Your stack. Your engineers stay in control.
+            {text.microline}
           </p>
         </div>
         <div className="hero-diagram" style={{ position: 'relative', minWidth: 0 }}>
@@ -80,7 +77,7 @@ export function Hero() {
               <li
                 key={node.id}
                 className={node.mark === 'bad' ? 'hero-card hero-card-divergence' : 'hero-card hero-card-success'}
-                aria-label={node.mark === 'bad' ? `${node.label}, failed` : `${node.label}, passed`}
+                aria-label={node.mark === 'bad' ? `${node.label}, ${text.failed}` : `${node.label}, ${text.passed}`}
                 style={{ minWidth: 0 }}
               >
                 <span aria-hidden="true" style={{ color: node.mark === 'bad' ? 'var(--accent-divergence)' : 'var(--accent-success)' }}>
@@ -91,7 +88,7 @@ export function Hero() {
             ))}
           </ol>
           <p className="hero-steps" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}>
-            model API job ticket outcome
+            {text.stepsText}
           </p>
         </div>
       </div>
