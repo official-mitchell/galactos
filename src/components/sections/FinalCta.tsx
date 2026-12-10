@@ -198,6 +198,7 @@ export function FinalCta() {
       {...storySectionProps('section-cta')}
       style={{
         backgroundColor: 'var(--surface-emphasis)',
+        borderTop: '1px solid var(--border-strong)',
         position: 'relative',
         paddingTop: 128,
         paddingBottom: 88,
@@ -224,9 +225,7 @@ export function FinalCta() {
               fontSize: 'clamp(15px, 1.4vw, 18px)', lineHeight: 1.6,
               color: P55, marginBottom: 32, maxWidth: 480,
             }}>
-              Walk me through what it is supposed to do, where uncertainty
-              appears, and what you can currently observe. We can determine
-              whether a bounded reliability diagnostic makes sense.
+              Tell us what it should do, where you're unsure and what you can see today. If a diagnostic isn't the right fit, we'll say so.
             </p>
 
             {/* Primary CTA */}

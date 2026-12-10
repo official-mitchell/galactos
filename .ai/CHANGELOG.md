@@ -19,6 +19,14 @@ Format:
 
 ---
 
+## 2026-12-09
+- [cursor] Plausible loads after the page load event and an idle moment, not as an async tag in the head. It showed up as a 115-130 ms task in a 4x CPU-throttled Lighthouse run. Tried a first-render transition for the 255 ms CI task: CI got worse (TBT 457 ms), so both commits were reverted.
+- [cursor] Replaced the landing page with the v2 static sections: hook, case, recognition, deliverables, failure map, method, engagement, invitation. Trust stays off the page. MAX-1520, MAX-1521, MAX-1543–MAX-1551 except MAX-1550.
+- [cursor] Hero nodes name pass and fail in text. The deliverables table scrolls inside itself on a narrow screen. DrawSVG and MotionPath no longer load with the first page.
+- [cursor] The scroll trace loads after the first paint so its animation code is not in the first script. Development still registers that code before the first render so the pause check can reach it.
+- [cursor] The theme toggle check waits until the border rule has applied.
+- [cursor] The pause checks wait until the development motion harness has registered.
+
 ## 2026-12-08
 - [cursor] Recorded the v2 content order in the execution plan. Official address is https://galactos.io. The section issues already existed; the working order is on MAX-1521.
 - [cursor] MAX-1562 removed the 37% panel from Recognition. MAX-1279 added a hidden form trap. The Worker rate limit uses Cloudflare's shared binding, not memory inside one instance. Canonical host, privacy copy, Worker redeploy, and the public email stay with the owner.

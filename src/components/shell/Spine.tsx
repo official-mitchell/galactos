@@ -1,4 +1,5 @@
-/* 2026-11-04: MAX-1012 scroll spine. Page-long 1.5px trace in the left margin.
+/* 2026-12-09: orange span runs from the case section to recognition.
+   2026-11-04: MAX-1012 scroll spine. Page-long 1.5px trace in the left margin.
    Intent node at the hero (Act I, success green). One node at each later act boundary.
    Dashed orange only across S2–S3. Solid Deep Space from S4. S11 terminal fills on arrival.
    Draw and node fill go through useScrollScrub. */
@@ -31,8 +32,8 @@ type Layout = {
 }
 
 const TERMINAL_ID = 'section-cta'
-const DIVERGENCE_ID = 'section-divergence'
-const AFTER_DIVERGENCE_ID = 'section-verification'
+const DIVERGENCE_ID = 'section-case'
+const AFTER_DIVERGENCE_ID = 'section-recognition'
 
 function actBoundaries(): string[] {
   const ids: string[] = []

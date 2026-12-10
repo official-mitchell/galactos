@@ -1,4 +1,5 @@
-/* 2026-11-06: MAX-1029 renders /privacy and /terms from the URL.
+/* 2026-12-09: v2 landing mounts eight sections. Trust, Failure state, Mechanism, New standard, and Cross-domain stay in the repo and off the page.
+   2026-11-06: MAX-1029 renders /privacy and /terms from the URL.
    2026-11-04: MAX-1014 mounts scroll seams beside the spine.
    2026-11-04: MAX-1012 mounts the scroll spine on the landing page only.
    2026-11-03: MAX-998 raised font sizes under 12px to 12px.
@@ -8,25 +9,21 @@
    2026-11-03: MAX-996 honors ?mode= and hides the preview bar when ?shot=1. setMode events stay in dev.
    2026-11-04: MAX-1006 marks main with data-anim so final and reduced captures share one settled state.
    2026-11-04: MAX-1013. Main is the skip-to-content target. */
-import React, { useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { SiteHeader } from './components/shell/SiteHeader';
-import { Spine } from './components/shell/Spine';
-import { Seams } from './components/shell/Seams';
 import { Hero } from './components/sections/Hero';
-import { FailureState } from './components/sections/FailureState';
-import { Mechanism } from './components/sections/Mechanism';
-import { NewStandard } from './components/sections/NewStandard';
-import { CrossDomain } from './components/sections/CrossDomain';
+import { CaseSection } from './components/sections/CaseSection';
 import { Recognition } from './components/sections/Recognition';
-import { Intervention } from './components/sections/Intervention';
-import { Outputs } from './components/sections/Outputs';
+import { Deliverables } from './components/sections/Deliverables';
+import { FailureMap } from './components/sections/FailureMap';
 import { Method } from './components/sections/Method';
-import { Credibility } from './components/sections/Credibility';
+import { Engagement } from './components/sections/Engagement';
 import { FinalCta } from './components/sections/FinalCta';
 import { SiteFooter } from './components/shell/SiteFooter';
 import { LegalPage } from './components/LegalPage';
 import { StyleGuide } from './components/StyleGuide';
-import { MotionLab } from './motion/MotionLab';
+
+const PageTrace = lazy(() => import('./components/shell/PageTrace').then((mod) => ({ default: mod.PageTrace })));
 
 type Page = 'landing' | 'styleguide';
 
@@ -69,6 +66,8 @@ export default function App({ initialPath = '/' }: { initialPath?: string }) {
     typeof window !== 'undefined' ? getInitialPage() : 'landing'
   );
   const [showLab, setShowLab] = useState(false);
+  const [trace, setTrace] = useState(false);
+  const [Lab, setLab] = useState<React.ComponentType | null>(null);
   useEffect(() => {
     const on = new URLSearchParams(window.location.search).get('fixture') === 'motion';
     setShowLab(on);
@@ -97,6 +96,25 @@ export default function App({ initialPath = '/' }: { initialPath?: string }) {
     window.addEventListener('galactos:set-mode', onMode);
     return () => window.removeEventListener('galactos:set-mode', onMode);
   }, []);
+
+  useEffect(() => {
+    let cancel = false
+    const start = () => { if (!cancel) setTrace(true) }
+    const idle = window.requestIdleCallback?.(start, { timeout: 2000 })
+    const timer = idle == null ? window.setTimeout(start, 1) : 0
+    return () => {
+      cancel = true
+      if (idle != null) window.cancelIdleCallback?.(idle)
+      if (timer) window.clearTimeout(timer)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!showLab) return
+    let cancel = false
+    void import('./motion/MotionLab').then((mod) => { if (!cancel) setLab(() => mod.MotionLab) })
+    return () => { cancel = true }
+  }, [showLab])
 
   /* System preference */
   useEffect(() => {
@@ -146,21 +164,17 @@ export default function App({ initialPath = '/' }: { initialPath?: string }) {
       ) : (
         /* Landing page with real site header */
         <div className="page-frame">
-          <Spine />
-          <Seams />
+          {trace ? <Suspense fallback={null}><PageTrace /></Suspense> : null}
           <SiteHeader isDark={isDark} onToggleMode={() => setIsDark(d => !d)} />
           <main id="content" data-anim="page">
-            {showLab ? <MotionLab /> : null}
+            {Lab ? <Lab /> : null}
             <Hero />
-            <FailureState />
-            <Mechanism />
-            <NewStandard />
-            <CrossDomain />
+            <CaseSection />
             <Recognition />
-            <Intervention />
-            <Outputs />
+            <Deliverables />
+            <FailureMap />
             <Method />
-            <Credibility />
+            <Engagement />
             <FinalCta />
           </main>
           <SiteFooter />

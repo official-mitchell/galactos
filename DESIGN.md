@@ -1,4 +1,5 @@
-<!-- 2026-11-04: Scan of the incumbent system for /impeccable document.
+<!-- 2026-12-09: For sections the v2 checklist changes, the checklist overrides these mocks. Tokens, type, and diagram grammar still apply.
+     2026-11-04: Scan of the incumbent system for /impeccable document.
      North star kept from docs/design-system.md. Mocks win when the live page disagrees.
      Longer motion and diagram rules stay in docs/design-system.md. -->
 

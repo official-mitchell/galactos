@@ -1,8 +1,9 @@
-/* 2026-11-03: MAX-1000 StatusPill. 4px radius, tint fill, label in --text-primary. */
+/* 2026-12-09: pending status. Neither green nor orange.
+   2026-11-03: MAX-1000 StatusPill. 4px radius, tint fill, label in --text-primary. */
 
 import type { DiagramOrientation } from './types'
 
-export type StatusPillState = 'completed' | 'ok' | 'closed' | 'not-completed' | 'divergence'
+export type StatusPillState = 'completed' | 'ok' | 'closed' | 'not-completed' | 'divergence' | 'pending'
 
 const LABEL: Record<StatusPillState, string> = {
   completed: 'Completed',
@@ -10,6 +11,7 @@ const LABEL: Record<StatusPillState, string> = {
   closed: 'Closed',
   'not-completed': 'Not completed',
   divergence: 'Divergence',
+  pending: 'Pending',
 }
 
 type StatusPillProps = {
@@ -24,7 +26,7 @@ export function StatusPill({ state, orientation = 'horizontal' }: StatusPillProp
       data-status={state}
       data-orientation={orientation}
     >
-      <span aria-hidden="true">{state === 'divergence' ? '◌' : '●'}</span>
+      <span aria-hidden="true">{state === 'divergence' ? '×' : state === 'pending' ? '…' : '●'}</span>
       {LABEL[state]}
     </span>
   )
