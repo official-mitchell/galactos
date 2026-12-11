@@ -182,6 +182,7 @@ Section order on MAX-1521: Hook, One case, Recognition, Deliverables, Failure ma
 
 ## Changelog (this file)
 
+- 2026-12-09: Motion and the method page plus sample handoff are one branch after the static homepage. Trust and the engagement lines stay out. MAX-1561 stays with the owner.
 - 2026-12-08: v2 content order recorded. Official address is https://galactos.io. PR 3 is on main.
 - 2026-11-05: Phase 8 closed. MAX-1023, MAX-1024, and MAX-1025 marked Done. Mock compare and owner visual sign-off stay open.
 - 2026-11-05: Phase 7 implementation closed against galactos-mock-recognition.png. Owner visual sign-off stays open.

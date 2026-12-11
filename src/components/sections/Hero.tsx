@@ -1,18 +1,16 @@
-/* 2026-12-09: v2 hook. Five nodes, no cards of detail. Link goes to deliverables.
+/* 2026-12-11: five nodes play once in CSS: four green, pause, outcome orange. The replay button is wired by the lazy PageTrace chunk.
+   2026-12-09: MAX-1542 text comes from homeCopy.hero.
+   2026-12-09: v2 hook. Five nodes, no cards of detail. Link goes to deliverables.
    2026-11-05: Phone size drops the headline and turns the diagram into a vertical rail.
    2026-11-03: layout and copy matched to instructions/design/mocks/galactos-mock-hero.png. */
 import React from 'react'
 import { trackEvent } from '../../analytics/track'
+import { homeCopy } from '../../content/copy'
 import { scrollTo, sectionHref, storySectionProps } from '../../content/sections'
 import { SeamAnchor } from '../shell/SeamAnchor'
 
-const NODES = [
-  { id: 'model', label: 'model', mark: 'ok' },
-  { id: 'api', label: 'API', mark: 'ok' },
-  { id: 'job', label: 'job', mark: 'ok' },
-  { id: 'ticket', label: 'ticket', mark: 'ok' },
-  { id: 'outcome', label: 'outcome', mark: 'bad' },
-] as const
+const text = homeCopy.hero
+const NODES = text.nodes
 
 export function Hero() {
   return (
@@ -25,7 +23,7 @@ export function Hero() {
       <div className="container-editorial hero-grid">
         <div className="hero-left" style={{ position: 'relative', zIndex: 1 }}>
           <p className="text-label" style={{ marginBottom: 16 }}>
-            For teams already running AI agents
+            {text.eyebrow}
           </p>
           <h1
             className="text-display-xl"
@@ -38,10 +36,10 @@ export function Hero() {
               maxWidth: 520,
             }}
           >
-            Your AI workflow can say “done” before the real work is done.
+            {text.headline}
           </h1>
           <p className="text-lede" style={{ marginBottom: 28, maxWidth: 460, fontSize: 17 }}>
-            Galactos checks whether one critical workflow produces its intended business outcome, then shows your engineers what to test and fix.
+            {text.lede}
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16 }}>
             <a
@@ -54,7 +52,7 @@ export function Hero() {
                 scrollTo(sectionHref('workflow'))
               }}
             >
-              Walk me through the workflow
+              {text.primaryCta}
             </a>
             <a
               href={sectionHref('deliverables')}
@@ -67,31 +65,40 @@ export function Hero() {
               }}
               style={{ fontSize: 15, paddingLeft: 2, minHeight: 44 }}
             >
-              See what your engineers receive
+              {text.secondaryCta}
             </a>
           </div>
           <p className="text-meta" style={{ marginTop: 18 }}>
-            One workflow. Your stack. Your engineers stay in control.
+            {text.microline}
           </p>
         </div>
         <div className="hero-diagram" style={{ position: 'relative', minWidth: 0 }}>
-          <ol className="hero-diagram-grid" style={{ display: 'flex', gap: 12, listStyle: 'none', margin: 0, padding: 0 }}>
-            {NODES.map((node) => (
+          <div className="motif motif-arc" aria-hidden="true">
+            <svg viewBox="0 0 320 80" fill="none">
+              <circle cx="250" cy="8" r="46" stroke="currentColor" />
+              <circle cx="40" cy="70" r="18" stroke="currentColor" />
+            </svg>
+          </div>
+          <ol id="hero-trace" className="hero-diagram-grid" style={{ display: 'flex', gap: 12, listStyle: 'none', margin: 0, padding: 0 }}>
+            {NODES.map((node, index) => (
               <li
                 key={node.id}
-                className={node.mark === 'bad' ? 'hero-card hero-card-divergence' : 'hero-card hero-card-success'}
-                aria-label={node.mark === 'bad' ? `${node.label}, failed` : `${node.label}, passed`}
-                style={{ minWidth: 0 }}
+                className={node.mark === 'bad' ? 'hero-card hero-card-divergence hero-beat hero-beat-bad' : 'hero-card hero-card-success hero-beat hero-beat-ok'}
+                aria-label={node.mark === 'bad' ? `${node.label}, ${text.failed}` : `${node.label}, ${text.passed}`}
+                style={{ minWidth: 0, animationDelay: node.mark === 'bad' ? '1.3s' : `${index * 0.15}s` }}
               >
-                <span aria-hidden="true" style={{ color: node.mark === 'bad' ? 'var(--accent-divergence)' : 'var(--accent-success)' }}>
+                <span aria-hidden="true" className="hero-beat-mark">
                   {node.mark === 'bad' ? '×' : '●'}
                 </span>
                 <span className={node.mark === 'bad' ? 'hero-card-highlight' : 'hero-card-title'}>{node.label}</span>
               </li>
             ))}
           </ol>
+          <button type="button" className="btn-tertiary hero-replay" data-replay="#hero-trace">
+            Replay the trace
+          </button>
           <p className="hero-steps" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden' }}>
-            model API job ticket outcome
+            {text.stepsText}
           </p>
         </div>
       </div>
