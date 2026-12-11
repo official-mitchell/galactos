@@ -1,4 +1,5 @@
-/* 2026-12-09: v2 landing mounts eight sections. Trust, Failure state, Mechanism, New standard, and Cross-domain stay in the repo and off the page.
+/* 2026-12-09: /method is the longer method page. Trust stays off the landing page.
+   2026-12-09: v2 landing mounts eight sections. Trust, Failure state, Mechanism, New standard, and Cross-domain stay in the repo and off the page.
    2026-11-06: MAX-1029 renders /privacy and /terms from the URL.
    2026-11-04: MAX-1014 mounts scroll seams beside the spine.
    2026-11-04: MAX-1012 mounts the scroll spine on the landing page only.
@@ -21,6 +22,7 @@ import { Engagement } from './components/sections/Engagement';
 import { FinalCta } from './components/sections/FinalCta';
 import { SiteFooter } from './components/shell/SiteFooter';
 import { LegalPage } from './components/LegalPage';
+import { MethodPage } from './components/MethodPage';
 import { StyleGuide } from './components/StyleGuide';
 
 const PageTrace = lazy(() => import('./components/shell/PageTrace').then((mod) => ({ default: mod.PageTrace })));
@@ -161,6 +163,8 @@ export default function App({ initialPath = '/' }: { initialPath?: string }) {
         </div>
       ) : pathname === '/privacy' || pathname === '/terms' ? (
         <LegalPage kind={pathname === '/privacy' ? 'privacy' : 'terms'} />
+      ) : pathname === '/method' ? (
+        <MethodPage isDark={isDark} onToggleMode={() => setIsDark((d) => !d)} />
       ) : (
         /* Landing page with real site header */
         <div className="page-frame">

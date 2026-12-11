@@ -1,4 +1,5 @@
-/* 2026-12-09: nav is Deliverables, Method, Engagement. CTA matches the hero button.
+/* 2026-12-09: off the homepage, nav links go to the matching /#section instead of a missing id.
+   2026-12-09: nav is Deliverables, Method, Engagement. CTA matches the hero button.
    2026-11-03: MAX-998 raised font sizes under 12px to 12px.
    2026-11-03: decomposed from the Figma Make landing export into the root app (MAX-993).
    2026-11-04: MAX-1013. Anchors come from sections.ts. Scroll border, skip link,
@@ -77,9 +78,13 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
   }, [menuOpen]);
 
   function go(event: React.SyntheticEvent, href: string) {
-    event.preventDefault();
     const id = href.slice(1);
     trackEvent({ name: 'nav_click', target: id });
+    if (!document.getElementById(id)) {
+      window.location.assign(`/${href}`);
+      return;
+    }
+    event.preventDefault();
     scrollTo(href);
     setMenuOpen(false);
   }

@@ -1,4 +1,5 @@
 /**
+ * 2026-12-10: --save-assets also writes dist/lighthouse-0.trace.json, so CI can upload the real trace when the gate fails.
  * MAX-1009: Lighthouse on the production preview. Fails when TBT exceeds 300ms
  * or any long task in the trace summary exceeds 200ms.
  */
@@ -35,6 +36,7 @@ try {
     '--chrome-flags=--headless --no-sandbox',
     '--output=json',
     `--output-path=${out}`,
+    '--save-assets',
     '--quiet',
   ])
   const report = JSON.parse(fs.readFileSync(out, 'utf8'))

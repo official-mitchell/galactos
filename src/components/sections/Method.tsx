@@ -1,4 +1,5 @@
-/* 2026-12-09: MAX-1542 text comes from homeCopy.method.
+/* 2026-12-11: a link opens the longer method page.
+   2026-12-09: MAX-1542 text comes from homeCopy.method.
    2026-12-09: v2 section 6. Six steps visible at rest. One citation, the τ-bench note.
    2026-11-05: MAX-1025 replay control, s9_view, method_replay. */
 import { Evidence } from '../Evidence'
@@ -25,6 +26,9 @@ export function Method() {
         </ol>
         <p className="text-body" style={{ maxWidth: 680 }}>
           {text.closing}
+        </p>
+        <p className="text-body" style={{ marginTop: 16 }}>
+          <a href="/method">Other domains, divergence types, and verification levels</a>
         </p>
         <Evidence id="E1" kind={note.kind} label={note.label} href={note.href} />
       </div>
