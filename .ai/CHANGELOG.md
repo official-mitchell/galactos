@@ -1,4 +1,5 @@
 <!-- Created 2026-11-03: add-only dated log of agent revisions. Newest date first.
+     2026-12-11: Motion in src/styles/index.css now animates only opacity and transform (highlights are ::before layers), to keep it off the main thread in CI Lighthouse.
      2026-12-11: Rebuilt the motion branch on main. Motion is CSS only, replay buttons are wired by the lazy PageTrace chunk (ReplayButtons.tsx), sections below the case use content-visibility, hero baseline updated.
      2026-12-11: Split the /method page, sample handoff, header hash links, and CI Lighthouse trace upload out of the motion branch. Motion stays on PR #6.
      2026-12-09: Logged MAX-1542, v2 page text moved into copy.ts.
