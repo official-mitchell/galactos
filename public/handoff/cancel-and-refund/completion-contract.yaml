@@ -1,0 +1,12 @@
+# Illustrative. Not a client file.
+workflow: cancel_and_refund
+done_when:
+  - billing.subscription.status == "canceled"
+  - billing.refund.status == "succeeded"
+proof_source: billing system of record
+not_proof:
+  - the agent's final message
+  - HTTP 200 from the refund call
+  - a closed support ticket
+if_unknown: keep_pending
+escalate_to: billing_ops

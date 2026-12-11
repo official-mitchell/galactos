@@ -1,0 +1,19 @@
+{
+  "illustrative": true,
+  "workflow": "cancel_and_refund",
+  "cases": [
+    {
+      "id": "happy-path",
+      "subscription": "canceled",
+      "refund": "succeeded",
+      "done": true
+    },
+    {
+      "id": "the-case-on-the-homepage",
+      "subscription": "active",
+      "refund": "pending",
+      "ticket": "resolved",
+      "done": false
+    }
+  ]
+}

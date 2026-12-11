@@ -1,4 +1,5 @@
 <!-- Created 2026-11-03: add-only dated log of agent revisions. Newest date first.
+     2026-12-11: Split the /method page, sample handoff, header hash links, and CI Lighthouse trace upload out of the motion branch. Motion stays on PR #6.
      2026-12-09: Logged MAX-1542, v2 page text moved into copy.ts.
      2026-12-09: Logged the form Worker deploy and the 60-second rate-limit window.
      2026-12-08: Logged Release 0 removal of the 37% panel and the form spam trap.

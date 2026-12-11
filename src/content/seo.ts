@@ -12,6 +12,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/': PAGE_TITLE,
   '/privacy': 'Privacy — Galactos',
   '/terms': 'Terms — Galactos',
+  '/method': 'Method — Galactos',
 }
 
 export function pageTitle(pathname: string): string {
