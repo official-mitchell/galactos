@@ -1,4 +1,4 @@
-/* 2026-12-11: a link opens the longer method page.
+/* 2026-12-11: the step marker runs once in CSS. Replay is wired by the lazy PageTrace chunk. A link opens the longer method page.
    2026-12-09: MAX-1542 text comes from homeCopy.method.
    2026-12-09: v2 section 6. Six steps visible at rest. One citation, the τ-bench note.
    2026-11-05: MAX-1025 replay control, s9_view, method_replay. */
@@ -17,13 +17,17 @@ export function Method() {
         <h2 className="text-display-lg" style={{ maxWidth: 720, marginBottom: 24 }}>
           {text.headline}
         </h2>
-        <ol style={{ margin: '0 0 24px', padding: 0, listStyle: 'none', display: 'grid', gap: 12 }}>
+        <div id="method-marker" className="method-marker" aria-hidden="true" />
+        <ol style={{ margin: '0 0 12px', padding: 0, listStyle: 'none', display: 'grid', gap: 12 }}>
           {text.steps.map(([title, body], index) => (
             <li key={title} className="text-body">
               <strong>{index + 1}. {title}</strong> {body}
             </li>
           ))}
         </ol>
+        <button type="button" className="btn-tertiary" style={{ marginBottom: 16 }} data-replay="#method-marker">
+          Replay the steps
+        </button>
         <p className="text-body" style={{ maxWidth: 680 }}>
           {text.closing}
         </p>

@@ -1,4 +1,5 @@
-/* 2026-12-09: MAX-1542 text comes from homeCopy.case.
+/* 2026-12-11: Reported fills top to bottom, pauses, then Actually appears. Replay is wired by the lazy PageTrace chunk.
+   2026-12-09: MAX-1542 text comes from homeCopy.case.
    2026-12-09: v2 section 2. Reported and Actually for the illustrative refund case.
    Pending is neither green nor orange. */
 import { caseFile, type CaseResult } from '../../content/caseFile'
@@ -44,19 +45,19 @@ export function CaseSection() {
                 ))}
               </tr>
             </thead>
-            <tbody>
-              {caseFile.steps.map((step) => {
+            <tbody id="case-rows">
+              {caseFile.steps.map((step, index) => {
                 const mark = MARK[step.result]
                 return (
                   <tr key={step.id} style={{ borderTop: '1px solid var(--border-default)' }}>
                     <th scope="row" className="text-body" style={{ textAlign: 'left', fontWeight: 600, padding: '14px 12px 14px 0' }}>
                       {step.step}
                     </th>
-                    <td className="text-body" style={{ padding: '14px 12px 14px 0' }}>
+                    <td className="text-body case-reported" style={{ padding: '14px 12px 14px 0', animationDelay: `${index * 0.18}s` }}>
                       <span aria-hidden="true" style={{ color: 'var(--accent-success)' }}>● </span>
                       {step.reported}
                     </td>
-                    <td className="text-body" style={{ padding: '14px 0' }}>
+                    <td className="text-body case-actual" style={{ padding: '14px 0', animationDelay: `${1.67 + index * 0.08}s` }}>
                       <span aria-hidden="true" style={{ color: mark.color }}>{mark.word === text.marks.pending ? '… ' : mark.word === text.marks.confirmed ? '● ' : '× '}</span>
                       {step.actual}
                     </td>
@@ -66,6 +67,9 @@ export function CaseSection() {
             </tbody>
           </table>
         </div>
+        <button type="button" className="btn-tertiary" style={{ marginTop: 16 }} data-replay="#case-rows">
+          Replay this case
+        </button>
         <p className="text-body" style={{ marginTop: 24, maxWidth: 640 }}>
           {text.closing}
         </p>
