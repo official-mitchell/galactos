@@ -1,4 +1,4 @@
-/* 2026-12-11: links to the illustrative handoff. The file table stacks on phones.
+/* 2026-12-11: highlights done_when, then not_proof, once in CSS. Links to the illustrative handoff. The file table stacks on phones.
    2026-12-09: MAX-1542 text comes from homeCopy.deliverables.
    2026-12-09: v2 section 4. Sample completion contract and the file table. */
 import { homeCopy } from '../../content/copy'
@@ -31,7 +31,19 @@ export function Deliverables() {
             whiteSpace: 'pre-wrap',
           }}
         >
-          {text.sample}
+          {text.sample.split('\n').map((line, index) => {
+            const kind = line.startsWith('done_when') || line.includes('billing.')
+              ? 'sample-hl sample-hl-done'
+              : line.startsWith('not_proof') || line.trimStart().startsWith('- the') || line.includes('HTTP 200') || line.includes('closed support')
+                ? 'sample-hl sample-hl-gap'
+                : ''
+            return (
+              <span key={`${index}-${line}`} className={kind}>
+                {line}
+                {'\n'}
+              </span>
+            )
+          })}
         </pre>
         <p className="text-body" style={{ marginBottom: 28 }}>
           <a href="/handoff/cancel-and-refund/">Read the illustrative handoff</a>
