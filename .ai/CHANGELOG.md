@@ -21,6 +21,9 @@ Format:
 
 ---
 
+## 2026-12-11
+- [cursor] MAX-1552 checks the v2 page at 320 and 390 for sideways scroll, confirms motion does not loop or lock scrolling, and requires every v2 phrase under reduced motion and with JavaScript off. Contrast, tokens, and the type floor already passed.
+
 ## 2026-12-09
 - [cursor] MAX-1542 moved the v2 page text from Hero, CaseSection, Recognition, Deliverables, FailureMap, Method, Engagement and the FinalCta lede into `homeCopy` in `src/content/copy.ts`. The prerendered page text is identical before and after. FinalCta form labels and states, and the legal pages, were not part of the rewrite and stay where they are.
 - [cursor] Deployed galactos-form. Cloudflare rejects a 600-second rate-limit window, so FORM_LIMIT is 1 post per IP per 60 seconds. The repo now matches the deployed Worker.
