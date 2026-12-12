@@ -23,6 +23,9 @@ Format:
 
 ---
 
+## 2026-12-12
+- [cursor] Added `.ai/lighthouse.md`, an add-only record of Lighthouse budget attempts and the CI misses that did not justify a page change. Noted on MAX-1031.
+
 ## 2026-12-11
 - [cursor] MAX-1552 checks the v2 page at 320 and 390 for sideways scroll, confirms motion does not loop or lock scrolling, and requires every v2 phrase under reduced motion and with JavaScript off. Contrast, tokens, and the type floor already passed.
 
