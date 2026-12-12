@@ -1,4 +1,5 @@
-/* 2026-11-05: MAX-1023–1025 s7_view, s8_view, s9_view, method_replay.
+/* 2026-12-11: MAX-1553 contact-path events. Names only. No form fields.
+   2026-11-05: MAX-1023–1025 s7_view, s8_view, s9_view, method_replay.
    2026-11-05: MAX-1022 s6_view and signal_active.
    2026-11-05: MAX-1020 s4_view and MAX-1021 s5_view on the same analytics event.
    2026-11-04: MAX-1013 nav_click and MAX-1015 evidence_click.
@@ -23,6 +24,16 @@ export function trackEvent(event: AnalyticsEvent): void {
   const plausible = (window as Window & { plausible?: PlausibleFn }).plausible
   plausible?.(event.name, { props })
   window.dispatchEvent(new CustomEvent('galactos:analytics', { detail: { name: event.name, ...props } }))
+}
+
+/** Contact path. Props are never attached, so names, emails, and message text cannot ride along. */
+export type ContactEvent = 'hero_cta' | 'deliverables_view' | 'form_open' | 'form_sent' | 'form_failed'
+
+export function trackContact(name: ContactEvent): void {
+  if (typeof window === 'undefined') return
+  const plausible = (window as Window & { plausible?: PlausibleFn }).plausible
+  plausible?.(name)
+  window.dispatchEvent(new CustomEvent('galactos:analytics', { detail: { name } }))
 }
 
 export function trackSectionView(name: 's4_view' | 's5_view' | 's6_view' | 's7_view' | 's8_view' | 's9_view'): void {

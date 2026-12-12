@@ -21,6 +21,9 @@ Format:
 
 ---
 
+## 2026-12-11
+- [cursor] MAX-1553 sends five Plausible contact events: hero_cta, deliverables_view, form_open, form_sent, form_failed. Events carry no form fields.
+
 ## 2026-12-09
 - [cursor] MAX-1542 moved the v2 page text from Hero, CaseSection, Recognition, Deliverables, FailureMap, Method, Engagement and the FinalCta lede into `homeCopy` in `src/content/copy.ts`. The prerendered page text is identical before and after. FinalCta form labels and states, and the legal pages, were not part of the rewrite and stay where they are.
 - [cursor] Deployed galactos-form. Cloudflare rejects a 600-second rate-limit window, so FORM_LIMIT is 1 post per IP per 60 seconds. The repo now matches the deployed Worker.
