@@ -1,0 +1,24 @@
+<!-- Created 2026-12-13: add-only log of Lighthouse gate (TBT <= 300 ms, long task <= 200 ms) failures on PR #6 and what each test showed. -->
+# Lighthouse gate findings
+
+CI runner numbers are about 3-5x worse than a local 4x-slowdown run. Local runs never reproduced the failure, so CI is the only oracle. Failure artifacts (`lighthouse.json`, `lighthouse-0.trace.json`) upload from the `quality` job.
+
+| Date | Variant | CI TBT / longest task | Result |
+| --- | --- | --- | --- |
+| 2026-12-10 | main with Plausible deferred (#5) | about 99 ms | pass |
+| 2026-12-11 | #9 method page and handoff, no motion | 160 / 160 ms | pass |
+| 2026-12-11 | #6 with paragraph fade-in | 507 / 421 ms | fail (layout and style recalc) |
+| 2026-12-11 | #6 plus content-visibility on sections below the case | 425 / 351 ms | fail |
+| 2026-12-11 | #6 rebuilt, motion CSS only, replay in lazy chunk | 450 / 397 ms | fail |
+| 2026-12-11 | #6 animating only opacity and transform | 476 / 332 ms | fail |
+| 2026-12-13 | bisect A (#12): animation CSS removed, markup and content-visibility kept | 32 / 76 ms | pass |
+| 2026-12-13 | bisect B (#13): content-visibility removed, animations kept | 407 / 355 ms | fail |
+
+## Conclusions
+- The animations running at load cause the failure. Markup, replay buttons, and content-visibility do not.
+- Moving the animations to compositor properties did not help. The cost is having many animated elements, most of them off screen, start at load.
+- Lazy-loading JS did not help. The main bundle size was unchanged and the cost is not JavaScript.
+- content-visibility helped a little (TBT 507 to 425) but is not the fix.
+
+## Next test
+Run only the hero animation at load. Start the case, contract, and method animations when they first scroll into view (`.motion-on`).
