@@ -922,24 +922,4 @@ html.js .method-marker { animation-name: method-run; animation-duration: 2.4s; }
 
 .hero-replay { margin-top: 12px; }
 
-/* Sections below the case skip layout and paint until they near the screen.
-   Placeholder heights are measured: phone first, then 721px and up. "auto" keeps the real height once a section has rendered. */
-#section-recognition, #section-deliverables, #section-failures,
-#section-method, #section-engagement, #section-cta {
-  content-visibility: auto;
-}
-#section-recognition { contain-intrinsic-block-size: auto 984px; }
-#section-deliverables { contain-intrinsic-block-size: auto 2500px; }
-#section-failures { contain-intrinsic-block-size: auto 1500px; }
-#section-method { contain-intrinsic-block-size: auto 1200px; }
-#section-engagement { contain-intrinsic-block-size: auto 1060px; }
-#section-cta { contain-intrinsic-block-size: auto 850px; }
-@media (min-width: 721px) {
-  #section-recognition { contain-intrinsic-block-size: auto 620px; }
-  #section-deliverables { contain-intrinsic-block-size: auto 1180px; }
-  #section-failures { contain-intrinsic-block-size: auto 850px; }
-  #section-method { contain-intrinsic-block-size: auto 780px; }
-  #section-engagement { contain-intrinsic-block-size: auto 600px; }
-  #section-cta { contain-intrinsic-block-size: auto 560px; }
-}
 
