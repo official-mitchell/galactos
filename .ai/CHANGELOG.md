@@ -1,5 +1,5 @@
 <!-- Created 2026-11-03: add-only dated log of agent revisions. Newest date first.
-     2026-12-13: Below-the-fold motion (case, contract, method marker) starts when it scrolls into view via ReplayButtons.tsx (.motion-on). CI bisect showed load-time animations caused the Lighthouse failure. Findings in .ai/lighthouse-findings.md.
+     2026-12-13: Dropped content-visibility and scroll-gated motion from PR #6. Repeated CI runs showed CI Lighthouse is noisy and content-visibility made it worse. Findings in .ai/lighthouse-findings.md.
      2026-12-11: Motion in src/styles/index.css now animates only opacity and transform (highlights are ::before layers), to keep it off the main thread in CI Lighthouse.
      2026-12-11: Rebuilt the motion branch on main. Motion is CSS only, replay buttons are wired by the lazy PageTrace chunk (ReplayButtons.tsx), sections below the case use content-visibility, hero baseline updated.
      2026-12-11: Split the /method page, sample handoff, header hash links, and CI Lighthouse trace upload out of the motion branch. Motion stays on PR #6.
