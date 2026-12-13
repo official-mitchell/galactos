@@ -20,8 +20,6 @@ export function Deliverables() {
           {text.subhead}
         </p>
         <pre
-          id="sample-contract"
-          data-motion-view
           className="text-meta"
           style={{
             margin: '0 0 12px',

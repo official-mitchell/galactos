@@ -17,7 +17,7 @@ export function Method() {
         <h2 className="text-display-lg" style={{ maxWidth: 720, marginBottom: 24 }}>
           {text.headline}
         </h2>
-        <div id="method-marker" data-motion-view className="method-marker" aria-hidden="true" />
+        <div id="method-marker" className="method-marker" aria-hidden="true" />
         <ol style={{ margin: '0 0 12px', padding: 0, listStyle: 'none', display: 'grid', gap: 12 }}>
           {text.steps.map(([title, body], index) => (
             <li key={title} className="text-body">
