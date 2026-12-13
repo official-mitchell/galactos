@@ -877,7 +877,6 @@ html[data-motion='final'] .trace-line {
 /* The hero trace plays at load. The case, contract, and method animations start when their element first scrolls into view (class motion-on, added by ReplayButtons).
    Every animation below changes only opacity or transform, so it runs off the main thread.
    Highlights are ::before layers that fade in; color and background-color are not animated. */
-html.js .hero-beat-mark,
 html.js .motion-on .case-reported::before,
 html.js .motion-on .case-actual,
 html.js .motion-on .sample-hl::before,
@@ -888,8 +887,6 @@ html.js .method-marker.motion-on {
   animation-delay: inherit;
 }
 
-html.js .hero-beat-ok .hero-beat-mark { animation-name: fade-in; animation-duration: 0.25s; }
-html.js .hero-beat-bad .hero-beat-mark { animation-name: fade-in; animation-duration: 0.35s; }
 html.js .motion-on .case-reported::before { animation-name: fade-in; }
 html.js .motion-on .case-actual { animation-name: fade-in; }
 html.js .motion-on .sample-hl-done::before { animation-name: fade-in; animation-delay: 0.3s; }
