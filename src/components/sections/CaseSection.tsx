@@ -45,7 +45,7 @@ export function CaseSection() {
                 ))}
               </tr>
             </thead>
-            <tbody id="case-rows">
+            <tbody id="case-rows" data-motion-view>
               {caseFile.steps.map((step, index) => {
                 const mark = MARK[step.result]
                 return (
