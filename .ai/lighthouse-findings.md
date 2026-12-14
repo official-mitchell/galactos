@@ -38,3 +38,6 @@ Re-running the same commits showed CI Lighthouse is very noisy. One run per vari
 - Even with no animation, runs land at 286-290 ms, close to the 300 ms limit. A single-run gate will fail by chance.
 - Decision for the owner: make the gate take the median of 3 runs in scripts/lighthouse.mjs, or raise the limit.
 - PR #6 now drops content-visibility and the scroll gating, so it is variant B.
+
+## Update 2026-12-13: PR #6 without content-visibility (commit dd3fbbe)
+Seven CI runs, TBT in ms: 6, 474, 147, 462, 143, 90, 364. About half fail the 300 ms limit. Variant A (no animation at all) also landed at 286-290 on three of four runs. The remaining failures look like runner noise, not the PR's changes. Recommended next step: have scripts/lighthouse.mjs run Lighthouse 3 times and gate on the median, then re-check #6.
