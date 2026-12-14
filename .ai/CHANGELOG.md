@@ -1,4 +1,5 @@
 <!-- Created 2026-11-03: add-only dated log of agent revisions. Newest date first.
+     2026-12-13: Logged seven CI Lighthouse runs for PR #6 in .ai/lighthouse-findings.md; gate looks flaky.
      2026-12-13: Dropped content-visibility and scroll-gated motion from PR #6. Repeated CI runs showed CI Lighthouse is noisy and content-visibility made it worse. Findings in .ai/lighthouse-findings.md.
      2026-12-11: Motion in src/styles/index.css now animates only opacity and transform (highlights are ::before layers), to keep it off the main thread in CI Lighthouse.
      2026-12-11: Rebuilt the motion branch on main. Motion is CSS only, replay buttons are wired by the lazy PageTrace chunk (ReplayButtons.tsx), sections below the case use content-visibility, hero baseline updated.
