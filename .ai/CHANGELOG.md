@@ -1,4 +1,5 @@
 <!-- Created 2026-11-03: add-only dated log of agent revisions. Newest date first.
+     2026-12-15: Rebased the motion branch onto main after contact-path events landed. Lighthouse ceilings unchanged.
      2026-12-13: Logged seven CI Lighthouse runs for PR #6 in .ai/lighthouse-findings.md; gate looks flaky.
      2026-12-13: Dropped content-visibility and scroll-gated motion from PR #6. Repeated CI runs showed CI Lighthouse is noisy and content-visibility made it worse. Findings in .ai/lighthouse-findings.md.
      2026-12-11: Motion in src/styles/index.css now animates only opacity and transform (highlights are ::before layers), to keep it off the main thread in CI Lighthouse.
@@ -27,6 +28,9 @@ Format:
 ```
 
 ---
+
+## 2026-12-15
+- [cursor] Rebased PR #6 (`cursor/v2-motion-method-handoff`) onto main after MAX-1553. Deliverables keeps the handoff link, `deliverables_view`, and the one-shot sample highlight. Hero keeps `hero_cta` and the CSS trace. Lighthouse ceilings in `scripts/lighthouse.mjs` were not changed.
 
 ## 2026-12-14
 - [cursor] Merged main into the contact-path branch. Deliverables keeps the illustrative handoff link and fires deliverables_view once when the section enters view. MAX-1553.
