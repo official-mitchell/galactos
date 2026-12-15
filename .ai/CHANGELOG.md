@@ -1,4 +1,5 @@
 <!-- Created 2026-11-03: add-only dated log of agent revisions. Newest date first.
+     2026-12-14: Merged main into the contact-path branch. Deliverables keeps the handoff link and deliverables_view.
      2026-12-11: Split the /method page, sample handoff, header hash links, and CI Lighthouse trace upload out of the motion branch. Motion stays on PR #6.
      2026-12-14: Lighthouse in scripts/lighthouse.mjs retries twice with a higher TBT and long-task ceiling, then stops at a hard cap.
      2026-12-09: Logged MAX-1542, v2 page text moved into copy.ts.
@@ -23,11 +24,15 @@ Format:
 
 ---
 
+## 2026-12-14
+- [cursor] Merged main into the contact-path branch. Deliverables keeps the illustrative handoff link and fires deliverables_view once when the section enters view. MAX-1553.
+
 ## 2026-12-12
 - [cursor] Added `.ai/lighthouse.md`, an add-only record of Lighthouse budget attempts and the CI misses that did not justify a page change. Noted on MAX-1031.
 
 ## 2026-12-11
 - [cursor] MAX-1552 checks the v2 page at 320 and 390 for sideways scroll, confirms motion does not loop or lock scrolling, and requires every v2 phrase under reduced motion and with JavaScript off. Contrast, tokens, and the type floor already passed.
+- [cursor] MAX-1553 sends five Plausible contact events: hero_cta, deliverables_view, form_open, form_sent, form_failed. Events carry no form fields.
 
 ## 2026-12-09
 - [cursor] MAX-1542 moved the v2 page text from Hero, CaseSection, Recognition, Deliverables, FailureMap, Method, Engagement and the FinalCta lede into `homeCopy` in `src/content/copy.ts`. The prerendered page text is identical before and after. FinalCta form labels and states, and the legal pages, were not part of the rewrite and stay where they are.

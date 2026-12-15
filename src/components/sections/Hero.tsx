@@ -1,9 +1,10 @@
-/* 2026-12-09: MAX-1542 text comes from homeCopy.hero.
+/* 2026-12-11: MAX-1553 primary button sends hero_cta.
+   2026-12-09: MAX-1542 text comes from homeCopy.hero.
    2026-12-09: v2 hook. Five nodes, no cards of detail. Link goes to deliverables.
    2026-11-05: Phone size drops the headline and turns the diagram into a vertical rail.
    2026-11-03: layout and copy matched to instructions/design/mocks/galactos-mock-hero.png. */
 import React from 'react'
-import { trackEvent } from '../../analytics/track'
+import { trackContact, trackEvent } from '../../analytics/track'
 import { homeCopy } from '../../content/copy'
 import { scrollTo, sectionHref, storySectionProps } from '../../content/sections'
 import { SeamAnchor } from '../shell/SeamAnchor'
@@ -47,6 +48,7 @@ export function Hero() {
               className="btn-primary"
               onClick={(event) => {
                 event.preventDefault()
+                trackContact('hero_cta')
                 trackEvent({ name: 'nav_click', target: sectionHref('workflow').slice(1) })
                 scrollTo(sectionHref('workflow'))
               }}

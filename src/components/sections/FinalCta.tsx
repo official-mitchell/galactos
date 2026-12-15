@@ -1,4 +1,5 @@
-/* 2026-12-09: MAX-1542 the lede reads homeCopy.cta. Form labels and states are not part of the v2 rewrite and stay here.
+/* 2026-12-11: MAX-1553 form_open on first focus, form_sent and form_failed after the Worker answers.
+   2026-12-09: MAX-1542 the lede reads homeCopy.cta. Form labels and states are not part of the v2 rewrite and stay here.
    2026-12-08: MAX-1279 hidden spam-trap field. A filled trap is not submitted as a real message.
    2026-12-07: form posts to the form Worker and shows success only after it confirms. Footer uses hello@galactos.io.
    2026-11-06: MAX-1029 footer microline is CANONICAL_DEFINITION. Privacy and Terms link to real routes.
@@ -6,7 +7,8 @@
    2026-11-04: MAX-1011 carries the CTA reader question and spine terminal seam from sections.ts.
    2026-11-03: MAX-998 raised font sizes under 12px to 12px.
     2026-11-03: decomposed from the Figma Make landing export into the root app (MAX-993). */
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { trackContact } from '../../analytics/track';
 import { CANONICAL_DEFINITION, homeCopy } from '../../content/copy';
 import { storySectionProps } from '../../content/sections';
 
@@ -160,6 +162,13 @@ export function FinalCta() {
   const [sending,   setSending]   = useState(false);
   const [sendFailed, setSendFailed] = useState(false);
   const [trap, setTrap] = useState('');
+  const formOpened = useRef(false);
+
+  function noteFormFocus() {
+    if (formOpened.current) return;
+    formOpened.current = true;
+    trackContact('form_open');
+  }
 
   function validateEmail(v: string) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
@@ -183,8 +192,10 @@ export function FinalCta() {
       });
       const result = await response.json();
       if (!response.ok || result.ok !== true) throw new Error('Form was not accepted');
+      trackContact('form_sent');
       setSubmitted(true);
     } catch {
+      trackContact('form_failed');
       setSendFailed(true);
     } finally {
       setSending(false);
@@ -279,7 +290,7 @@ export function FinalCta() {
                     Thank you. We'll read this before we speak.
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmit} noValidate>
+                  <form onSubmit={handleSubmit} onFocusCapture={noteFormFocus} noValidate>
                     <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', height: 0, overflow: 'hidden' }}>
                       <label htmlFor="company_website">Company website</label>
                       <input

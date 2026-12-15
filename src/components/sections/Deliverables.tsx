@@ -1,14 +1,39 @@
-/* 2026-12-11: links to the illustrative handoff. The file table stacks on phones.
+/* 2026-12-14: kept the illustrative handoff link and MAX-1553 deliverables_view.
+   The event fires once when the section enters view. The file table stacks on phones.
    2026-12-09: MAX-1542 text comes from homeCopy.deliverables.
    2026-12-09: v2 section 4. Sample completion contract and the file table. */
+import { useEffect, useRef } from 'react'
+import { trackContact } from '../../analytics/track'
 import { homeCopy } from '../../content/copy'
 import { storySectionProps } from '../../content/sections'
 
 const text = homeCopy.deliverables
 
 export function Deliverables() {
+  const sectionRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const el = sectionRef.current
+    if (!el) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return
+        observer.disconnect()
+        trackContact('deliverables_view')
+      },
+      { threshold: 0.2 },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <section id="section-deliverables" {...storySectionProps('section-deliverables')} style={{ padding: '88px 0' }}>
+    <section
+      ref={sectionRef}
+      id="section-deliverables"
+      {...storySectionProps('section-deliverables')}
+      style={{ padding: '88px 0' }}
+    >
       <div className="container-editorial">
         <p className="text-label" style={{ marginBottom: 12 }}>
           {text.label}
