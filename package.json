@@ -26,7 +26,7 @@
     "test:layout": "playwright test tests/layout-primitives.spec.ts --project=390x844-light",
     "test:diagram": "playwright test tests/diagram-kit.spec.ts --project=390x844-light",
     "test:case-ids": "node scripts/test-case-ids.mjs",
-    "test:motion": "node --experimental-strip-types --test tests/trace-spec.test.ts",
+    "test:motion": "node --experimental-strip-types --test tests/trace-spec.test.ts tests/sample-handoff.test.ts",
     "test:lighthouse": "node scripts/lighthouse.mjs"
   },
   "dependencies": {

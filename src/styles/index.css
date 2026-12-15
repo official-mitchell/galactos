@@ -1,4 +1,5 @@
-/* 2026-11-05: emphasis-band evidence footnote uses paper ink.
+/* 2026-12-11: file table stacks on phones; /method page styles.
+   2026-11-05: emphasis-band evidence footnote uses paper ink.
    2026-11-03: moved from the Make scratch src/index.css.
    2026-11-03: MAX-996 freezes CSS animation when ?motion=final or ?motion=reduced. No motion library.
    2026-11-03: MAX-997 moved the token set to tokens.css and dropped the Google Fonts import.
@@ -849,3 +850,23 @@ html[data-motion='final'] .trace-line {
 .surface-emphasis-band .evidence-footnote__rule {
   border-top-color: rgba(248, 246, 243, 0.28);
 }
+
+@media (max-width: 720px) {
+  .file-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+  .file-table, .file-table tbody, .file-table tr, .file-table td { display: block; width: auto; }
+  .file-table tr { padding: 12px 0; border-top: 1px solid var(--border-default); }
+  .file-table td { padding: 2px 0; }
+}
+
+.method-page { padding: 72px 0 96px; }
+.method-page h1 { max-width: 740px; margin-bottom: 16px; }
+.boundary {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0 28px;
+}
+.boundary div {
+  border: 1px solid var(--border-default);
+  padding: 12px 14px;
+}
+.boundary .human { border-style: dashed; }

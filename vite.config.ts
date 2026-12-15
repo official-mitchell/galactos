@@ -45,7 +45,7 @@ function prerender(): Plugin {
         const mod = await server.ssrLoadModule('/src/content/seo.ts') as { headTags: (pathname: string) => string }
         const app = await server.ssrLoadModule('/src/entry-ssr.tsx') as { render: (pathname?: string) => string }
         const requestPath = ctx.path.replace(/\/$/, '') || '/'
-        const pathname = requestPath === '/privacy' || requestPath === '/terms' ? requestPath : '/'
+        const pathname = requestPath === '/privacy' || requestPath === '/terms' || requestPath === '/method' ? requestPath : '/'
         return applyDocument(html, { render: app.render, headTags: mod.headTags }, pathname)
       })
     },
@@ -57,7 +57,7 @@ function prerender(): Plugin {
       await withSsr(undefined, async (server) => {
         const mod = await server.ssrLoadModule('/src/content/seo.ts') as { headTags: (pathname: string) => string }
         const app = await server.ssrLoadModule('/src/entry-ssr.tsx') as { render: (pathname?: string) => string }
-        for (const pathname of ['/privacy', '/terms']) {
+        for (const pathname of ['/privacy', '/terms', '/method']) {
           const html = applyDocument(shell, { render: app.render, headTags: mod.headTags }, pathname)
           const dir = path.join(rootDir, 'dist', pathname.slice(1))
           fs.mkdirSync(dir, { recursive: true })

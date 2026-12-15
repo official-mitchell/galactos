@@ -1,7 +1,7 @@
-/* 2026-12-11: MAX-1553 deliverables_view fires once when the section enters view.
+/* 2026-12-14: kept the illustrative handoff link and MAX-1553 deliverables_view.
+   The event fires once when the section enters view. The file table stacks on phones.
    2026-12-09: MAX-1542 text comes from homeCopy.deliverables.
-   2026-12-09: v2 section 4. Sample completion contract and the file table.
-   No link to a sample handoff until that folder exists. */
+   2026-12-09: v2 section 4. Sample completion contract and the file table. */
 import { useEffect, useRef } from 'react'
 import { trackContact } from '../../analytics/track'
 import { homeCopy } from '../../content/copy'
@@ -47,7 +47,7 @@ export function Deliverables() {
         <pre
           className="text-meta"
           style={{
-            margin: '0 0 28px',
+            margin: '0 0 12px',
             padding: 16,
             overflow: 'auto',
             border: '1px solid var(--border-default)',
@@ -58,8 +58,11 @@ export function Deliverables() {
         >
           {text.sample}
         </pre>
+        <p className="text-body" style={{ marginBottom: 28 }}>
+          <a href="/handoff/cancel-and-refund/">Read the illustrative handoff</a>
+        </p>
         <div style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 520 }}>
+        <table className="file-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
           <caption className="text-label" style={{ textAlign: 'left', marginBottom: 8 }}>
             {text.caption}
           </caption>
