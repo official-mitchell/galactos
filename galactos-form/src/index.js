@@ -1,6 +1,7 @@
 /* 2026-11-03: form Worker. Emails submissions to a verified inbox.
    2026-12-07: allow https://www.galactos.io. Send from hello@galactos.io.
-   2026-12-08: MAX-1279 rejects a filled company_website trap. Rate limit uses the Worker binding, not isolate memory. */
+   2026-12-08: MAX-1279 rejects a filled company_website trap. Rate limit uses the Worker binding, not isolate memory.
+   2026-12-09: FORM_LIMIT is 1 post per IP per 60 seconds. Cloudflare allows a period of 10 or 60 only. */
 import { EmailMessage } from "cloudflare:email";
 import { createMimeMessage } from "mimetext";
 

@@ -1,4 +1,5 @@
-/* 2026-12-08: MAX-1279 hidden spam-trap field. A filled trap is not submitted as a real message.
+/* 2026-12-09: MAX-1542 the lede reads homeCopy.cta. Form labels and states are not part of the v2 rewrite and stay here.
+   2026-12-08: MAX-1279 hidden spam-trap field. A filled trap is not submitted as a real message.
    2026-12-07: form posts to the form Worker and shows success only after it confirms. Footer uses hello@galactos.io.
    2026-11-06: MAX-1029 footer microline is CANONICAL_DEFINITION. Privacy and Terms link to real routes.
    2026-11-04: MAX-1014 S10→S11 band edge is 1px border-strong. No gradient.
@@ -6,7 +7,7 @@
    2026-11-03: MAX-998 raised font sizes under 12px to 12px.
     2026-11-03: decomposed from the Figma Make landing export into the root app (MAX-993). */
 import React, { useState } from 'react';
-import { CANONICAL_DEFINITION } from '../../content/copy';
+import { CANONICAL_DEFINITION, homeCopy } from '../../content/copy';
 import { storySectionProps } from '../../content/sections';
 
 const CONTACT_EMAIL = 'hello@galactos.io';
@@ -225,7 +226,7 @@ export function FinalCta() {
               fontSize: 'clamp(15px, 1.4vw, 18px)', lineHeight: 1.6,
               color: P55, marginBottom: 32, maxWidth: 480,
             }}>
-              Tell us what it should do, where you're unsure and what you can see today. If a diagnostic isn't the right fit, we'll say so.
+              {homeCopy.cta.lede}
             </p>
 
             {/* Primary CTA */}
