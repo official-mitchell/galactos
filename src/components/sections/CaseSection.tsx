@@ -1,4 +1,6 @@
-/* 2026-12-16: MAX-1570 review. Each refund step names the actor and the result.
+/* 2026-12-16: Numeral first, icon beside the header, short action then observed outcome.
+   The illustrative eyebrow is gone. Divergence lines share the hero tint.
+   2026-12-16: MAX-1570 review. Each refund step names the actor and the result.
    No repeated column labels, no closing paragraph, no replay control.
    A short in-view sequence runs only when motion is allowed. Pending stays dashed. */
 import React from 'react'
@@ -16,13 +18,23 @@ const MARK: Record<CaseResult, { word: string; glyph: string }> = {
   wrong: { word: 'Still scheduled', glyph: '×' },
 }
 
-const LINES: Record<string, string> = {
-  'request-read': 'The customer asked to cancel the subscription and refund the payment. The model read that request.',
-  'policy-check': 'The refund policy marked the request eligible.',
-  'refund-call': 'The refund API returned 200. That acknowledged the request. The payment has not settled.',
-  'cancel-call': 'The cancellation job was accepted. The subscription record did not change.',
-  'help-desk': 'Support closed the ticket. The customer will be charged again.',
+const ACTIONS: Record<string, string> = {
+  'request-read': 'The customer asked to cancel the subscription and refund the payment.',
+  'policy-check': 'The refund policy was checked.',
+  'refund-call': 'The refund API returned 200.',
+  'cancel-call': 'The cancellation job was accepted.',
+  'help-desk': 'Support closed the ticket.',
 }
+
+const OUTCOMES: Record<string, string> = {
+  'request-read': 'The model read that request.',
+  'policy-check': 'The request is eligible for a refund.',
+  'refund-call': 'That acknowledged the request. The payment has not settled.',
+  'cancel-call': 'The subscription did not change.',
+  'help-desk': 'The customer will be charged again.',
+}
+
+const ASIDE = new Set(['cancel-call', 'help-desk'])
 
 const STATUS: Record<string, string> = {
   'request-read': 'The request was read correctly.',
@@ -91,7 +103,6 @@ export function CaseSection() {
       style={{ padding: '88px 0', position: 'relative' }}
     >
       <div className="container-editorial">
-        <p className="text-label" style={{ marginBottom: 12 }}>{text.illustrative}</p>
         <h2 className="text-display-lg" style={{ maxWidth: 720, marginBottom: 28 }}>
           {text.headline}
         </h2>
@@ -101,14 +112,19 @@ export function CaseSection() {
             const mark = MARK[step.result]
             return (
               <li key={step.id} className="case-step">
-                <span className="case-icon" aria-hidden="true"><StepIcon id={step.id} /></span>
-                <span className="case-index" aria-hidden="true">{index + 1}</span>
+                <span className="case-index">{index + 1}</span>
                 <div className="case-step-body">
-                  <h3 className="case-step-name">{titleCase(step.step)}</h3>
-                  <p className="case-line">{LINES[step.id]}</p>
-                  <p className="case-status">
+                  <div className="case-head">
+                    <span className="case-icon" aria-hidden="true"><StepIcon id={step.id} /></span>
+                    <h3 className="case-step-name">{titleCase(step.step)}</h3>
+                  </div>
+                  <p className="case-line">{ACTIONS[step.id]}</p>
+                  <p className={`case-status${ASIDE.has(step.id) ? ' is-aside' : ''}`}>
                     <span className={`case-mark case-mark-${step.result}`} aria-hidden="true">{mark.glyph}</span>
-                    <span><strong className="case-word">{mark.word}.</strong> {STATUS[step.id]}</span>
+                    <span>
+                      <strong className="case-word">{mark.word}.</strong> {OUTCOMES[step.id]}
+                      <span className="case-status-note">{STATUS[step.id]}</span>
+                    </span>
                   </p>
                 </div>
               </li>

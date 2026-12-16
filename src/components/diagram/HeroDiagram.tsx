@@ -1,15 +1,19 @@
-/* 2026-12-16: MAX-1574 review. Cards are centered on the rail and say who did what.
+/* 2026-12-16: Title-case titles sit with the check or X. Divergence lines are their own tinted rows.
+   Cards and rail nodes share one in-view pass. Reduced motion and no JS stay fully readable.
+   2026-12-16: MAX-1574 review. Cards are centered on the rail and say who did what.
    Each rail step has its own glyph. The check or X is a separate mark.
    The last link is dashed. One outcome, no failure-type tags. */
 import React from 'react'
 import { homeCopy } from '../../content/copy'
 
-const cards = [
-  { title: 'Request understood', detail: 'The model read the customer’s request to cancel the subscription and refund the payment.' },
-  { title: 'Refund request accepted', detail: 'The refund API accepted the refund request.' },
-  { title: 'Cancel job accepted', detail: 'The cancellation job was accepted. The subscription did not change.' },
-  { title: 'Support ticket closed', detail: 'Support closed the ticket. The customer will be charged again.' },
-  { title: 'Actual business outcome', detail: 'Subscription still active', foot: 'The payment has not been refunded.' },
+type HeroCard = { title: string; detail: string; aside?: string; foot?: string }
+
+const cards: HeroCard[] = [
+  { title: 'Request Understood', detail: 'The model read the customer’s request to cancel the subscription and refund the payment.' },
+  { title: 'Refund Request Accepted', detail: 'The refund API accepted the refund request.' },
+  { title: 'Cancel Job Accepted', detail: 'The cancellation job was accepted.', aside: 'The subscription did not change.' },
+  { title: 'Support Ticket Closed', detail: 'Support closed the ticket.', aside: 'The customer will be charged again.' },
+  { title: 'Actual Business Outcome', detail: 'Subscription still active', foot: 'The payment has not been refunded.' },
 ]
 
 type GlyphName = 'model' | 'api' | 'job' | 'ticket' | 'outcome'
@@ -78,7 +82,7 @@ export function HeroDiagram() {
           const node = homeCopy.hero.nodes[i]
           const failed = node.mark === 'bad'
           return (
-            <article key={node.id} className={`hero-card hero-card-${failed ? 'divergence' : 'success'}`}>
+            <article key={node.id} className={`hero-card hero-beat-${i} hero-card-${failed ? 'divergence' : 'success'}`}>
               <div className="hero-card-title">
                 <span className={`hero-card-mark${failed ? ' is-fail' : ''}`} aria-hidden="true">{failed ? '×' : '✓'}</span>
                 <span>
@@ -87,16 +91,19 @@ export function HeroDiagram() {
                 </span>
               </div>
               <p className={failed ? 'hero-card-body hero-card-highlight' : 'hero-card-body'}>{card.detail}</p>
+              {card.aside ? <p className="hero-card-aside">{card.aside}</p> : null}
               {card.foot ? <p className="hero-card-foot">{card.foot}</p> : null}
             </article>
           )
         })}
       </div>
+      <div className="hero-rail">
+        <div className="hero-rail-track" aria-hidden="true"><span className="hero-rail-dot" /></div>
       <ol className="hero-steps" aria-label="Model to outcome">
-        {homeCopy.hero.nodes.map((node) => {
+        {homeCopy.hero.nodes.map((node, i) => {
           const failed = node.mark === 'bad'
           return (
-            <li key={node.id} className={`hero-step hero-step-${node.id}${failed ? ' is-outcome' : ''}`}>
+            <li key={node.id} className={`hero-step hero-beat-${i} hero-step-${node.id}${failed ? ' is-outcome' : ''}`}>
               <span className="hero-node" aria-hidden="true">
                 <Glyph name={node.id as GlyphName} />
                 <span className={`hero-node-badge${failed ? ' is-fail' : ''}`}>{failed ? '×' : '✓'}</span>
@@ -107,6 +114,7 @@ export function HeroDiagram() {
           )
         })}
       </ol>
+      </div>
     </figure>
   )
 }

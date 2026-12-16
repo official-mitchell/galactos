@@ -1,4 +1,6 @@
-/* 2026-12-16: MAX-1573 drops the s3-s4 seam. This section is Local vs terminal success.
+/* 2026-12-16: MAX-1575. Diagram title, two-row local evidence, three keyboard workflows.
+   Section heading and close line are centered. The long caption and the component-success paragraph are gone.
+   2026-12-16: MAX-1573 drops the s3-s4 seam. This section is Local vs terminal success.
    Desktop padding matches the 88px sections so the gap stays within --space-section + 48px.
    2026-12-07: checkmark strokes use var(--on-accent) so lint:tokens passes.
    2026-11-05: Enlarged the local-success diagram: cards, icons, dashed joins, and the obligation circle.
@@ -8,7 +10,7 @@
    2026-11-04: MAX-1011 carries the Mechanism reader question and seam from sections.ts.
    2026-11-03: MAX-998 raised font sizes under 12px to 12px.
    2026-11-03: decomposed from the Figma Make landing export into the root app (MAX-993). */
-import React, { useRef } from 'react';
+import React, { useState } from 'react';
 import { storySectionProps } from '../../content/sections';
 
 type Step = {
@@ -28,8 +30,26 @@ const STEPS: Step[] = [
   { id: 'record', label: 'System of record', status: 'OK', icon: 'record' },
 ];
 
-/** Gap labels sit under the dashed joins. Empty slots stay unlabeled. */
-const GAPS = ['context loss', '', 'handoff delay', 'retry risk', '', 'approval ambiguity', 'state mismatch'];
+/** Named on the join that leaves this step. Blank means the join stays unlabeled. */
+const GAPS = ['Context loss', '', 'Handoff delay', 'Retry risk', '', 'Approval ambiguity', 'State mismatch'];
+
+const WORKFLOWS = [
+  {
+    id: 'refund',
+    label: 'Cancel and refund',
+    obligation: 'The subscription is canceled and the payment is refunded.',
+  },
+  {
+    id: 'lead',
+    label: 'Lead follow-up',
+    obligation: 'Someone owns the lead and a follow-up exists.',
+  },
+  {
+    id: 'invoice',
+    label: 'Invoice collection',
+    obligation: 'The invoice is paid and the account is current.',
+  },
+];
 
 function StepIcon({ name }: { name: Step['icon'] }) {
   const common = {
@@ -92,7 +112,7 @@ function StepIcon({ name }: { name: Step['icon'] }) {
   );
 }
 
-function LocalStep({ step }: { step: Step }) {
+function LocalStep({ step, gap }: { step: Step; gap: string }) {
   return (
     <article className="s3-step" data-status={step.status}>
       <span className="s3-step-label">{step.label}</span>
@@ -103,77 +123,99 @@ function LocalStep({ step }: { step: Step }) {
         <span className="s3-check" aria-hidden="true" />
         {step.status}
       </span>
+      {gap ? <span className="s3-join">{gap}</span> : <span className="s3-join s3-join-quiet" aria-hidden="true" />}
     </article>
   );
 }
 
 export function Mechanism() {
-  const sectionRef = useRef<HTMLElement>(null);
+  const [active, setActive] = useState(WORKFLOWS[0].id);
+  const workflow = WORKFLOWS.find((item) => item.id === active) ?? WORKFLOWS[0];
+  const top = STEPS.slice(0, 4);
+  const bottom = STEPS.slice(4);
+
+  function onTabsKey(event: React.KeyboardEvent<HTMLDivElement>) {
+    const index = WORKFLOWS.findIndex((item) => item.id === active);
+    const next = event.key === 'ArrowRight' || event.key === 'ArrowDown'
+      ? (index + 1) % WORKFLOWS.length
+      : event.key === 'ArrowLeft' || event.key === 'ArrowUp'
+        ? (index - 1 + WORKFLOWS.length) % WORKFLOWS.length
+        : event.key === 'Home' ? 0
+        : event.key === 'End' ? WORKFLOWS.length - 1
+        : -1;
+    if (next < 0) return;
+    event.preventDefault();
+    const id = WORKFLOWS[next].id;
+    setActive(id);
+    document.getElementById(`s3-tab-${id}`)?.focus();
+  }
 
   return (
     <section
-      ref={sectionRef}
       id="section-mechanism"
       className="seam-host"
       {...storySectionProps('section-mechanism')}
     >
       <div className="container-editorial s3">
-        <p className="s3-kicker">Local success ≠ terminal success</p>
+        <h2>Every component can report success while the workflow still fails.</h2>
+        <p className="s3-sub">
+          The gap becomes harder to see when work crosses models, retrieval, APIs, queues,
+          automation, approvals, and the system of record.
+        </p>
 
-        <div className="s3-grid">
-          <div className="s3-copy">
-            <h2>Every component can report success while the workflow still fails.</h2>
-            <p>
-              Component success tells you that a local step behaved as expected. It does not
-              necessarily tell you that the business state the workflow was supposed to create now
-              exists.
-            </p>
-            <p>
-              The gap becomes harder to see when work crosses models, retrieval systems, APIs,
-              queues, automation platforms, HITL approvals, and systems of record.
-            </p>
-            <p className="s3-close">
-              Reliability therefore requires a different standard for “done.”
-            </p>
+        <div className="s3-diagram" aria-label="Local success is not terminal success">
+          <p className="s3-diagram-title">Local Success ≠ Terminal Success</p>
+          <div className="s3-tabs" role="tablist" aria-label="Illustrative workflows" onKeyDown={onTabsKey}>
+            {WORKFLOWS.map((item) => (
+              <button
+                key={item.id}
+                id={`s3-tab-${item.id}`}
+                type="button"
+                role="tab"
+                aria-selected={item.id === workflow.id}
+                aria-controls="s3-panel"
+                tabIndex={item.id === workflow.id ? 0 : -1}
+                className={item.id === workflow.id ? 'is-on' : undefined}
+                onClick={() => setActive(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
           </div>
 
-          <div className="s3-diagram" aria-label="Local component signals beside an unresolved business obligation">
-            <div className="s3-bands">
-              <span className="s3-band">Local evidence</span>
-              <span className="s3-band">Terminal evidence</span>
-            </div>
-
-            <div className="s3-flow">
-              {STEPS.map((step, index) => (
-                <React.Fragment key={step.id}>
-                  <LocalStep step={step} />
-                  {index < STEPS.length - 1 ? (
-                    <div className="s3-gap" style={{ transitionDelay: `${180 + index * 70}ms` }}>
-                      <span className="s3-gap-line" />
-                      {GAPS[index] ? <span className="s3-gap-label">{GAPS[index]}</span> : null}
-                    </div>
-                  ) : null}
-                </React.Fragment>
-              ))}
-              <div className="s3-gap s3-gap-last" aria-hidden="true">
-                <span className="s3-gap-line" />
-              </div>
-              <div className="s3-obligation">
-                <div className="s3-obligation-mark">
-                  <span>Business obligation</span>
-                  <strong>?</strong>
+          <div id="s3-panel" role="tabpanel" aria-labelledby={`s3-tab-${workflow.id}`}>
+            <div className="s3-stage">
+              <div className="s3-local">
+                <p className="s3-band">Local Evidence</p>
+                <div className="s3-local-grid">
+                  {top.map((step, index) => (
+                    <LocalStep key={step.id} step={step} gap={GAPS[index]} />
+                  ))}
+                  {bottom.map((step, index) => (
+                    <LocalStep key={step.id} step={step} gap={GAPS[index + 4]} />
+                  ))}
                 </div>
-                <p>Local signals do not prove the intended business outcome was achieved.</p>
+                <p className="s3-point">
+                  <strong>Local signals do not</strong> prove the intended business outcome was achieved.
+                </p>
+              </div>
+              <div className="s3-terminal">
+                <p className="s3-band">Terminal Evidence</p>
+                <div className="s3-obligation" key={workflow.id}>
+                  <div className="s3-obligation-mark">
+                    <span>Business obligation</span>
+                    <strong>?</strong>
+                  </div>
+                  <p>{workflow.obligation}</p>
+                </div>
               </div>
             </div>
-
-            <p className="s3-legend">
-              <span className="s3-legend-dash" aria-hidden="true" />
-              Observed success at each local component does not automatically compose into verified
-              completion.
-            </p>
           </div>
         </div>
+
+        <p className="s3-close">
+          Reliability therefore requires a different standard for <span>“done.”</span>
+        </p>
       </div>
 
       <style>{`
@@ -184,131 +226,113 @@ export function Mechanism() {
         @media (min-width: 1280px) {
           #section-mechanism { padding: 88px 0; }
         }
-        .s3-kicker {
-          margin: 0 0 20px;
-          font-family: var(--font-body);
-          font-size: 13px;
-          font-weight: 600;
-          letter-spacing: 0.04em;
-          text-transform: uppercase;
-          color: var(--text-secondary);
-        }
-        .s3-grid {
-          display: grid;
-          grid-template-columns: minmax(260px, 360px) minmax(0, 1fr);
-          gap: 24px 32px;
-          align-items: start;
-        }
-        .s3-copy { min-width: 0; }
-        .s3-diagram { min-width: 0; }
-        .s3-copy h2 {
-          margin: 0 0 28px;
-          max-width: 100%;
+        .s3 h2 {
+          margin: 0 auto 16px;
+          max-width: 18em;
+          text-align: center;
           font-family: var(--font-display);
           font-weight: 700;
-          font-size: clamp(32px, 3.2vw, 48px);
-          line-height: 1.08;
+          font-size: clamp(36px, 4.4vw, 60px);
+          line-height: 1.05;
+          letter-spacing: -0.03em;
+          color: var(--text-primary);
+        }
+        .s3-sub {
+          margin: 0 auto 36px;
+          max-width: 62ch;
+          text-align: center;
+          font-size: 18px;
+          line-height: 1.5;
+          color: var(--text-secondary);
+        }
+        .s3-diagram { min-width: 0; }
+        .s3-diagram-title {
+          margin: 0 0 16px;
+          text-align: center;
+          font-family: var(--font-display);
+          font-size: clamp(22px, 2vw, 28px);
+          font-weight: 650;
           letter-spacing: -0.02em;
           color: var(--text-primary);
         }
-        .s3-copy p {
-          margin: 0 0 16px;
-          max-width: none;
-          font-family: var(--font-body);
-          font-size: 16px;
-          line-height: 1.55;
-          color: var(--text-secondary);
-        }
-        .s3-close {
-          margin-top: 28px !important;
-          padding-top: 20px;
-          border-top: 1px solid var(--border-default);
-          max-width: none !important;
-          font-family: var(--font-display) !important;
-          font-size: clamp(22px, 2vw, 28px) !important;
-          font-weight: 700 !important;
-          line-height: 1.2 !important;
-          letter-spacing: -0.015em;
-          color: var(--text-primary) !important;
-        }
-        .s3-diagram { min-width: 0; }
-        .s3-bands {
+        .s3-tabs {
           display: flex;
-          justify-content: space-between;
-          align-items: flex-end;
-          gap: 24px;
-          margin-bottom: 14px;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 8px;
+          margin-bottom: 24px;
+        }
+        .s3-tabs button {
+          min-height: 44px;
+          padding: 8px 14px;
+          border-radius: 4px;
+          border: 1px solid var(--border-default);
+          background: var(--surface-base);
+          color: var(--text-primary);
+          font: 600 15px/1.2 var(--font-body);
+          cursor: pointer;
+        }
+        .s3-tabs button.is-on {
+          background: var(--text-primary);
+          color: var(--surface-base);
+          border-color: var(--text-primary);
+        }
+        .s3-tabs button:focus-visible {
+          outline: 2px solid var(--focus-ring);
+          outline-offset: 2px;
+        }
+        .s3-stage {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(200px, 260px);
+          gap: 28px;
+          align-items: stretch;
         }
         .s3-band {
-          border-bottom: 1px solid var(--border-default);
+          margin: 0 0 12px;
           padding-bottom: 6px;
-          font-family: var(--font-body);
+          border-bottom: 1px solid var(--border-default);
           font-size: 12px;
           font-weight: 600;
           letter-spacing: 0.08em;
           text-transform: uppercase;
           color: var(--text-secondary);
         }
-        .s3-flow {
-          position: relative;
-          display: flex;
-          align-items: center;
-          gap: 0;
-          overflow: visible;
-          padding-bottom: 72px;
-        }
-        .s3-flow::before {
-          content: "";
-          position: absolute;
-          left: 0;
-          right: 56px;
-          top: 84px;
-          border-top: 2px dashed var(--accent-divergence);
-          z-index: 0;
+        .s3-local-grid {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 12px;
         }
         .s3-step {
-          position: relative;
-          z-index: 1;
-          flex: 1 1 0;
-          min-width: 72px;
-          height: 168px;
+          min-width: 0;
+          min-height: 148px;
           display: flex;
           flex-direction: column;
-          align-items: center;
-          justify-content: space-between;
+          align-items: flex-start;
           gap: 8px;
-          padding: 14px 8px 12px;
+          padding: 14px 12px 12px;
           border: 1px solid var(--border-default);
           border-radius: 4px;
           background: var(--surface-raised);
-          text-align: center;
           box-sizing: border-box;
         }
         .s3-step-label {
-          min-height: 2.6em;
-          font-family: var(--font-body);
-          font-size: 12px;
-          font-weight: 500;
-          letter-spacing: 0.04em;
-          text-transform: uppercase;
+          font-size: 15px;
+          font-weight: 650;
           line-height: 1.25;
-          color: var(--text-muted);
+          color: var(--text-primary);
         }
         .s3-step-icon { color: var(--text-primary); display: flex; }
         .s3-step-status {
           display: flex;
           align-items: center;
-          justify-content: center;
-          gap: 4px;
-          max-width: 100%;
-          font-family: var(--font-body);
-          font-size: 12px;
-          font-weight: 500;
+          gap: 6px;
+          font-size: 13px;
+          font-weight: 600;
           color: var(--text-secondary);
         }
         .s3-check {
-          width: 18px;
-          height: 18px;
+          width: 16px;
+          height: 16px;
           border-radius: 50%;
           background: var(--accent-success);
           display: inline-grid;
@@ -322,61 +346,45 @@ export function Mechanism() {
           border-bottom: 1.5px solid var(--on-accent);
           transform: rotate(-45deg) translate(0, -1px);
         }
-        .s3-gap {
-          position: relative;
-          z-index: 0;
-          flex: 0 0 18px;
-          height: 168px;
-          display: flex;
-          align-items: center;
-        }
-        .s3-gap-line { display: none; }
-        .s3-gap-label {
-          position: absolute;
-          top: 176px;
-          left: 50%;
-          width: 76px;
-          transform: translateX(-50%);
-          font-family: var(--font-body);
+        .s3-join {
+          margin-top: auto;
+          padding-top: 8px;
+          border-top: 1px dashed var(--text-muted);
           font-size: 12px;
-          line-height: 1.25;
-          text-align: center;
-          color: var(--text-muted);
+          line-height: 1.3;
+          color: var(--text-secondary);
         }
-        .s3-gap-last { flex-basis: 16px; }
-        .s3-gap-last .s3-gap-label {
-          left: 0;
-          width: 64px;
-          transform: none;
+        .s3-join-quiet { min-height: 1px; border-top-color: transparent; }
+        .s3-point {
+          margin: 18px 0 0;
+          max-width: 46ch;
+          font-size: 16px;
+          line-height: 1.45;
+          color: var(--text-primary);
         }
+        .s3-terminal { min-width: 0; }
         .s3-obligation {
-          position: relative;
-          z-index: 1;
-          flex: 0 0 136px;
-          height: 168px;
-          justify-content: center;
           display: flex;
           flex-direction: column;
           align-items: center;
-          gap: 10px;
+          gap: 14px;
+          text-align: center;
         }
         .s3-obligation-mark {
-          width: 128px;
-          height: 128px;
+          width: 148px;
+          height: 148px;
           border-radius: 50%;
           border: 3px solid var(--accent-divergence);
           display: flex;
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          gap: 2px;
-          text-align: center;
+          gap: 4px;
           color: var(--accent-divergence);
           background: var(--surface-base);
         }
         .s3-obligation-mark span {
-          max-width: 9ch;
-          font-family: var(--font-body);
+          max-width: 12ch;
           font-size: 12px;
           font-weight: 600;
           letter-spacing: 0.06em;
@@ -385,50 +393,45 @@ export function Mechanism() {
         }
         .s3-obligation-mark strong {
           font-family: var(--font-display);
-          font-size: 32px;
+          font-size: 36px;
           font-weight: 600;
           line-height: 1;
         }
         .s3-obligation p {
-          position: absolute;
-          top: 176px;
-          left: 50%;
           margin: 0;
-          width: 132px;
-          transform: translateX(-50%);
-          text-align: center;
-          font-family: var(--font-body);
-          font-size: 13px;
+          font-size: 16px;
           line-height: 1.4;
-          color: var(--text-muted);
+          color: var(--text-primary);
         }
-        .s3-legend {
-          display: flex;
-          align-items: flex-start;
-          justify-content: flex-end;
-          gap: 12px;
-          margin: 4px 0 0 auto;
-          max-width: 46ch;
-          padding-top: 12px;
-          border-top: 1px solid var(--border-default);
-          font-family: var(--font-body);
-          font-size: 15px;
-          font-weight: 600;
-          line-height: 1.35;
-          color: var(--accent-divergence);
+        .s3-close {
+          margin: 48px auto 0;
+          max-width: 18em;
+          text-align: center;
+          font-family: var(--font-display);
+          font-style: italic;
+          font-weight: 500;
+          font-size: clamp(28px, 3.2vw, 44px);
+          line-height: 1.15;
+          letter-spacing: -0.02em;
+          color: var(--text-primary);
         }
-        .s3-legend-dash {
-          flex: 0 0 48px;
-          margin-top: 0.45em;
-          border-top: 2px dashed var(--accent-divergence);
+        .s3-close span { font-style: normal; font-weight: 700; }
+        @keyframes s3-swap {
+          from { opacity: 0; transform: translateY(6px); }
+          to { opacity: 1; transform: none; }
         }
-        @media (max-width: 980px) {
-          .s3-grid { grid-template-columns: 1fr; }
-          .s3-copy h2, .s3-close { max-width: 22ch; }
-          .s3-flow { overflow-x: auto; padding-bottom: 12px; }
-          .s3-step { flex: 0 0 104px; width: 104px; min-width: 104px; height: 156px; }
-          .s3-obligation { flex: 0 0 180px; }
-          .s3-obligation-mark { width: 132px; height: 132px; }
+        @media (prefers-reduced-motion: no-preference) {
+          html.js:not([data-motion='final']):not([data-motion='reduced']) .s3-obligation {
+            animation: s3-swap 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+          }
+        }
+        @media (max-width: 900px) {
+          .s3-stage { grid-template-columns: 1fr; }
+          .s3-local-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 560px) {
+          .s3-local-grid { grid-template-columns: 1fr; }
+          .s3 h2 { font-size: 32px; }
         }
       `}</style>
     </section>

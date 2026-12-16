@@ -1,4 +1,5 @@
-/* 2026-12-16: MAX-1574 hero rail and MAX-1570 refund sequence.
+/* 2026-12-16: Centered hero copy, title-case cards, paired rail motion, larger case numerals.
+   2026-12-16: MAX-1574 hero rail and MAX-1570 refund sequence.
    2026-12-16: MAX-1573 keeps .container-editorial at 1200px, including from 1280px up.
    2026-12-13: removed content-visibility; CI Lighthouse runs were worse with it.
    2026-12-11: motion animates opacity and transform only, so it stays off the main thread.
@@ -765,6 +766,7 @@ body {
   .hero-card-title,
   .hero-card-body,
   .hero-card-foot,
+  .hero-card-aside,
   .hero-card-highlight,
   .hero-card-pill,
   .hero-flags--mobile { grid-column: 2; }
@@ -926,11 +928,25 @@ html.js .method-marker { animation-name: method-run; animation-duration: 2.4s; }
 .hero-replay { margin-top: 12px; }
 
 
+#section-hero .hero-left { text-align: center; margin-inline: auto; max-width: 760px; }
+#section-hero .hero-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px; }
+#section-hero .text-lede { margin-inline: auto; }
 #section-hero .hero-eyebrow { font-size: 16px; letter-spacing: 0.04em; font-weight: 600; }
 #section-hero .hero-arrow { display: inline-block; vertical-align: -3px; margin-left: 6px; }
-#section-hero .hero-diagram { position: relative; min-width: 0; margin: 0; }
-#section-hero .hero-card { min-height: 0; padding: 14px 12px; }
-#section-hero .hero-card-title { font-size: 14px; }
+#section-hero .hero-rail-track { display: none; }
+#section-hero .hero-diagram { position: relative; min-width: 0; margin: 36px 0 28px; }
+#section-hero .hero-card { min-height: 0; padding: 22px 18px; text-align: left; align-items: stretch; }
+#section-hero .hero-card-title { font-size: 16px; text-transform: none; letter-spacing: 0; justify-content: flex-start; text-align: left; }
+#section-hero .hero-card-aside {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--tint-divergence);
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.35;
+}
 #section-hero .hero-card-body,
 #section-hero .hero-card-foot { font-size: 15px; }
 #section-hero .hero-card-highlight { color: var(--text-primary); }
@@ -993,10 +1009,23 @@ html.js .method-marker { animation-name: method-run; animation-duration: 2.4s; }
     height: 100%;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    text-align: center;
+    align-items: stretch;
+    text-align: left;
   }
-  #section-hero .hero-card-title { justify-content: center; text-align: center; }
+  #section-hero .hero-card-title { justify-content: flex-start; text-align: left; }
+  #section-hero .hero-rail { position: relative; }
+  #section-hero .hero-rail-track {
+    display: block;
+    position: absolute;
+    top: 16px;
+    left: 10%;
+    width: 60%;
+    height: 12px;
+    pointer-events: none;
+    z-index: 2;
+    container-type: inline-size;
+  }
+  #section-hero .hero-rail-dot { display: none; }
   #section-hero .hero-bracket-label { text-align: center; }
   #section-hero .hero-steps {
     display: grid;
@@ -1061,15 +1090,17 @@ html.js .method-marker { animation-name: method-run; animation-duration: 2.4s; }
 .case-rail { list-style: none; margin: 0; padding: 0; display: grid; }
 .case-step {
   display: grid;
-  grid-template-columns: 36px 32px minmax(0, 1fr);
-  column-gap: 12px;
-  align-items: center;
-  padding: 18px 0;
+  grid-template-columns: 48px minmax(0, 1fr);
+  column-gap: 16px;
+  align-items: start;
+  padding: 24px 0;
   border-top: 1px solid var(--border-default);
 }
+.case-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
 .case-icon {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
   border-radius: 50%;
   border: 1.5px solid var(--text-primary);
   display: grid;
@@ -1077,20 +1108,23 @@ html.js .method-marker { animation-name: method-run; animation-duration: 2.4s; }
   color: var(--text-primary);
   background: var(--surface-base);
 }
-.case-icon svg { width: 18px; height: 18px; }
+.case-icon svg { width: 22px; height: 22px; }
 .case-index {
-  width: 28px;
-  height: 28px;
-  margin-inline: auto;
-  border-radius: 50%;
-  border: 1.5px solid var(--text-primary);
-  display: grid;
-  place-items: center;
-  font-size: 13px;
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: 32px;
   font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.03em;
   color: var(--text-primary);
-  background: var(--surface-base);
 }
+.case-status.is-aside {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--tint-divergence);
+}
+.case-status-note { display: block; margin-top: 2px; color: var(--text-secondary); font-weight: 500; }
 .case-step-name {
   margin: 0 0 6px;
   font-family: var(--font-display);
@@ -1146,4 +1180,33 @@ html.js .method-marker { animation-name: method-run; animation-duration: 2.4s; }
 }
 @media (max-width: 700px) {
   .case-step-name { font-size: 20px; }
+  .case-index { font-size: 28px; }
+}
+@keyframes hero-pair-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes hero-travel {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(100cqi - 12px)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js:not([data-motion='final']):not([data-motion='reduced']) #section-hero .hero-card,
+  html.js:not([data-motion='final']):not([data-motion='reduced']) #section-hero .hero-step {
+    animation: hero-pair-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  html.js:not([data-motion='final']):not([data-motion='reduced']) #section-hero .hero-beat-1 { animation-delay: 0.22s; }
+  html.js:not([data-motion='final']):not([data-motion='reduced']) #section-hero .hero-beat-2 { animation-delay: 0.44s; }
+  html.js:not([data-motion='final']):not([data-motion='reduced']) #section-hero .hero-beat-3 { animation-delay: 0.66s; }
+  html.js:not([data-motion='final']):not([data-motion='reduced']) #section-hero .hero-beat-4 { animation-delay: 0.88s; }
+}
+@media (min-width: 960px) and (prefers-reduced-motion: no-preference) {
+  html.js:not([data-motion='final']):not([data-motion='reduced']) #section-hero .hero-rail-dot {
+    display: block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--text-primary);
+    animation: hero-travel 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
 }

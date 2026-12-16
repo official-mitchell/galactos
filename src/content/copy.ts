@@ -1,4 +1,5 @@
-/* 2026-12-16: MAX-1574 / MAX-1570 review copy. Hero jargon line is gone.
+/* 2026-12-16: The illustrative eyebrow string is empty so the page no longer shows it.
+   2026-12-16: MAX-1574 / MAX-1570 review copy. Hero jargon line is gone.
    The refund intro and closing paragraph are gone. A short illustrative label remains.
    2026-12-09: MAX-1542 homeCopy holds all v2 page text, one block per section. Components read from it and keep layout only.
    2026-11-06: MAX-1029 stores CANONICAL_DEFINITION once. Footer microline from §9.3.
@@ -38,7 +39,7 @@ export const homeCopy = {
   case: {
     headline: 'A customer asked to cancel and get a refund. The subscription is still active.',
     intro: '',
-    illustrative: 'Illustrative Example',
+    illustrative: '',
     caption: 'Illustrative example: a customer asked to cancel a subscription and get a refund',
     columns: [],
     closing: '',

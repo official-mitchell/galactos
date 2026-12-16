@@ -1,4 +1,5 @@
-/* 2026-12-16: MAX-1574 review. Larger headline and eyebrow. Side arrow stays. Jargon line stays off. */
+/* 2026-12-16: Hero copy is centered above the diagram. CTAs and wording stay.
+   2026-12-16: MAX-1574 review. Larger headline and eyebrow. Side arrow stays. Jargon line stays off. */
 import { trackContact, trackEvent } from '../../analytics/track'
 import { homeCopy } from '../../content/copy'
 import { scrollTo, sectionHref, storySectionProps } from '../../content/sections'
@@ -17,7 +18,7 @@ export function Hero() {
       style={{ position: 'relative', display: 'flex', overflow: 'visible', paddingBottom: 64 }}
     >
       <div className="container-editorial hero-grid">
-        <div className="hero-left" style={{ position: 'relative', zIndex: 1 }}>
+        <div className="hero-left">
           <p className="text-label hero-eyebrow" style={{ marginBottom: 16 }}>
             {text.eyebrow}
           </p>
@@ -37,7 +38,7 @@ export function Hero() {
           <p className="text-lede" style={{ marginBottom: 28, maxWidth: 460, fontSize: 17 }}>
             {text.lede}
           </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16 }}>
+          <div className="hero-actions">
             <a
               href={sectionHref('workflow')}
               data-scroll-target={sectionHref('workflow').slice(1)}
