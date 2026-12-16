@@ -1,8 +1,12 @@
-/* 2026-12-09: v2 page order. Eight sections. Trust stays out until the bio exists.
-   2026-11-05: S10 label is Approach. DOM id stays section-credibility.
-   2026-11-03: single source of section anchors. DOM ids still match the Make export until the revamp.
+/* 2026-12-16: MAX-1573 hybrid order. Twelve sections, labels match the page:
+   Hero, Refund case, Local vs terminal success, "Done" has two meanings,
+   Recognition, Cross-domain, Deliverables, Failure map, Method, Engagement,
+   Approach, Invitation. Header anchors stay Deliverables, Method, Engagement.
+   2026-12-09: Trust stays out until the bio exists.
+   2026-11-05: Approach DOM id stays section-credibility.
+   2026-11-03: single source of section anchors.
    2026-11-04: MAX-1011 readerQuestion and seam on each section. Owner read-through stays unsigned.
-   2026-11-04: MAX-1013 nav labels resolve through navAnchors (S7, S9, S10, S11, S4). */
+   2026-11-04: MAX-1013 nav labels resolve through navAnchors. */
 
 export type SectionEntry = {
   number: string
@@ -29,7 +33,7 @@ export const sections: SectionEntry[] = [
     number: '01',
     id: 'section-hero',
     act: 'I',
-    label: 'Hook',
+    label: 'Hero',
     component: 'Hero',
     readerQuestion: 'My workflow can report success and still be wrong.',
     seam: 'trace continues down',
@@ -38,7 +42,7 @@ export const sections: SectionEntry[] = [
     number: '02',
     id: 'section-case',
     act: 'I',
-    label: 'One case',
+    label: 'Refund case',
     component: 'CaseSection',
     readerQuestion: 'Green steps do not prove the customer got what they asked for.',
     seam: 'pending is not failed',
@@ -47,7 +51,7 @@ export const sections: SectionEntry[] = [
     number: '03',
     id: 'section-mechanism',
     act: 'I',
-    label: 'Mechanism',
+    label: 'Local vs terminal success',
     component: 'Mechanism',
     readerQuestion: 'Why does this happen?',
     seam: "a different standard for 'done'",
@@ -56,7 +60,7 @@ export const sections: SectionEntry[] = [
     number: '04',
     id: 'section-verification',
     act: 'II',
-    label: 'New standard',
+    label: '"Done" has two meanings',
     component: 'NewStandard',
     readerQuestion: 'What is the standard?',
     seam: 'signature line',

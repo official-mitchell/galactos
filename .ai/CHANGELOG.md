@@ -29,6 +29,9 @@ Format:
 
 ---
 
+## 2026-12-16
+- [cursor] MAX-1573: hybrid landing uses the twelve-section order, the shared 1200px container (Approach included), and spine/seam ids from that order. Removed the refund strip under the case table and the old output cards in Deliverables. The shot id check now expects twelve sections.
+
 ## 2026-12-15
 - [cursor] Rebased PR #6 (`cursor/v2-motion-method-handoff`) onto main after MAX-1553. Deliverables keeps the handoff link, `deliverables_view`, and the one-shot sample highlight. Hero keeps `hero_cta` and the CSS trace. Lighthouse ceilings in `scripts/lighthouse.mjs` were not changed.
 

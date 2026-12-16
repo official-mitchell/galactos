@@ -1,4 +1,6 @@
-/* 2026-11-05: Match galactos-mock-done.png. One diagram: local evidence ends at a
+/* 2026-12-16: MAX-1573 drops the s3-s4 seam. This section is "Done" has two meanings.
+   From 1280px up, vertical padding is 88px so the section gap stays within --space-section + 48px.
+   2026-11-05: Match galactos-mock-done.png. One diagram: local evidence ends at a
    ghost self-report; terminal evidence drops to independent verification.
    Definitions sit in a wide left column. The fork is a wide sweep, not a short hook.
    2026-11-05: MAX-1020 §6.1. Lane labels are diagram-system rails, not a second headline.
@@ -14,7 +16,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { trackSectionView } from '../../analytics/track';
 import { storySectionProps } from '../../content/sections';
 import { prefersReducedMotion } from '../../motion/reduced';
-import { SeamAnchor } from '../shell/SeamAnchor';
 
 /* ── Timing ── */
 const NODE_DELAYS = [0, 260, 520, 800];
@@ -273,17 +274,13 @@ export function NewStandard({ staticReview = false }: { staticReview?: boolean }
     <section
       ref={sectionRef}
       id="section-verification"
-      className="seam-host"
       {...storySectionProps('section-verification')}
       data-lanes={resolved.every(Boolean) && cobaltResolved && terminalResolved ? 'complete' : 'drawing'}
       data-terminal={terminalResolved ? 'filled' : 'open'}
       style={{
         backgroundColor: 'var(--surface-base)',
-        paddingTop: 120,
-        paddingBottom: 96,
       }}
     >
-      <SeamAnchor id="s3-s4" end role="eyebrow" />
       <div className="container-editorial">
 
         <div className="s4-frame">
@@ -316,6 +313,10 @@ export function NewStandard({ staticReview = false }: { staticReview?: boolean }
       </div>
 
       <style>{`
+        #section-verification { padding: 120px 0 96px; }
+        @media (min-width: 1280px) {
+          #section-verification { padding: 88px 0; }
+        }
         .s4-frame { border-top: 1px solid var(--border-default); }
         .s4-headline {
           font-family: var(--font-display);

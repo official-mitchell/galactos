@@ -1,5 +1,5 @@
-import { OutputSpecimens } from './Outputs';
-/* 2026-12-14: kept the illustrative handoff link and MAX-1553 deliverables_view.
+/* 2026-12-16: MAX-1573 removes the original output specimen cards. The sample and file table stay.
+   2026-12-14: kept the illustrative handoff link and MAX-1553 deliverables_view.
    The event fires once when the section enters view. Highlights done_when, then not_proof, once in CSS.
    The file table stacks on phones.
    2026-12-09: MAX-1542 text comes from homeCopy.deliverables.
@@ -105,7 +105,6 @@ export function Deliverables() {
         <p className="text-body" style={{ marginTop: 28, maxWidth: 680 }}>
           <strong>{text.objectionQuote}</strong> {text.objectionBody}
         </p>
-        <OutputSpecimens />
       </div>
     </section>
   )
