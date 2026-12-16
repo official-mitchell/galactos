@@ -45,6 +45,24 @@ export const sections: SectionEntry[] = [
   },
   {
     number: '03',
+    id: 'section-mechanism',
+    act: 'I',
+    label: 'Mechanism',
+    component: 'Mechanism',
+    readerQuestion: 'Why does this happen?',
+    seam: "a different standard for 'done'",
+  },
+  {
+    number: '04',
+    id: 'section-verification',
+    act: 'II',
+    label: 'New standard',
+    component: 'NewStandard',
+    readerQuestion: 'What is the standard?',
+    seam: 'signature line',
+  },
+  {
+    number: '05',
     id: 'section-recognition',
     act: 'II',
     label: 'Recognition',
@@ -52,7 +70,16 @@ export const sections: SectionEntry[] = [
     readerQuestion: 'At least one of these is us, or this is not for us.',
   },
   {
-    number: '04',
+    number: '06',
+    id: 'section-proof',
+    act: 'II',
+    label: 'Cross-domain',
+    component: 'CrossDomain',
+    readerQuestion: 'Is this only support?',
+    seam: 'does this apply to us?',
+  },
+  {
+    number: '07',
     id: 'section-deliverables',
     act: 'II',
     label: 'Deliverables',
@@ -60,7 +87,7 @@ export const sections: SectionEntry[] = [
     readerQuestion: 'I know what we would get, and why we would not just write it ourselves.',
   },
   {
-    number: '05',
+    number: '08',
     id: 'section-failures',
     act: 'III',
     label: 'Failure map',
@@ -68,7 +95,7 @@ export const sections: SectionEntry[] = [
     readerQuestion: 'They check much more than model output.',
   },
   {
-    number: '06',
+    number: '09',
     id: 'section-method',
     act: 'III',
     label: 'Method',
@@ -76,7 +103,7 @@ export const sections: SectionEntry[] = [
     readerQuestion: 'Findings rest on evidence, and guesses are labeled as guesses.',
   },
   {
-    number: '07',
+    number: '10',
     id: 'section-engagement',
     act: 'IV',
     label: 'Engagement',
@@ -85,7 +112,15 @@ export const sections: SectionEntry[] = [
     seam: 'scope box',
   },
   {
-    number: '08',
+    number: '11',
+    id: 'section-credibility',
+    act: 'V',
+    label: 'Approach',
+    component: 'Credibility',
+    readerQuestion: 'Why trust this?',
+  },
+  {
+    number: '12',
     id: 'section-cta',
     act: 'V',
     label: 'Invitation',
@@ -114,10 +149,10 @@ export function storySectionProps(id: string): {
 }
 
 const NAV_SECTION_NUMBERS = {
-  deliverables: '04',
-  method: '06',
-  engagement: '07',
-  workflow: '08',
+  deliverables: '07',
+  method: '09',
+  engagement: '10',
+  workflow: '12',
   hero: '01',
 } as const
 

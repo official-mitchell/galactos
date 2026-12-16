@@ -18,9 +18,10 @@ export function Method() {
           {text.headline}
         </h2>
         <div id="method-marker" className="method-marker" aria-hidden="true" />
-        <ol style={{ margin: '0 0 12px', padding: 0, listStyle: 'none', display: 'grid', gap: 12 }}>
+        <ol style={{ margin: '0 0 12px', padding: '0 0 0 18px', listStyle: 'none', display: 'grid', gap: 12, borderInlineStart: '1px solid var(--border-default)' }}>
           {text.steps.map(([title, body], index) => (
-            <li key={title} className="text-body">
+            <li key={title} className="text-body" style={{ position: 'relative' }}>
+              <span aria-hidden="true" style={{ position: 'absolute', insetInlineStart: -23, top: '0.6em', height: 9, width: 9, borderRadius: '50%', background: 'var(--accent-info)' }} />
               <strong>{index + 1}. {title}</strong> {body}
             </li>
           ))}

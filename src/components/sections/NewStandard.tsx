@@ -230,9 +230,9 @@ function DoneDiagram({
 }
 
 /* ── Section 4 ── */
-export function NewStandard() {
+export function NewStandard({ staticReview = false }: { staticReview?: boolean } = {}) {
   const sectionRef = useRef<HTMLElement>(null);
-  const settled = typeof window !== 'undefined' && prefersReducedMotion();
+  const settled = staticReview || typeof window !== 'undefined' && prefersReducedMotion();
   const [resolved, setResolved] = useState(() =>
     settled ? [true, true, true, true] : [false, false, false, false],
   );
@@ -248,7 +248,7 @@ export function NewStandard() {
       setTerminalResolved(true);
     };
     trackSectionView('s4_view');
-    if (prefersReducedMotion()) {
+    if (staticReview || prefersReducedMotion()) {
       settle();
       return;
     }

@@ -239,9 +239,9 @@ function SpecimenModule({
 }
 
 /* ── Section 5 ── */
-export function CrossDomain() {
+export function CrossDomain({ omitRefund = false }: { omitRefund?: boolean } = {}) {
   const sectionRef = useRef<HTMLElement>(null);
-  const settled = typeof window !== 'undefined' && prefersReducedMotion();
+  const settled = omitRefund || typeof window !== 'undefined' && prefersReducedMotion();
   const [moduleVisible, setModuleVisible] = useState(() =>
     settled ? [true, true, true] : [false, false, false],
   );
@@ -352,8 +352,8 @@ export function CrossDomain() {
         </p>
 
         {/* Specimen grid */}
-        <div className="s5-grid">
-          {MODULES.map((module, i) => (
+        <div className={omitRefund ? "s5-grid s5-grid--pair" : "s5-grid"}>
+          {MODULES.map((module, i) => omitRefund && module.id === 'support' ? null : (
             <SpecimenModule
               key={module.id}
               module={module}
@@ -371,6 +371,7 @@ export function CrossDomain() {
           gap: 20px;
           align-items: stretch;
         }
+        .s5-grid--pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         @media (max-width: 1023px) {
           .s5-grid {
             grid-template-columns: repeat(2, 1fr);

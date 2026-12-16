@@ -639,3 +639,23 @@ export function FailureState() {
     </section>
   );
 }
+
+/** Compact historical trace for the current refund case, not a second case study. */
+export function RefundTrace() {
+  return (
+    <figure aria-label="Reported actions and outstanding verification" style={{ margin: '32px 0 0' }}>
+      <figcaption className="text-meta">Reported completion → evidence still needed</figcaption>
+      <ol style={{ listStyle: 'none', padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 132px), 1fr))', gap: 12 }}>
+        {REPORTED.map((step) => (
+          <li key={step.title} style={{ borderTop: '2px solid var(--accent-success)', paddingTop: 8 }}>
+            <span aria-hidden="true" style={{ marginInlineEnd: 6 }}><Icon name={step.icon} size={16} /></span>
+            {step.action}
+          </li>
+        ))}
+        <li style={{ borderTop: '2px dashed var(--accent-divergence)', paddingTop: 8 }}>
+          <strong>Verify settlement and subscription state</strong>
+        </li>
+      </ol>
+    </figure>
+  );
+}

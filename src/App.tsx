@@ -14,6 +14,10 @@ import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { SiteHeader } from './components/shell/SiteHeader';
 import { Hero } from './components/sections/Hero';
 import { CaseSection } from './components/sections/CaseSection';
+import { Mechanism } from './components/sections/Mechanism';
+import { NewStandard } from './components/sections/NewStandard';
+import { CrossDomain } from './components/sections/CrossDomain';
+import { Credibility } from './components/sections/Credibility';
 import { Recognition } from './components/sections/Recognition';
 import { Deliverables } from './components/sections/Deliverables';
 import { FailureMap } from './components/sections/FailureMap';
@@ -174,11 +178,15 @@ export default function App({ initialPath = '/' }: { initialPath?: string }) {
             {Lab ? <Lab /> : null}
             <Hero />
             <CaseSection />
+            <Mechanism />
+            <NewStandard staticReview />
             <Recognition />
+            <CrossDomain omitRefund />
             <Deliverables />
             <FailureMap />
             <Method />
             <Engagement />
+            <Credibility />
             <FinalCta />
           </main>
           <SiteFooter />

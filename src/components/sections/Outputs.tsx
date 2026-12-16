@@ -411,6 +411,21 @@ function SpecimenCard({
 /* ─────────────────────────────────────────────────────
    Section 8
 ───────────────────────────────────────────────────── */
+export function OutputSpecimens() {
+  return (
+    <div style={{ marginTop: 48 }}>
+      <p className="text-meta">Illustrative output specimens</p>
+      <div className="s8-grid">
+        {SPECIMENS.map((spec) => <SpecimenCard key={spec.id} spec={spec} visible />)}
+      </div>
+      <style>{`
+        .s8-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+        @media (max-width: 767px) { .s8-grid { grid-template-columns: minmax(0, 1fr); } }
+      `}</style>
+    </div>
+  );
+}
+
 export function Outputs() {
   const sectionRef = useRef<HTMLElement>(null);
   useEffect(() => {

@@ -41,6 +41,11 @@ export function Engagement() {
         <p className="text-body" style={{ maxWidth: 680 }}>
           {text.notAudit}
         </p>
+        <p className="text-body" style={{ maxWidth: 680, marginTop: 24 }}>
+          One consequential workflow. One defined business outcome. A bounded investigation
+          from trigger to verified completion, focused on where reported execution diverges
+          from the actual state and what to repair first.
+        </p>
       </div>
     </section>
   )
