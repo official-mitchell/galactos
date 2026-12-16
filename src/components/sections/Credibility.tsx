@@ -1,4 +1,6 @@
-/* 2026-11-06: Right-side diagram is a fixed chain: bracket over six nodes, side arrow into the outcome.
+/* 2026-12-16: MAX-1573. Approach uses .container-editorial at 1200px.
+   From 1280px up, padding is 88px over 48px so the gap on either side stays within --space-section + 48px.
+   2026-11-06: Right-side diagram is a fixed chain: bracket over six nodes, side arrow into the outcome.
    2026-11-06: Tuned Approach to galactos-section-8-approach.png line breaks and column rule.
    2026-11-05: Rebuilt as Approach from galactos-section-8-approach.png (MAX-1026).
    Copy, three points, and the bounded-workflow diagram replace the photo split. */
@@ -236,8 +238,8 @@ export function Credibility() {
           color: var(--text-primary);
           padding: clamp(72px, 8vw, 112px) 0;
         }
-        .approach .container-editorial {
-          max-width: 1560px;
+        @media (min-width: 1280px) {
+          .approach { padding: 88px 0 48px; }
         }
         .approach-frame { display: flex; flex-direction: column; gap: 40px; }
         .approach-kicker {

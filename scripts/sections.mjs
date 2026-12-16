@@ -1,11 +1,12 @@
-/* 2026-11-03: MAX-996 reads section ids from src/content/sections.ts. One source of truth. */
+/* 2026-12-16: MAX-1573. The hybrid page has twelve section ids in sections.ts.
+   2026-11-03: MAX-996 reads section ids from src/content/sections.ts. One source of truth. */
 import fs from 'node:fs'
 
 export function readSectionIds() {
   const source = fs.readFileSync(new URL('../src/content/sections.ts', import.meta.url), 'utf8')
   const ids = [...source.matchAll(/id:\s*'([^']+)'/g)].map((match) => match[1])
-  if (ids.length !== 11) {
-    throw new Error(`Expected 11 section ids in src/content/sections.ts, found ${ids.length}: ${ids.join(', ')}`)
+  if (ids.length !== 12) {
+    throw new Error(`Expected 12 section ids in src/content/sections.ts, found ${ids.length}: ${ids.join(', ')}`)
   }
   return ids
 }

@@ -1,7 +1,7 @@
-/* 2026-12-09: orange span runs from the case section to recognition.
+/* 2026-12-16: MAX-1573. Spine anchors come from sections.ts (Hero, CaseSection, Recognition, FinalCta).
+   Orange still runs from the refund case to Recognition. Terminal is the invitation.
    2026-11-04: MAX-1012 scroll spine. Page-long 1.5px trace in the left margin.
-   Intent node at the hero (Act I, success green). One node at each later act boundary.
-   Dashed orange only across S2–S3. Solid Deep Space from S4. S11 terminal fills on arrival.
+   Intent node at the hero. One node at each later act boundary.
    Draw and node fill go through useScrollScrub. */
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
@@ -31,9 +31,16 @@ type Layout = {
   marks: Mark[]
 }
 
-const TERMINAL_ID = 'section-cta'
-const DIVERGENCE_ID = 'section-case'
-const AFTER_DIVERGENCE_ID = 'section-recognition'
+function idFor(component: string): string {
+  const entry = sections.find((section) => section.component === component)
+  if (!entry) throw new Error(`Missing section component: ${component}`)
+  return entry.id
+}
+
+const HERO_ID = idFor('Hero')
+const ORANGE_START_ID = idFor('CaseSection')
+const ORANGE_END_ID = idFor('Recognition')
+const TERMINAL_ID = idFor('FinalCta')
 
 function actBoundaries(): string[] {
   const ids: string[] = []
@@ -58,9 +65,9 @@ function measure(root: HTMLElement): Layout | null {
     return align === 'bottom' ? top + rect.height : top
   }
 
-  const hero = yOf('section-hero', 'top')
-  const divergence = yOf(DIVERGENCE_ID, 'top')
-  const after = yOf(AFTER_DIVERGENCE_ID, 'top')
+  const hero = yOf(HERO_ID, 'top')
+  const divergence = yOf(ORANGE_START_ID, 'top')
+  const after = yOf(ORANGE_END_ID, 'top')
   const end = yOf(TERMINAL_ID, 'bottom')
   if (hero == null || divergence == null || after == null || end == null) return null
 
@@ -78,7 +85,7 @@ function measure(root: HTMLElement): Layout | null {
     if (top == null) continue
     const center = id === 'section-hero' ? origin : top + 48
     const at = Math.min(1, Math.max(0, (center - origin) / total))
-    const actI = id === 'section-hero'
+    const actI = id === HERO_ID
     marks.push({
       id,
       role: actI ? 'intent' : 'act',

@@ -1,5 +1,5 @@
-import { RefundTrace } from './FailureState';
-/* 2026-12-11: Reported fills top to bottom, pauses, then Actually appears. Replay is wired by the lazy PageTrace chunk.
+/* 2026-12-16: MAX-1573 removes the half-ported refund strip under the case table.
+   2026-12-11: Reported fills top to bottom, pauses, then Actually appears. Replay is wired by the lazy PageTrace chunk.
    2026-12-09: MAX-1542 text comes from homeCopy.case.
    2026-12-09: v2 section 2. Reported and Actually for the illustrative refund case.
    Pending is neither green nor orange. */
@@ -74,7 +74,6 @@ export function CaseSection() {
         <p className="text-body" style={{ marginTop: 24, maxWidth: 640 }}>
           {text.closing}
         </p>
-        <RefundTrace />
       </div>
       <SeamAnchor id="hero-s2" end role="node" />
     </section>

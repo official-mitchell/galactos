@@ -1,4 +1,6 @@
-/* 2026-12-07: checkmark strokes use var(--on-accent) so lint:tokens passes.
+/* 2026-12-16: MAX-1573 drops the s3-s4 seam. This section is Local vs terminal success.
+   Desktop padding matches the 88px sections so the gap stays within --space-section + 48px.
+   2026-12-07: checkmark strokes use var(--on-accent) so lint:tokens passes.
    2026-11-05: Enlarged the local-success diagram: cards, icons, dashed joins, and the obligation circle.
    2026-11-05: Rebuilt the diagram to match galactos-mock-section-3-local-success:
    seven local steps, all OK, dashed gaps, and an unresolved business obligation.
@@ -8,7 +10,6 @@
    2026-11-03: decomposed from the Figma Make landing export into the root app (MAX-993). */
 import React, { useRef } from 'react';
 import { storySectionProps } from '../../content/sections';
-import { SeamAnchor } from '../shell/SeamAnchor';
 
 type Step = {
   id: string;
@@ -179,6 +180,9 @@ export function Mechanism() {
         #section-mechanism {
           background: var(--surface-base);
           padding: clamp(96px, 11vw, 160px) 0;
+        }
+        @media (min-width: 1280px) {
+          #section-mechanism { padding: 88px 0; }
         }
         .s3-kicker {
           margin: 0 0 20px;
@@ -427,7 +431,6 @@ export function Mechanism() {
           .s3-obligation-mark { width: 132px; height: 132px; }
         }
       `}</style>
-      <SeamAnchor id="s3-s4" />
     </section>
   );
 }

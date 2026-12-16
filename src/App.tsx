@@ -1,5 +1,7 @@
-/* 2026-12-09: /method is the longer method page. Trust stays off the landing page.
-   2026-12-09: v2 landing mounts eight sections. Trust, Failure state, Mechanism, New standard, and Cross-domain stay in the repo and off the page.
+/* 2026-12-16: MAX-1573 landing order matches sections.ts:
+   Hero, CaseSection, Mechanism, NewStandard, Recognition, CrossDomain,
+   Deliverables, FailureMap, Method, Engagement, Credibility, FinalCta.
+   2026-12-09: /method is the longer method page. Trust stays off the landing page.
    2026-11-06: MAX-1029 renders /privacy and /terms from the URL.
    2026-11-04: MAX-1014 mounts scroll seams beside the spine.
    2026-11-04: MAX-1012 mounts the scroll spine on the landing page only.

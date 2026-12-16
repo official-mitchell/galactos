@@ -1,4 +1,5 @@
-/* 2026-12-07: mark glyph uses var(--on-accent) so lint:tokens passes.
+/* 2026-12-16: MAX-1573. From 1280px up, vertical padding is 88px so the section gap stays within --space-section + 48px.
+   2026-12-07: mark glyph uses var(--on-accent) so lint:tokens passes.
    2026-11-05: legend row under the plates removed.
    2026-11-05: MAX-1021 visual target is galactos-mock-show-proof.png.
    Cards show a domain subtitle, a status rail, and a tinted Actual row.
@@ -319,8 +320,6 @@ export function CrossDomain({ omitRefund = false }: { omitRefund?: boolean } = {
       data-plates={rowsResolved.every((rows) => rows.every(Boolean)) ? 'complete' : 'drawing'}
       style={{
         backgroundColor: 'var(--surface-base)',
-        paddingTop: 120,
-        paddingBottom: 120,
       }}
     >
       <div className="container-editorial">
@@ -365,6 +364,10 @@ export function CrossDomain({ omitRefund = false }: { omitRefund?: boolean } = {
       </div>
 
       <style>{`
+        #section-proof { padding: 120px 0; }
+        @media (min-width: 1280px) {
+          #section-proof { padding: 88px 0; }
+        }
         .s5-grid {
           display: grid;
           grid-template-columns: repeat(3, 1fr);
