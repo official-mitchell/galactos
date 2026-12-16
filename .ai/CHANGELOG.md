@@ -30,6 +30,7 @@ Format:
 ---
 
 ## 2026-12-16
+- [cursor] MAX-1574: updated the 390 light hero screenshot baseline after the review rail.
 - [cursor] MAX-1574 and MAX-1570 review: hero rail uses step glyphs with a separate check or X, and the refund case is a readable sequence instead of the table. Mechanism notes stay out of this pass.
 - [cursor] MAX-1573: hybrid landing uses the twelve-section order, the shared 1200px container (Approach included), and spine/seam ids from that order. Removed the refund strip under the case table and the old output cards in Deliverables. The shot id check now expects twelve sections.
 
