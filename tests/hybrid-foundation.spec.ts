@@ -44,7 +44,9 @@ test('section ids, header links, and the hero seam match the hybrid order', asyn
   await expect(page.locator('#section-case')).not.toContainText('Reported completion')
   await expect(page.locator('#section-deliverables')).not.toContainText('Illustrative output specimens')
   await expect(page.locator('#section-deliverables')).toContainText('completion-contract.yaml')
-  await expect(page.locator('#section-case')).toContainText('Every step passed')
+  await expect(page.locator('#section-case')).toContainText('A customer asked to cancel and get a refund')
+  await expect(page.locator('#section-case')).not.toContainText('Replay this case')
+  await expect(page.locator('#section-case table')).toHaveCount(0)
 })
 
 test('desktop edges, gaps, and side-line clearance', async ({ page }, testInfo) => {

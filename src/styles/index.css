@@ -1,4 +1,5 @@
-/* 2026-12-16: MAX-1573 keeps .container-editorial at 1200px, including from 1280px up.
+/* 2026-12-16: MAX-1574 hero rail and MAX-1570 refund sequence.
+   2026-12-16: MAX-1573 keeps .container-editorial at 1200px, including from 1280px up.
    2026-12-13: removed content-visibility; CI Lighthouse runs were worse with it.
    2026-12-11: motion animates opacity and transform only, so it stays off the main thread.
    2026-12-11: one-shot trace, case, contract, and method-marker motion in CSS; content-visibility on sections below the case.
@@ -925,81 +926,187 @@ html.js .method-marker { animation-name: method-run; animation-duration: 2.4s; }
 .hero-replay { margin-top: 12px; }
 
 
-/* MAX-1574: original evidence cards above the connected outcome rail. */
-#section-hero .hero-eyebrow { font-size: 14px; }
+#section-hero .hero-eyebrow { font-size: 16px; letter-spacing: 0.04em; font-weight: 600; }
+#section-hero .hero-arrow { display: inline-block; vertical-align: -3px; margin-left: 6px; }
 #section-hero .hero-diagram { position: relative; min-width: 0; margin: 0; }
-#section-hero .hero-card { min-height: 0; overflow-wrap: anywhere; }
+#section-hero .hero-card { min-height: 0; padding: 14px 12px; }
+#section-hero .hero-card-title { font-size: 14px; }
+#section-hero .hero-card-body,
+#section-hero .hero-card-foot { font-size: 15px; }
+#section-hero .hero-card-highlight { color: var(--text-primary); }
 #section-hero .hero-card-body:last-child { margin-bottom: 0; }
 #section-hero .hero-card-foot { margin-top: 4px; }
-#section-hero .hero-card-mark { width: 16px; height: 16px; flex: 0 0 16px; }
-#section-hero .hero-step-label { text-transform: capitalize; }
+#section-hero .hero-card-mark {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--accent-success);
+  color: var(--on-accent);
+  line-height: 1;
+}
+#section-hero .hero-card-mark.is-fail { background: var(--accent-divergence); }
+#section-hero .hero-step-label { text-transform: capitalize; font-size: 15px; font-weight: 600; }
+#section-hero .hero-node {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent-success);
+  color: var(--text-primary);
+  background: var(--surface-raised);
+  display: grid;
+  place-items: center;
+  z-index: 1;
+}
+#section-hero .hero-node svg { width: 20px; height: 20px; }
+#section-hero .hero-step.is-outcome .hero-node { border-color: var(--accent-divergence); color: var(--accent-divergence); }
+#section-hero .hero-node-badge {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent-success);
+  color: var(--on-accent);
+  font-size: 12px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+#section-hero .hero-node-badge.is-fail { background: var(--accent-divergence); }
 @media (min-width: 960px) {
+  #section-hero .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 36px;
+  }
+  #section-hero .hero-copy { max-width: 640px; }
   #section-hero .hero-diagram-grid { align-items: start; }
   #section-hero .hero-steps {
     display: grid;
     column-gap: 8px;
     list-style: none;
-    margin: 18px 0 0;
+    margin: 22px 0 0;
     padding: 0;
   }
+  #section-hero .hero-step { gap: 10px; }
   #section-hero .hero-step:not(:last-child)::before {
     content: '';
     position: absolute;
-    top: 9px;
-    left: 50%;
-    width: calc(100% + 8px);
+    top: 21px;
+    left: calc(50% + 22px);
+    width: calc(100% - 36px);
     border-top: 2px solid var(--accent-success);
   }
-  #section-hero .hero-step-ticket:not(:last-child)::before {
-    border-top: 2px dashed var(--text-muted);
+  #section-hero .hero-step.hero-step-ticket::before {
+    border-top-style: dashed;
+    border-top-color: var(--text-muted);
   }
-  #section-hero .hero-card-title { display: block; }
-  #section-hero .hero-card-mark { display: none; }
+  #section-hero .hero-card-mark { display: inline-flex; }
 }
 @media (max-width: 959px) {
-  #section-hero .hero-diagram-grid { display: flex; flex-direction: column; }
-  #section-hero .hero-bracket-success { order: 0; }
-  #section-hero .hero-card-success { order: 1; }
-  #section-hero .hero-bracket-divergence { order: 2; margin-top: 8px; }
-  #section-hero .hero-card-divergence { order: 3; }
-  #section-hero .hero-bracket-label { text-align: left; }
-  #section-hero .hero-bracket-bar { display: none; }
-  #section-hero .hero-card-step { display: block; }
-}
-@media (max-width: 959px) {
+  #section-hero .hero-steps { display: none; }
+  #section-hero .hero-card-mark {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+    font-size: 16px;
+  }
   #section-hero .hero-card {
-    display: grid;
-    grid-template-columns: 18px minmax(0, 1fr);
-    column-gap: 10px;
-    padding: 12px;
+    grid-template-columns: 36px minmax(0, 1fr);
   }
-  #section-hero .hero-card-title { margin-bottom: 4px; font-size: 13px; }
-  #section-hero .hero-card-body,
-  #section-hero .hero-card-foot { font-size: 14px; }
-  #section-hero .hero-card-step { text-transform: capitalize; }
-  #section-hero .hero-card-divergence { margin-top: 0; }
-  #section-hero .hero-card::before { left: 20px; }
-  #section-hero .hero-card:last-of-type::before,
-  #section-hero .hero-card:nth-last-of-type(2)::before { display: none; }
-}
-@media (max-width: 959px) {
   #section-hero .hero-card-title {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: 18px minmax(0, 1fr);
-    column-gap: 10px;
-    align-items: start;
+    grid-template-columns: 36px minmax(0, 1fr);
   }
-  #section-hero .hero-card-body,
-  #section-hero .hero-card-foot { grid-column: 2; }
-  #section-hero .hero-card::before {
-    content: '';
-    position: absolute;
-    left: 19px;
-    top: 31px;
-    bottom: -9px;
-    width: 2px;
-    background: var(--accent-success);
-  }
-  #section-hero .hero-card { position: relative; }
+  #section-hero .hero-card::before { left: 17px; }
+}
+
+.case-rail { list-style: none; margin: 0; padding: 0; display: grid; }
+.case-step {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  column-gap: 14px;
+  padding: 16px 0;
+  border-top: 1px solid var(--border-default);
+  position: relative;
+}
+.case-step::before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 44px;
+  bottom: 0;
+  width: 1.5px;
+  background: var(--border-strong);
+}
+.case-step:last-child::before { display: none; }
+.case-index {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-primary);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text-primary);
+  background: var(--surface-base);
+  position: relative;
+  z-index: 1;
+}
+.case-step-name {
+  margin: 2px 0 10px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.case-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; }
+.case-kicker {
+  margin: 0 0 6px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.case-fact {
+  margin: 0;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+.case-word { font-weight: 650; }
+.case-mark {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  background: transparent;
+}
+.case-mark-reported { border: 1.5px solid var(--text-primary); color: var(--text-primary); }
+.case-mark-confirmed { border: 1.5px solid var(--accent-success); color: var(--accent-success); }
+.case-mark-pending { border: 1.5px dashed var(--text-muted); color: var(--text-muted); }
+.case-mark-failed,
+.case-mark-wrong { border: 1.5px solid var(--accent-divergence); color: var(--accent-divergence); }
+@media (max-width: 700px) {
+  .case-pair { grid-template-columns: 1fr; }
+  .case-step-name { font-size: 20px; }
 }

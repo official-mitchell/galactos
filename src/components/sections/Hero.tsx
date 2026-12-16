@@ -1,4 +1,5 @@
-import React from 'react'
+/* 2026-12-16: MAX-1574 review. Larger eyebrow, side arrow on the secondary link, jargon line stays off.
+   Description and primary CTA spelling stay as written. */
 import { trackContact, trackEvent } from '../../analytics/track'
 import { homeCopy } from '../../content/copy'
 import { scrollTo, sectionHref, storySectionProps } from '../../content/sections'
@@ -62,7 +63,10 @@ export function Hero() {
               }}
               style={{ fontSize: 15, paddingLeft: 2, minHeight: 44 }}
             >
-              {text.secondaryCta} <span aria-hidden="true">→</span>
+              {text.secondaryCta}
+              <svg className="hero-arrow" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+                <path d="M3 9h11M10 5l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </a>
           </div>
         </div>
