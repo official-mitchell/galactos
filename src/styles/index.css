@@ -924,3 +924,82 @@ html.js .method-marker { animation-name: method-run; animation-duration: 2.4s; }
 
 .hero-replay { margin-top: 12px; }
 
+
+/* MAX-1574: original evidence cards above the connected outcome rail. */
+#section-hero .hero-eyebrow { font-size: 14px; }
+#section-hero .hero-diagram { position: relative; min-width: 0; margin: 0; }
+#section-hero .hero-card { min-height: 0; overflow-wrap: anywhere; }
+#section-hero .hero-card-body:last-child { margin-bottom: 0; }
+#section-hero .hero-card-foot { margin-top: 4px; }
+#section-hero .hero-card-mark { width: 16px; height: 16px; flex: 0 0 16px; }
+#section-hero .hero-step-label { text-transform: capitalize; }
+@media (min-width: 960px) {
+  #section-hero .hero-diagram-grid { align-items: start; }
+  #section-hero .hero-steps {
+    display: grid;
+    column-gap: 8px;
+    list-style: none;
+    margin: 18px 0 0;
+    padding: 0;
+  }
+  #section-hero .hero-step:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    width: calc(100% + 8px);
+    border-top: 2px solid var(--accent-success);
+  }
+  #section-hero .hero-step-ticket:not(:last-child)::before {
+    border-top: 2px dashed var(--text-muted);
+  }
+  #section-hero .hero-card-title { display: block; }
+  #section-hero .hero-card-mark { display: none; }
+}
+@media (max-width: 959px) {
+  #section-hero .hero-diagram-grid { display: flex; flex-direction: column; }
+  #section-hero .hero-bracket-success { order: 0; }
+  #section-hero .hero-card-success { order: 1; }
+  #section-hero .hero-bracket-divergence { order: 2; margin-top: 8px; }
+  #section-hero .hero-card-divergence { order: 3; }
+  #section-hero .hero-bracket-label { text-align: left; }
+  #section-hero .hero-bracket-bar { display: none; }
+  #section-hero .hero-card-step { display: block; }
+}
+@media (max-width: 959px) {
+  #section-hero .hero-card {
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    column-gap: 10px;
+    padding: 12px;
+  }
+  #section-hero .hero-card-title { margin-bottom: 4px; font-size: 13px; }
+  #section-hero .hero-card-body,
+  #section-hero .hero-card-foot { font-size: 14px; }
+  #section-hero .hero-card-step { text-transform: capitalize; }
+  #section-hero .hero-card-divergence { margin-top: 0; }
+  #section-hero .hero-card::before { left: 20px; }
+  #section-hero .hero-card:last-of-type::before,
+  #section-hero .hero-card:nth-last-of-type(2)::before { display: none; }
+}
+@media (max-width: 959px) {
+  #section-hero .hero-card-title {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 18px minmax(0, 1fr);
+    column-gap: 10px;
+    align-items: start;
+  }
+  #section-hero .hero-card-body,
+  #section-hero .hero-card-foot { grid-column: 2; }
+  #section-hero .hero-card::before {
+    content: '';
+    position: absolute;
+    left: 19px;
+    top: 31px;
+    bottom: -9px;
+    width: 2px;
+    background: var(--accent-success);
+  }
+  #section-hero .hero-card { position: relative; }
+}
