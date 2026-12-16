@@ -1011,6 +1011,27 @@ html.js .method-marker { animation-name: method-run; animation-duration: 2.4s; }
   #section-hero .hero-card-mark { display: inline-flex; }
 }
 @media (max-width: 959px) {
+  /* Keep the phone grouping through tablet. A one-column grid would put both headings before every card. */
+  #section-hero .hero-diagram-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  #section-hero .hero-bracket-success { order: 0; }
+  #section-hero .hero-card-success { order: 1; }
+  #section-hero .hero-bracket-divergence { order: 2; margin-top: 8px; }
+  #section-hero .hero-card-divergence { order: 3; }
+  #section-hero .hero-bracket-bar { display: none; }
+  #section-hero .hero-bracket-label { text-align: left; margin: 0 0 8px; }
+  #section-hero .hero-card-step {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text-muted);
+  }
   #section-hero .hero-steps { display: none; }
   #section-hero .hero-card-mark {
     width: 36px;
