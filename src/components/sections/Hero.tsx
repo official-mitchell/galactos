@@ -1,5 +1,4 @@
-/* 2026-12-16: MAX-1574 review. Larger eyebrow, side arrow on the secondary link, jargon line stays off.
-   Description and primary CTA spelling stay as written. */
+/* 2026-12-16: MAX-1574 review. Larger headline and eyebrow. Side arrow stays. Jargon line stays off. */
 import { trackContact, trackEvent } from '../../analytics/track'
 import { homeCopy } from '../../content/copy'
 import { scrollTo, sectionHref, storySectionProps } from '../../content/sections'
@@ -25,12 +24,12 @@ export function Hero() {
           <h1
             className="text-display-xl"
             style={{
-              fontSize: 'clamp(34px, 3.1vw, 46px)',
-              lineHeight: 1.08,
+              fontSize: 'clamp(42px, 4.8vw, 64px)',
+              lineHeight: 1.05,
               letterSpacing: '-0.03em',
               color: 'var(--text-primary)',
               marginBottom: 22,
-              maxWidth: 520,
+              maxWidth: 760,
             }}
           >
             {text.headline}

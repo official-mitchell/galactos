@@ -1,4 +1,5 @@
-/* 2026-12-16: MAX-1574 / MAX-1570 review copy. Hero jargon line is gone. The refund case names the customer request and the billing result.
+/* 2026-12-16: MAX-1574 / MAX-1570 review copy. Hero jargon line is gone.
+   The refund intro and closing paragraph are gone. A short illustrative label remains.
    2026-12-09: MAX-1542 homeCopy holds all v2 page text, one block per section. Components read from it and keep layout only.
    2026-11-06: MAX-1029 stores CANONICAL_DEFINITION once. Footer microline from §9.3.
    2026-11-03: MAX-1001 copy moved out of components, keyed by section id. */
@@ -36,12 +37,11 @@ export const homeCopy = {
   },
   case: {
     headline: 'A customer asked to cancel and get a refund. The subscription is still active.',
-    intro: 'This is an example, not a client. The workflow reported that the cancellation and the refund were finished.',
-    illustrative: '',
-    caption: 'Example cancellation: what each step reported, and what billing showed',
-    columns: ['Reported', 'Billing record'],
-    closing:
-      'Support closed the ticket. Billing still showed an active subscription, and the refund had not settled. The cancellation was accepted. It was never completed.',
+    intro: '',
+    illustrative: 'Illustrative Example',
+    caption: 'Illustrative example: a customer asked to cancel a subscription and get a refund',
+    columns: [],
+    closing: '',
     marks: {
       confirmed: 'Confirmed',
       pending: 'Pending',

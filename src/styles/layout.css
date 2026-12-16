@@ -1,4 +1,5 @@
-/* 2026-11-03: MAX-999 layout primitives. Header offset defaults to 72px.
+/* 2026-12-16: hide the hero-to-case seam from 768px to 1279px, where the spine is already hidden.
+   2026-11-03: MAX-999 layout primitives. Header offset defaults to 72px.
    2026-11-04: MAX-1012 spine column. 1.5px trace, x≈40 from 1280 up, hidden 768–1279, x≈10 below 768.
    2026-11-04: MAX-1014 seam anchors share --seam-x so start and end stay on one vertical. */
 
@@ -244,4 +245,8 @@
 
 .seam-line--arrow line {
   stroke-width: 1;
+}
+
+@media (min-width: 768px) and (max-width: 1279px) {
+  .seams { display: none; }
 }

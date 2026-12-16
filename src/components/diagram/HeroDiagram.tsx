@@ -1,17 +1,15 @@
-/* 2026-12-16: MAX-1574 review. Evidence cards stay grouped over a connected rail.
+/* 2026-12-16: MAX-1574 review. Cards are centered on the rail and say who did what.
    Each rail step has its own glyph. The check or X is a separate mark.
    The last link is dashed. One outcome, no failure-type tags. */
 import React from 'react'
-import { caseFile } from '../../content/caseFile'
 import { homeCopy } from '../../content/copy'
 
-const [request, , refund, cancel, support] = caseFile.steps
 const cards = [
-  { title: 'Request understood', detail: request.reported },
-  { title: 'Refund request accepted', detail: refund.reported, foot: refund.actual },
-  { title: 'Cancel job accepted', detail: cancel.reported },
-  { title: 'Support ticket closed', detail: support.reported },
-  { title: 'Actual business outcome', detail: 'Subscription still active', foot: 'Cancellation never applied. Refund not yet settled.' },
+  { title: 'Request understood', detail: 'The model read the customer’s request to cancel the subscription and refund the payment.' },
+  { title: 'Refund request accepted', detail: 'The refund API accepted the refund request.' },
+  { title: 'Cancel job accepted', detail: 'The cancellation job was accepted. The subscription did not change.' },
+  { title: 'Support ticket closed', detail: 'Support closed the ticket. The customer will be charged again.' },
+  { title: 'Actual business outcome', detail: 'Subscription still active', foot: 'The payment has not been refunded.' },
 ]
 
 type GlyphName = 'model' | 'api' | 'job' | 'ticket' | 'outcome'
@@ -69,11 +67,11 @@ export function HeroDiagram() {
       <p className="visually-hidden">{homeCopy.hero.stepsText}</p>
       <div className="hero-diagram-grid">
         <div className="hero-bracket hero-bracket-success">
-          <div className="hero-bracket-label">Local success signals</div>
+          <div className="hero-bracket-label">Local Success Signals</div>
           <div className="hero-bracket-bar" aria-hidden="true" />
         </div>
         <div className="hero-bracket hero-bracket-divergence">
-          <div className="hero-bracket-label">Actual business outcome</div>
+          <div className="hero-bracket-label">Actual Business Outcome</div>
           <div className="hero-bracket-bar" aria-hidden="true" />
         </div>
         {cards.map((card, i) => {

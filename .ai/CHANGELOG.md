@@ -30,6 +30,7 @@ Format:
 ---
 
 ## 2026-12-16
+- [cursor] MAX-1574 and MAX-1570: hero cards are centered sentences, the stray seam is hidden from 768px to 1279px, and the refund sequence names each actor without repeated column labels.
 - [cursor] MAX-1574: the hero diagram stays grouped from the phone through 959px, so the outcome heading is not above the first card.
 - [cursor] MAX-1574: updated the 390 light hero screenshot baseline after the review rail.
 - [cursor] MAX-1574 and MAX-1570 review: hero rail uses step glyphs with a separate check or X, and the refund case is a readable sequence instead of the table. Mechanism notes stay out of this pass.
