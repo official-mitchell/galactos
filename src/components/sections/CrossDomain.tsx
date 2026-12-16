@@ -138,7 +138,7 @@ function SpecimenRow({
             borderRadius: '50%',
             background: color,
             color: 'var(--on-accent)',
-            fontSize: 10,
+            fontSize: 12,
             lineHeight: '16px',
             textAlign: 'center',
             fontWeight: 700,

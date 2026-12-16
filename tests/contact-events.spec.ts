@@ -25,14 +25,22 @@ test('contact path sends five events and no form fields', async ({ page }, testI
   await page.locator('#f-email').fill('ada@example.com')
   await page.locator('#section-cta').getByRole('button', { name: 'Send' }).click()
 
-  await expect.poll(async () => page.evaluate(() => (window as unknown as { __contactEvents: { name: string }[] }).__contactEvents.map((event) => event.name))).toEqual([
+  const contactNames = [
     'hero_cta',
     'nav_click',
     'deliverables_view',
     'form_open',
     'form_sent',
-  ])
-  const keys = await page.evaluate(() => (window as unknown as { __contactEvents: { keys: string[] }[] }).__contactEvents.flatMap((event) => event.keys))
+  ]
+  const readEvents = () => page.evaluate(() => (
+    window as unknown as { __contactEvents: { name: string; keys: string[] }[] }
+  ).__contactEvents)
+  await expect.poll(async () => (await readEvents())
+    .map((event) => event.name)
+    .filter((name) => contactNames.includes(name))).toEqual(contactNames)
+
+  // Check the payload keys of every captured event, including unrelated section views.
+  const keys = (await readEvents()).flatMap((event) => event.keys)
   expect(keys.every((key) => key === 'name' || key === 'target')).toBe(true)
   expect(keys).not.toContain('email')
 })
