@@ -1,0 +1,291 @@
+/* 2026-12-17: v3 hero typography, request/trace layout, and compositor-only sequence. */
+#section-hero .hero-heading {
+  font-size: clamp(42px, 4.8vw, 64px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  margin-bottom: 22px;
+  max-width: 760px;
+}
+
+#section-hero .hero-intro {
+  margin-bottom: 28px;
+  max-width: 460px;
+  font-size: 17px;
+}
+
+#section-hero .hero-customer-request,
+#section-hero .hero-rail-decoration {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  #section-hero {
+    /* A 220ms previous stagger × 3 exceeds the 500ms pacing cap. */
+    --hero-step-interval: 500ms;
+    --hero-line-time: 420ms;
+    --hero-type-time: calc(2 * var(--hero-line-time));
+    --hero-entry-time: var(--v3-entry-duration, 460ms);
+    --hero-ease: var(--v3-ease, var(--ease-out));
+    --hero-trace-start: calc(var(--hero-type-time) + var(--hero-entry-time));
+    --hero-model-start: calc(var(--hero-trace-start) + var(--hero-step-interval));
+    --hero-ticket-start: calc(var(--hero-model-start) + 3 * var(--hero-step-interval));
+    --hero-columns: minmax(0, 0.72fr) repeat(5, minmax(0, 1fr));
+    --hero-column-gap: 8px;
+    --hero-node-radius: 22px;
+  }
+
+  #section-hero.seam-host {
+    padding-top: 64px;
+  }
+
+  #section-hero.seam-host .hero-grid {
+    row-gap: 0;
+  }
+
+  #section-hero .hero-grid .hero-left {
+    width: 100%;
+    max-width: 972px;
+  }
+
+  #section-hero h1.hero-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    font-size: clamp(48px, 6.25vw, 90px);
+    max-width: none;
+  }
+
+  #section-hero .hero-heading-line {
+    position: relative;
+    white-space: nowrap;
+    /* Keep the display size and approved break in the 972px editorial measure. */
+    transform: scaleX(0.85);
+  }
+
+  #section-hero .text-lede.hero-intro {
+    max-width: 744px;
+    margin-bottom: 26px;
+    font: 400 22px/1.35 var(--font-display);
+  }
+
+  #section-hero .hero-grid .hero-eyebrow {
+    display: inline-block;
+    padding: 6px 12px;
+    border: 1px solid var(--border-default);
+    border-radius: 999px;
+    color: var(--text-primary);
+    background: var(--surface-raised);
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  #section-hero .hero-grid .hero-diagram {
+    margin-top: 44px;
+    margin-bottom: 0;
+  }
+
+  #section-hero .hero-diagram .hero-diagram-grid {
+    grid-template-columns: var(--hero-columns);
+    gap: 12px var(--hero-column-gap);
+    align-items: start;
+  }
+
+  #section-hero .hero-diagram .hero-bracket-success { grid-column: 2 / 6; }
+  #section-hero .hero-diagram .hero-bracket-divergence { grid-column: 6; }
+
+  #section-hero .hero-diagram .hero-customer-request {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 56px;
+    padding: 10px;
+    border: 1px solid var(--border-default);
+    border-radius: 12px;
+    background: var(--surface-raised);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  #section-hero .hero-customer-request svg { flex: none; }
+
+  #section-hero .hero-diagram .hero-card {
+    height: auto;
+    padding: 14px;
+  }
+
+  #section-hero .hero-card-model .hero-card-body { font-size: 14px; }
+
+  #section-hero .hero-diagram .hero-card-aside {
+    background: color-mix(in srgb, var(--border-default) 24%, var(--surface-raised));
+  }
+
+  #section-hero .hero-diagram .hero-rail { margin-top: 14px; }
+
+  #section-hero .hero-diagram .hero-steps,
+  #section-hero .hero-diagram .hero-rail-decoration {
+    display: grid;
+    grid-template-columns: var(--hero-columns);
+    column-gap: var(--hero-column-gap);
+    margin: 0;
+  }
+
+  #section-hero .hero-diagram .hero-step:not(:last-child)::before { content: none; }
+  #section-hero .hero-step-model { grid-column: 2; }
+
+  #section-hero .hero-diagram .hero-rail-decoration {
+    position: absolute;
+    inset: calc(var(--hero-node-radius) - 2px) 0 auto;
+    align-items: center;
+    pointer-events: none;
+  }
+
+  #section-hero .hero-progress {
+    grid-column: 2 / 6;
+    grid-row: 1;
+    height: 4px;
+    margin-inline: calc((100% - 3 * var(--hero-column-gap)) / 8);
+    position: relative;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--accent-success) 58%, var(--border-default));
+  }
+
+  #section-hero .hero-progress::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 20%, var(--tint-success), transparent 80%);
+    transform: translateX(-100%);
+  }
+
+  #section-hero .hero-attempt {
+    grid-column: 5 / 7;
+    grid-row: 1;
+    /* Start and end at the edges of the equally sized Ticket and Outcome nodes. */
+    margin-inline: calc((100% - var(--hero-column-gap)) / 4 + var(--hero-node-radius));
+    height: 4px;
+    position: relative;
+    color: var(--text-muted);
+  }
+
+  #section-hero .hero-attempt::before,
+  #section-hero .hero-attempt-ticks,
+  #section-hero .hero-attempt-ticks::before {
+    position: absolute;
+    inset: 1px 0;
+  }
+
+  #section-hero .hero-attempt::before,
+  #section-hero .hero-attempt-ticks::before {
+    content: '';
+    background: repeating-linear-gradient(90deg, currentColor 0 5px, transparent 5px 10px);
+  }
+
+  #section-hero .hero-attempt::before { opacity: 0.44; }
+  #section-hero .hero-attempt-ticks { right: 26%; overflow: hidden; }
+  #section-hero .hero-attempt-ticks::before { inset: 0; }
+
+  #section-hero .hero-buffer {
+    position: absolute;
+    inset: 50% auto auto 74%;
+    width: 24px;
+    height: 14px;
+    border: 1px dashed currentColor;
+    border-radius: 999px;
+    background:
+      radial-gradient(circle at 30%, currentColor 1px, transparent 1.5px),
+      radial-gradient(circle at 50%, currentColor 1px, transparent 1.5px),
+      radial-gradient(circle at 70%, currentColor 1px, transparent 1.5px),
+      var(--surface-base);
+    transform: translate(-50%, -50%);
+  }
+}
+
+@keyframes hero-v3-type {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+@keyframes hero-v3-pill {
+  0% { opacity: 0; transform: translateY(2px); }
+  46% { opacity: 1; transform: translate(-1px, -1px); }
+  72% { transform: translateX(1px); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes hero-v3-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes hero-v3-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes hero-v3-shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+@keyframes hero-v3-tick {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+@media (min-width: 960px) and (prefers-reduced-motion: no-preference) {
+  html.js:not([data-motion='final']):not([data-motion='reduced']) #section-hero .hero-heading-line::after {
+    /* Reveal the line with a cover so the actual heading is already painted. */
+    content: '';
+    position: absolute;
+    inset: -0.04em -0.06em;
+    background: var(--surface-base);
+    transform-origin: right;
+    pointer-events: none;
+    animation: hero-v3-type var(--hero-line-time) steps(30, end) both;
+  }
+
+  html.js:not([data-motion='final']):not([data-motion='reduced']) #section-hero .hero-heading-line + .hero-heading-line::after {
+    animation-delay: var(--hero-line-time);
+  }
+
+  html.js:not([data-motion='final']):not([data-motion='reduced']) #section-hero .hero-left .hero-eyebrow {
+    animation: hero-v3-pill var(--hero-entry-time) var(--hero-ease) var(--hero-type-time) both;
+  }
+
+  html.js:not([data-motion='final']):not([data-motion='reduced']) #section-hero .hero-diagram
+  :is(.hero-card, .hero-step, .hero-bracket, .hero-customer-request) {
+    animation: hero-v3-enter var(--hero-entry-time) var(--hero-ease) var(--hero-beat-time, var(--hero-trace-start)) both;
+  }
+
+  #section-hero .hero-beat-0 { --hero-beat-time: var(--hero-model-start); }
+  #section-hero .hero-beat-1 { --hero-beat-time: calc(var(--hero-model-start) + var(--hero-step-interval)); }
+  #section-hero .hero-beat-2 { --hero-beat-time: calc(var(--hero-model-start) + 2 * var(--hero-step-interval)); }
+  #section-hero .hero-beat-3 { --hero-beat-time: var(--hero-ticket-start); }
+  #section-hero .hero-beat-4 { --hero-beat-time: calc(var(--hero-ticket-start) + var(--hero-step-interval)); }
+
+  html.js:not([data-motion='final']):not([data-motion='reduced']) #section-hero .hero-progress {
+    animation: hero-v3-fade var(--hero-entry-time) var(--hero-ease) var(--hero-model-start) both;
+  }
+
+  html.js:not([data-motion='final']):not([data-motion='reduced']) #section-hero .hero-progress::after {
+    animation: hero-v3-shimmer 1800ms linear var(--hero-model-start) infinite;
+  }
+
+  html.js:not([data-motion='final']):not([data-motion='reduced']) #section-hero .hero-attempt {
+    animation: hero-v3-fade var(--hero-entry-time) var(--hero-ease) var(--hero-ticket-start) both;
+  }
+
+  html.js:not([data-motion='final']):not([data-motion='reduced']) #section-hero .hero-attempt-ticks::before {
+    animation: hero-v3-tick var(--hero-step-interval) steps(8, end) var(--hero-ticket-start) both;
+  }
+
+  html.js:not([data-motion='final']):not([data-motion='reduced']) #section-hero .hero-buffer {
+    animation: hero-v3-fade var(--hero-entry-time) var(--hero-ease)
+      calc(var(--hero-ticket-start) + var(--hero-step-interval)) both;
+  }
+}

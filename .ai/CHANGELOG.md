@@ -30,6 +30,7 @@ Format:
 ---
 
 ## 2026-12-17
+- [cursor] MAX-1579: integrated the v3 desktop layout, shared icons and motion, preserved the earlier verification and archive checkpoints, and documented the review evidence and gaps.
 - [cursor] MAX-1589 and MAX-1594: separated the evidence routes, framed the diagram, and folded the six existing failure concepts into Verification without adding motion.
 - [cursor] MAX-1581 and MAX-1582: archived Approach and the Deliverables contract, removed the live Approach anchor, and simplified Deliverables to one headline and a bottom table caption.
 - [cursor] MAX-1549, MAX-1026, MAX-1573: added the sample diagnostic-artifact exhibit under Engagement and restored the wide Approach diagram without its eyebrow rule. Approach keeps section-credibility.

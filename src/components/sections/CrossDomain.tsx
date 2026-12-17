@@ -1,4 +1,5 @@
-/* 2026-12-17: The verification warning is only the Not verified label.
+/* 2026-12-17: MAX-1595 reduces artwork, emphasizes the approved phrases, and puts neutral verification status below it.
+   2026-12-17: The verification warning is only the Not verified label.
    The requirements use should, and the closing sentence italicizes one phrase.
    2026-12-17: The closing sentence sits under both cards, larger and bolder.
    Both verification rows say they are not verified, with an amber warning.
@@ -65,7 +66,7 @@ const PLATES = [
     stages: [
       {
         label: 'Reported',
-        text: 'Answer generated.',
+        text: 'The model generated an answer using the knowledge base.',
         src: '/art/proof/knowledge-reported.png',
         alt: 'An answer card with a green status dot.',
         view: 'inset(234px 268px 216px 262px)',
@@ -122,11 +123,14 @@ export function CrossDomain({ omitRefund = false }: { omitRefund?: boolean } = {
               </header>
               {plate.stages.map((stage) => {
                 const missing = stage.label === 'Verification requirement'
+                const emphasis = stage.label === 'Actual'
+                  ? plate.id === 'revenue' ? 'no follow-up was created' : 'obsolete, conflicting, or unauthorized'
+                  : ''
+                const at = emphasis ? stage.text.indexOf(emphasis) : -1
                 return (
                   <div key={stage.label} className={stage.label === 'Actual' ? 's5-stage is-actual' : missing ? 's5-stage is-missing' : 's5-stage'} data-row={stage.label}>
-                    <img src={stage.src} alt={stage.alt} width={stage.width} height={stage.height} style={{ objectViewBox: stage.view }} />
-                    <div>
-                      <p className="s5-pill">{stage.label}</p>
+                    <div className="s5-art">
+                      <img src={stage.src} alt={stage.alt} width={stage.width} height={stage.height} style={{ objectViewBox: stage.view }} />
                       {missing ? (
                         <p className="s5-warn">
                           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -137,7 +141,10 @@ export function CrossDomain({ omitRefund = false }: { omitRefund?: boolean } = {
                           Not verified
                         </p>
                       ) : null}
-                      <p className="s5-line">{stage.text}</p>
+                    </div>
+                    <div>
+                      <p className="s5-label">{stage.label}</p>
+                      <p className="s5-line">{at === -1 ? stage.text : <>{stage.text.slice(0, at)}<strong>{emphasis}</strong>{stage.text.slice(at + emphasis.length)}</>}</p>
                     </div>
                   </div>
                 )
@@ -193,28 +200,24 @@ export function CrossDomain({ omitRefund = false }: { omitRefund?: boolean } = {
         .s5-card header p { margin: 4px 0 12px; font-size: 16px; color: var(--text-secondary); }
         .s5-stage {
           display: grid;
-          grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+          grid-template-columns: minmax(0, 34%) minmax(0, 1fr);
           gap: 12px;
           align-items: center;
-          margin: 0 0 12px;
-          padding: 18px 8px;
+          margin: 0 0 8px;
+          padding: 10px 8px;
           border-radius: 14px;
         }
         .s5-warn {
           display: inline-flex;
           align-items: center;
           gap: 8px;
-          margin: 0 0 6px;
+          margin: 6px 0 0;
           padding: 3px 8px;
           border-radius: 8px;
-          background: color-mix(in srgb, hsl(45 92% 52%) 32%, var(--surface-raised));
-          font-size: 15px;
+          background: var(--surface-base);
+          font-size: 13px;
           font-weight: 700;
-          color: hsl(42 72% 24%);
-        }
-        .dark .s5-warn {
-          background: color-mix(in srgb, hsl(45 90% 52%) 24%, var(--surface-raised));
-          color: hsl(45 90% 78%);
+          color: var(--text-secondary);
         }
         .s5-warn svg { width: 18px; height: 18px; flex: 0 0 auto; }
         .s5-warn path {
@@ -225,23 +228,13 @@ export function CrossDomain({ omitRefund = false }: { omitRefund?: boolean } = {
           stroke-linejoin: round;
         }
         .s5-stage.is-actual { background: var(--tint-divergence); }
-        .s5-stage img { width: 100%; height: auto; display: block; }
-        .s5-pill {
+        .s5-art { display: grid; justify-items: center; min-width: 0; }
+        .s5-stage img { width: 100%; max-height: 100px; height: auto; object-fit: contain; display: block; }
+        .s5-label {
           margin: 0 0 6px;
-          justify-self: start;
-          display: inline-block;
-          padding: 4px 10px;
-          border-radius: 999px;
-          border: 1px solid var(--border-strong);
-          background: var(--surface-base);
           font-size: 13px;
           font-weight: 700;
-          color: var(--text-primary);
-        }
-        .s5-stage.is-actual .s5-pill {
-          border-color: var(--accent-divergence);
-          background: var(--accent-divergence);
-          color: var(--on-accent);
+          color: var(--text-secondary);
         }
         .s5-line { margin: 0; font-size: 16px; line-height: 1.4; color: var(--text-primary); }
         @media (min-width: 1100px) {

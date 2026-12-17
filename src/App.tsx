@@ -1,4 +1,5 @@
-/* 2026-12-17: MAX-1594 moves the failure concepts inside Verification.
+/* 2026-12-17: MAX-1592 observes landing sections for progressive one-shot entry.
+   2026-12-17: MAX-1594 moves the failure concepts inside Verification.
    2026-12-17: MAX-1581 archives Approach; Diagnostic Artifacts now leads directly to the invitation.
    2026-12-16: MAX-1573 landing order matches sections.ts:
    Hero, CaseSection, Mechanism, NewStandard, Recognition, CrossDomain,
@@ -14,7 +15,7 @@
    2026-11-03: MAX-996 honors ?mode= and hides the preview bar when ?shot=1. setMode events stay in dev.
    2026-11-04: MAX-1006 marks main with data-anim so final and reduced captures share one settled state.
    2026-11-04: MAX-1013. Main is the skip-to-content target. */
-import React, { lazy, Suspense, useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { SiteHeader } from './components/shell/SiteHeader';
 import { Hero } from './components/sections/Hero';
 import { CaseSection } from './components/sections/CaseSection';
@@ -77,6 +78,24 @@ export default function App({ initialPath = '/' }: { initialPath?: string }) {
   const [showLab, setShowLab] = useState(false);
   const [trace, setTrace] = useState(false);
   const [Lab, setLab] = useState<React.ComponentType | null>(null);
+  const landingRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const landing = landingRef.current;
+    if (!landing || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        target.classList.add('v3-section-entered');
+        observer.unobserve(target);
+      }
+    }, { threshold: 0.06 });
+    for (const section of landing.querySelectorAll(':scope > section[id]')) {
+      // Initial viewport content has already painted; don't dim it on hydration.
+      if (section.getBoundingClientRect().top >= window.innerHeight) observer.observe(section);
+    }
+    return () => observer.disconnect();
+  }, [page]);
   useEffect(() => {
     const on = new URLSearchParams(window.location.search).get('fixture') === 'motion';
     setShowLab(on);
@@ -177,7 +196,7 @@ export default function App({ initialPath = '/' }: { initialPath?: string }) {
         <div className="page-frame">
           {trace ? <Suspense fallback={null}><PageTrace /></Suspense> : null}
           <SiteHeader isDark={isDark} onToggleMode={() => setIsDark(d => !d)} />
-          <main id="content" data-anim="page">
+          <main ref={landingRef} id="content" data-anim="page">
             {Lab ? <Lab /> : null}
             <Hero />
             <CaseSection />
