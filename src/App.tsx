@@ -1,4 +1,5 @@
-/* 2026-12-16: MAX-1573 landing order matches sections.ts:
+/* 2026-12-17: MAX-1581 archives Approach; Diagnostic Artifacts now leads directly to the invitation.
+   2026-12-16: MAX-1573 landing order matches sections.ts:
    Hero, CaseSection, Mechanism, NewStandard, Recognition, CrossDomain,
    Deliverables, FailureMap, Method, Engagement, DiagnosticArtifacts, Credibility, FinalCta.
    2026-12-09: /method is the longer method page. Trust stays off the landing page.
@@ -19,7 +20,6 @@ import { CaseSection } from './components/sections/CaseSection';
 import { Mechanism } from './components/sections/Mechanism';
 import { NewStandard } from './components/sections/NewStandard';
 import { CrossDomain } from './components/sections/CrossDomain';
-import { Credibility } from './components/sections/Credibility';
 import { DiagnosticArtifacts } from './components/sections/DiagnosticArtifacts';
 import { Recognition } from './components/sections/Recognition';
 import { Deliverables } from './components/sections/Deliverables';
@@ -190,7 +190,6 @@ export default function App({ initialPath = '/' }: { initialPath?: string }) {
             <Method />
             <Engagement />
             <DiagnosticArtifacts />
-            <Credibility />
             <FinalCta />
           </main>
           <SiteFooter />

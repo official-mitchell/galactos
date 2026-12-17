@@ -1,4 +1,5 @@
-/* 2026-12-17: Restored the wide Approach frame from cccd413 and removed the Approach eyebrow rule.
+/* 2026-12-17: MAX-1581 archives Approach with its original copy and styles.
+   2026-12-17: Restored the wide Approach frame from cccd413 and removed the Approach eyebrow rule.
    The diagram stacks below 1100px so the seven nodes are not compressed or scrolled sideways.
    From 1280px up, vertical padding is 88px over 48px so the gap before the invitation stays within --space-section + 48px.
    Desktop padding stays clear of the side line. Anchor remains section-credibility.
@@ -8,7 +9,6 @@
    2026-11-05: Rebuilt as Approach from galactos-section-8-approach.png (MAX-1026).
    Copy, three points, and the bounded-workflow diagram replace the photo split. */
 import React from 'react'
-import { storySectionProps } from '../../content/sections'
 
 const POINTS = [
   {
@@ -207,7 +207,7 @@ export function Credibility() {
     <section
       id="section-credibility"
       className="approach"
-      {...storySectionProps('section-credibility')}
+      data-reader-question="Why trust this?"
     >
       <div className="container-editorial approach-frame">
         <div className="approach-split">

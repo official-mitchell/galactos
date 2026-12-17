@@ -1,4 +1,5 @@
-/* 2026-11-03: MAX-996 side-by-side compare.
+/* 2026-12-17: MAX-1581 removes the live mapping for the archived Approach section.
+   2026-11-03: MAX-996 side-by-side compare.
    npm run compare -- --section <id> [--w 1440] [--h 900] [--mode light]
    Uses an existing mock in instructions/design/mocks/ when the section has one.
    Does not draw or invent mock pixels. Prints a gap when no mock or no shot exists.
@@ -19,7 +20,6 @@ const MOCK_BY_SECTION = {
   'section-cta': 'galactos-mock-done.png',
   'section-verification': 'galactos-mock-done.png',
   'section-proof': 'galactos-mock-show-proof.png',
-  'section-credibility': 'galactos-section-8-approach.png',
 }
 
 const args = parseArgs(process.argv.slice(2))

@@ -1,4 +1,5 @@
-/* 2026-12-17: Diagnostic artifacts sit between Engagement and Approach. Approach id stays section-credibility.
+/* 2026-12-17: MAX-1581 removes the archived Approach section from the live section order.
+   2026-12-17: Diagnostic artifacts sit between Engagement and Approach. Approach id stays section-credibility.
    2026-12-16: MAX-1573 hybrid order. Twelve sections, labels match the page:
    Hero, Refund case, Local vs terminal success, "Done" has two meanings,
    Recognition, Cross-domain, Deliverables, Failure map, Method, Engagement,
@@ -123,14 +124,6 @@ export const sections: SectionEntry[] = [
     label: 'Diagnostic artifacts',
     component: 'DiagnosticArtifacts',
     readerQuestion: 'What would a diagnostic record actually contain?',
-  },
-  {
-    number: '11',
-    id: 'section-credibility',
-    act: 'V',
-    label: 'Approach',
-    component: 'Credibility',
-    readerQuestion: 'Why trust this?',
   },
   {
     number: '12',

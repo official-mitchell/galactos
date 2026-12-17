@@ -1,4 +1,5 @@
-/* 2026-12-17: Sample diagnostic record under Engagement. Live text, not a screenshot.
+/* 2026-12-17: MAX-1581 keeps the desktop gap to the invitation within the shared spacing limit.
+   2026-12-17: Sample diagnostic record under Engagement. Live text, not a screenshot.
    The three new plates are refund record, closed ticket, and repair plan.
    Request, policy, refund call, cancel call, and help desk reuse the case drawings.
    The still-active subscription reuses the method drawing. */
@@ -200,6 +201,9 @@ export function DiagnosticArtifacts() {
       </div>
       <style>{`
         .art { padding: 88px 0; background: var(--surface-base); color: var(--text-primary); }
+        @media (min-width: 1280px) {
+          #section-artifacts:has(+ #section-cta) { padding-bottom: 56px; }
+        }
         .art h2 {
           margin: 0 0 28px;
           max-width: 16em;
