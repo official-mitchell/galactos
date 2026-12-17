@@ -1,4 +1,5 @@
-/* 2026-12-17: Recognition signals carry a headline, an explanation, and a closed example.
+/* 2026-12-17: Engagement names the diagnostic and the optional sprint in the visitor’s words.
+   2026-12-17: Recognition signals carry a headline, an explanation, and a closed example.
    The method close is no longer on the page.
    2026-12-17: The failure-map close matches the exhibit, and execution names idempotency keys.
    2026-12-17: Deliverables contract headings are title case, and the pending line names billing.
@@ -157,16 +158,27 @@ export const homeCopy = {
     closing: '',
   },
   engagement: {
-    headline: 'One workflow. Diagnose it, then fix it if you choose.',
-    diagnosticTitle: 'Reliability diagnostic',
-    sprintTitle: 'Fix-it sprint (optional)',
-    rows: [
-      ['Question', 'Where does reported success differ from the outcome, and why?', 'Can we close the biggest gap and show it stays closed?'],
-      ['You get', 'Contract, evidence map, findings, test plan', 'Smallest working control, runnable tests, handoff'],
-      ['What changes', 'Nothing. We recommend.', 'Agreed code, reviewed and merged by your team'],
-    ],
+    headline: 'We’ll audit one workflow and fix it if you choose.',
+    diagnosticTitle: 'Reliability Diagnostic',
+    diagnosticAsk: 'Where does reported success differ from the outcome, and why?',
+    diagnosticFoot: 'No production code changes.',
+    sprintTitle: 'Fix-It Sprint',
+    sprintAsk: 'Can we close the biggest gap and show it stays closed?',
+    sprintFoot: 'Your team controls review and merge.',
+    decide: 'You decide what happens next.',
     takeFindings: 'You can take the findings and make the fixes yourselves.',
-    notAudit: 'We check whether limits on actions are enforced. This is not a security audit, ongoing monitoring or a new platform.',
+    diagnostic: [
+      ['Completion Contract', 'Defines the conditions required for successful completion.'],
+      ['Evidence Map', 'Connects execution events with authoritative business records.'],
+      ['Findings', 'Documents discrepancies, supported causes, and recommended repairs.'],
+      ['Test Plan', 'Specifies how proposed repairs should be evaluated.'],
+    ],
+    sprint: [
+      ['Working Control', 'Addresses the highest-priority agreed reliability gap.'],
+      ['Runnable Tests', 'Exercises the implemented control against agreed test cases.'],
+    ],
+    handoffTitle: 'Engineering Handoff',
+    handoffBody: 'Documents changes, tests, and ownership for your team.',
   },
   cta: {
     lede: "Tell us what it should do, where you're unsure and what you can see today. If a diagnostic isn't the right fit, we'll say so.",

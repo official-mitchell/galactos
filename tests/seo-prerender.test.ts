@@ -34,7 +34,7 @@ test('view-source of / contains the H1 and each section headline', () => {
     'A definition of done, and the evidence for every gap.',
     "Six ways a finished workflow isn't finished.",
     'Follow the business outcome, not the green checks.',
-    'One workflow. Diagnose it, then fix it if you choose.',
+    'We’ll audit one workflow and fix it if you choose.',
     "Have a workflow you don't completely trust?",
   ]
   const visible = home
