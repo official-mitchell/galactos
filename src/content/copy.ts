@@ -1,4 +1,5 @@
-/* 2026-12-17: Deliverables contract headings are title case, and the pending line names billing.
+/* 2026-12-17: The failure-map close matches the exhibit, and execution names idempotency keys.
+   2026-12-17: Deliverables contract headings are title case, and the pending line names billing.
    2026-12-17: The deliverables sample is plain language. The YAML stays in the handoff folder.
    2026-12-17: The recognition close is empty because that paragraph was removed from the page.
    2026-12-16: The illustrative eyebrow string is empty so the page no longer shows it.
@@ -97,13 +98,13 @@ export const homeCopy = {
       ['Definition', 'What counts as done?', 'A closed ticket counts as resolved', 'Written completion contract'],
       ['Authority', 'Who may act?', 'An injected message triggers a refund', 'Limits outside the model'],
       ['Judgment', 'What did it rest on?', 'An old policy is applied', 'Versioned policy and sources'],
-      ['Execution', 'Did it happen, once?', 'A retry refunds twice', 'Safe-retry keys'],
+      ['Execution', 'Did it happen, once?', 'A retry refunds twice', 'Enforced idempotency keys'],
       ['Follow-through', 'Did it hold? Who owns exceptions?', 'The subscription renews anyway', 'Later recheck, owned queue'],
       ['Change and visibility', 'Would you see it break again?', 'A prompt change skips a check', 'Trace and regression tests'],
     ],
     examplePrefix: 'Example:',
     controlPrefix: 'Control:',
-    closing: 'The case above is both a Definition and an Execution failure. Not every workflow needs all six controls.',
+    closing: 'The case above illustrates why Definition and Execution matter. Not every workflow needs all six controls.',
   },
   method: {
     headline: 'Follow the business outcome, not the green checks.',

@@ -31,6 +31,7 @@ Format:
 
 ## 2026-12-17
 - [cursor] MAX-1548: the method section is a midnight exhibit with the seven station images and a manual step choice.
+- [cursor] MAX-1547: the failure map is three groups of two, each with its diagram, question, example, and control.
 - [cursor] MAX-1570, MAX-1575, MAX-1021, and MAX-1546: outcomes reveal with their calls, the mechanism title and tabs move into the diagram, the proof warning stays on the label, and the contract marks are centered.
 - [cursor] MAX-1546: the deliverables section is a midnight band. File icons share one column axis, one word in each answer is bold, and Diagnostic Yes cells are checks.
 - [cursor] MAX-1570 and MAX-1021: the refund board fades once and then reveals its five steps in order, with a neutral line from each call to its own outcome. The proof sentence moves under the cards, and both verification rows say they are not verified.
