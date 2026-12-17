@@ -1,4 +1,7 @@
-/* 2026-12-17: The board fades once, then the five workflow rows reveal in order.
+/* 2026-12-17: The divider and Business Outcomes heading arrive with the left heading.
+   Refund, Subscription, and Support appear with their own calls, connectors included.
+   The workflow blocks sit toward the divider. Text inside each row stays left-aligned.
+   2026-12-17: The board fades once, then the five workflow rows reveal in order.
    Neutral gutter lines join Refund Call, Cancel Call, and Help Desk to their own outcomes.
    A dotted divider and a Business Outcomes heading sit between the columns.
    Narrow screens keep the same pairs as labels when the lines do not fit.
@@ -120,17 +123,42 @@ export function CaseSection() {
         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
         path.setAttribute('d', `M 0 ${y1} H ${lane} V ${y2} H ${bounds.width}`)
         path.setAttribute('fill', 'none')
+        path.setAttribute('data-link', link.to)
         gutter.appendChild(path)
       }
       board.classList.add('is-linked')
+      syncPaths()
     }
 
-    const arm = (row: HTMLElement, delay: number) => {
+    const syncPaths = () => {
+      if (!gutter) return
+      for (const link of LINKS) {
+        const path = gutter.querySelector<SVGPathElement>(`[data-link="${link.to}"]`)
+        const outcome = board.querySelector<HTMLElement>(`[data-outcome="${link.to}"]`)
+        if (!path || !outcome?.classList.contains('is-sequenced')) continue
+        path.classList.add('is-sequenced')
+        path.style.animationDelay = outcome.style.animationDelay
+      }
+    }
+
+    const armOutcome = (stepId: string, delay: number, requireView: boolean) => {
+      const link = LINKS.find((item) => item.from === stepId)
+      if (!link) return
+      const outcome = board.querySelector<HTMLElement>(`[data-outcome="${link.to}"]`)
+      if (!outcome || outcome.classList.contains('is-sequenced')) return
+      if (requireView && !rowInView(outcome)) return
+      outcome.style.animationDelay = `${delay}ms`
+      outcome.classList.add('is-sequenced')
+      syncPaths()
+    }
+
+    const arm = (row: HTMLElement, delay: number, requireView: boolean) => {
       if (!pending.has(row)) return
       pending.delete(row)
       const inner = row.querySelector<HTMLElement>('.refund-row')
       if (inner) inner.style.animationDelay = `${delay}ms`
       row.classList.add('is-sequenced')
+      if (row.dataset.step) armOutcome(row.dataset.step, delay, requireView)
     }
 
     const open = () => {
@@ -142,8 +170,9 @@ export function CaseSection() {
       started = true
       window.removeEventListener('scroll', open)
       if (fits) board.classList.add('is-entered')
+      board.classList.add('is-playing')
       const opening = fits ? rows : rows.filter(rowInView)
-      opening.forEach((row, index) => arm(row, (fits ? 720 : 40) + index * 640))
+      opening.forEach((row, index) => arm(row, (fits ? 720 : 40) + index * 640, !fits))
       draw()
     }
 
@@ -155,7 +184,7 @@ export function CaseSection() {
         const index = rows.indexOf(row)
         const earlierWaiting = rows.slice(0, index).some((item) => pending.has(item) && rowInView(item))
         if (earlierWaiting || !rowInView(row)) continue
-        arm(row, 40)
+        arm(row, 40, true)
       }
     }
 
@@ -412,6 +441,8 @@ export function CaseSection() {
             stroke-linecap: round;
             stroke-linejoin: round;
           }
+          .refund-flow ol { justify-items: end; }
+          .refund-row { width: min(100%, 440px); margin-left: auto; padding-right: 18px; }
         }
         @media (max-width: 700px) {
           .refund-row { grid-template-columns: 64px 24px minmax(0, 1fr); gap: 10px; }
@@ -426,6 +457,10 @@ export function CaseSection() {
           html:not([data-motion='reduced']):not([data-motion='final']) .refund-board ol li.is-sequenced .refund-row {
             animation: refund-row-in 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
           }
+          html:not([data-motion='reduced']):not([data-motion='final']) .refund-board.is-playing article.is-sequenced,
+          html:not([data-motion='reduced']):not([data-motion='final']) .refund-board.is-playing .refund-links path.is-sequenced {
+            animation: refund-pair-in 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+          }
         }
         @media (max-width: 999px) {
           .refund-board.is-entered { animation: none; }
@@ -437,6 +472,10 @@ export function CaseSection() {
         @keyframes refund-row-in {
           from { opacity: 0; transform: translateY(8px); }
           to { opacity: 1; transform: none; }
+        }
+        @keyframes refund-pair-in {
+          from { opacity: 0; }
+          to { opacity: 1; }
         }
       `}</style>
     </section>

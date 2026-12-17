@@ -1,4 +1,5 @@
-/* 2026-12-17: The section is a midnight band. File icons share one column axis.
+/* 2026-12-17: Check and X glyphs sit in the center of their circles.
+   2026-12-17: The section is a midnight band. File icons share one column axis.
    Diagnostic Yes cells are checks. One word in each answer is strong.
    2026-12-17: Contract marks are green or red, the file rows enter one at a time, and the sample line is gone.
    2026-12-17: The sample is a plain-language contract, not YAML. The handoff link is gone.
@@ -276,10 +277,27 @@ export function Deliverables() {
         #section-deliverables .d-no { color: hsl(0 82% 78%); }
         #section-deliverables .d-no .d-kicker { color: hsl(40 24% 96%); }
         #section-deliverables .d-mark.is-yes { background: hsl(142 64% 46%); }
-        #section-deliverables .d-mark.is-yes::after { border-color: hsl(207 46% 8%); }
+        #section-deliverables .d-mark.is-yes::after {
+          left: 50%;
+          top: 50%;
+          width: 8px;
+          height: 4px;
+          border: 0;
+          border-left: 2px solid hsl(40 24% 96%);
+          border-bottom: 2px solid hsl(40 24% 96%);
+          transform: translate(-58%, -78%) rotate(-45deg);
+        }
         #section-deliverables .d-mark.is-no { background: hsl(0 72% 58%); }
         #section-deliverables .d-mark.is-no::before,
-        #section-deliverables .d-mark.is-no::after { background: hsl(207 46% 8%); }
+        #section-deliverables .d-mark.is-no::after {
+          left: 50%;
+          top: 50%;
+          width: 1.5px;
+          height: 10px;
+          background: hsl(40 24% 96%);
+        }
+        #section-deliverables .d-mark.is-no::before { transform: translate(-50%, -50%) rotate(45deg); }
+        #section-deliverables .d-mark.is-no::after { transform: translate(-50%, -50%) rotate(-45deg); }
         .d-yes { color: color-mix(in srgb, var(--accent-success) 46%, var(--text-primary)); }
         .d-yes .d-kicker { color: var(--text-primary); }
         .d-proof { margin-top: 14px; }

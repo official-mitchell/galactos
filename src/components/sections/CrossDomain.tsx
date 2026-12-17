@@ -1,4 +1,6 @@
-/* 2026-12-17: The closing sentence sits under both cards, larger and bolder.
+/* 2026-12-17: The verification warning is only the Not verified label.
+   The requirements use should, and the closing sentence italicizes one phrase.
+   2026-12-17: The closing sentence sits under both cards, larger and bolder.
    Both verification rows say they are not verified, with an amber warning.
    The six illustrations keep a little more vertical room.
    2026-12-17: Proof is the illustrated Revenue and Knowledge composition.
@@ -47,7 +49,7 @@ const PLATES = [
       },
       {
         label: 'Verification requirement',
-        text: 'The correct owner receives the lead and the required downstream action exists in the CRM.',
+        text: 'The correct owner should receive the lead, and the downstream action should be in the CRM.',
         src: '/art/proof/revenue-verified.png',
         alt: 'A lead owner card and a required follow-up card.',
         view: 'inset(308px 120px 318px 118px)',
@@ -81,7 +83,7 @@ const PLATES = [
       },
       {
         label: 'Verification requirement',
-        text: 'The answer uses the correct authoritative source set, version, and permissions.',
+        text: 'The answers should use the correct authoritative source set, version, and permissions.',
         src: '/art/proof/knowledge-verified.png',
         alt: 'Authoritative source versions beside authorized and permitted access.',
         view: 'inset(274px 74px 254px 74px)',
@@ -136,7 +138,6 @@ export function CrossDomain({ omitRefund = false }: { omitRefund?: boolean } = {
                         </p>
                       ) : null}
                       <p className="s5-line">{stage.text}</p>
-                      {missing ? <p className="s5-note">This would prove completion. It has not been observed.</p> : null}
                     </div>
                   </div>
                 )
@@ -145,7 +146,7 @@ export function CrossDomain({ omitRefund = false }: { omitRefund?: boolean } = {
           ))}
         </div>
         <p className="s5-lede">
-          Work can look complete in one system, while the real business outcome tells a different story.
+          Work can look complete in one system, while the <em>real business outcome</em> tells a different story.
         </p>
       </div>
       <style>{`
@@ -161,7 +162,7 @@ export function CrossDomain({ omitRefund = false }: { omitRefund?: boolean } = {
           line-height: 1.08;
           letter-spacing: -0.02em;
         }
-        .s5-headline em { font-style: italic; font-weight: 400; color: var(--text-secondary); }
+        .s5-headline em, .s5-lede em { font-style: italic; font-weight: 400; color: var(--text-secondary); }
         .s5-lede {
           margin: 36px auto 0;
           max-width: 18em;
@@ -199,19 +200,22 @@ export function CrossDomain({ omitRefund = false }: { omitRefund?: boolean } = {
           padding: 18px 8px;
           border-radius: 14px;
         }
-        .s5-stage.is-missing {
-          background: color-mix(in srgb, hsl(42 90% 48%) 14%, var(--surface-raised));
-        }
         .s5-warn {
-          display: flex;
+          display: inline-flex;
           align-items: center;
           gap: 8px;
           margin: 0 0 6px;
+          padding: 3px 8px;
+          border-radius: 8px;
+          background: color-mix(in srgb, hsl(45 92% 52%) 32%, var(--surface-raised));
           font-size: 15px;
           font-weight: 700;
-          color: hsl(42 72% 28%);
+          color: hsl(42 72% 24%);
         }
-        .dark .s5-warn { color: hsl(45 90% 74%); }
+        .dark .s5-warn {
+          background: color-mix(in srgb, hsl(45 90% 52%) 24%, var(--surface-raised));
+          color: hsl(45 90% 78%);
+        }
         .s5-warn svg { width: 18px; height: 18px; flex: 0 0 auto; }
         .s5-warn path {
           fill: none;
@@ -219,12 +223,6 @@ export function CrossDomain({ omitRefund = false }: { omitRefund?: boolean } = {
           stroke-width: 1.8;
           stroke-linecap: round;
           stroke-linejoin: round;
-        }
-        .s5-note {
-          margin: 6px 0 0;
-          font-size: 15px;
-          line-height: 1.4;
-          color: var(--text-secondary);
         }
         .s5-stage.is-actual { background: var(--tint-divergence); }
         .s5-stage img { width: 100%; height: auto; display: block; }

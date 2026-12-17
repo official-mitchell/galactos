@@ -1,4 +1,6 @@
-/* 2026-12-17: No auto-cycle. A tab stays selected. The trail plays once, then rests.
+/* 2026-12-17: The diagram title sits under Model and Retrieval. The tabs sit under the terminal.
+   The scenario lines are left-aligned.
+   2026-12-17: No auto-cycle. A tab stays selected. The trail plays once, then rests.
    Connector labels are pills. System of Record sits in the center of the lower row.
    Terminal checks keep their own icons and X marks. The panel itself stays neutral.
    2026-12-17: Serpentine local trail, quiet auto-cycle, separate terminal assessment.
@@ -271,27 +273,6 @@ export function Mechanism() {
           data-playing={playing ? 'true' : 'false'}
           aria-label="Local success is not terminal success"
         >
-          <p className="s3-diagram-title">Local Success ≠ Terminal Success</p>
-          <div className="s3-controls">
-            <div className="s3-tabs" role="tablist" aria-label="Illustrative workflows" onKeyDown={onTabsKey}>
-              {WORKFLOWS.map((item, itemIndex) => (
-                <button
-                  key={item.id}
-                  id={`s3-tab-${item.id}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={itemIndex === index}
-                  aria-controls="s3-panel"
-                  tabIndex={itemIndex === index ? 0 : -1}
-                  className={itemIndex === index ? 'is-on' : undefined}
-                  onClick={() => choose(itemIndex)}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
           <div id="s3-panel" role="tabpanel" aria-labelledby={`s3-tab-${workflow.id}`}>
             <div className="s3-setup">
               <p>{workflow.wanted}</p>
@@ -316,6 +297,11 @@ export function Mechanism() {
                         <span>{workflow.joins[stepIndex]}</span>
                       </li>
                     ) : null}
+                    {stepIndex === 1 ? (
+                      <li className="s3-title-slot">
+                        <p className="s3-diagram-title">Local Success ≠ Terminal Success</p>
+                      </li>
+                    ) : null}
                   </React.Fragment>
                 ))}
               </ol>
@@ -332,6 +318,25 @@ export function Mechanism() {
                   ))}
                 </div>
               </aside>
+            </div>
+          </div>
+          <div className="s3-controls">
+            <div className="s3-tabs" role="tablist" aria-label="Illustrative workflows" onKeyDown={onTabsKey}>
+              {WORKFLOWS.map((item, itemIndex) => (
+                <button
+                  key={item.id}
+                  id={`s3-tab-${item.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={itemIndex === index}
+                  aria-controls="s3-panel"
+                  tabIndex={itemIndex === index ? 0 : -1}
+                  className={itemIndex === index ? 'is-on' : undefined}
+                  onClick={() => choose(itemIndex)}
+                >
+                  {item.label}
+                </button>
+              ))}
             </div>
           </div>
         </div>
@@ -357,7 +362,7 @@ export function Mechanism() {
           color: var(--text-primary);
         }
         .s3 h2 em, .s3-close em { font-style: italic; font-weight: 500; }
-        .s3-sub, .s3-setup p {
+        .s3-sub {
           margin: 0 auto 28px;
           max-width: 62ch;
           text-align: center;
@@ -366,7 +371,14 @@ export function Mechanism() {
           color: var(--text-secondary);
         }
         .s3-setup { margin-bottom: 28px; }
-        .s3-setup p { margin: 0 auto 6px; }
+        .s3-setup p {
+          margin: 0 0 6px;
+          max-width: 62ch;
+          text-align: left;
+          font-size: 18px;
+          line-height: 1.5;
+          color: var(--text-secondary);
+        }
         .s3-setup p:last-child {
           font-family: var(--font-display);
           font-size: 22px;
@@ -374,15 +386,17 @@ export function Mechanism() {
           color: var(--text-primary);
         }
         .s3-setup span { font-family: var(--font-body); font-size: 16px; color: var(--text-secondary); }
+        .s3-title-slot { list-style: none; margin: 8px 0 18px; padding: 0; }
         .s3-diagram-title {
-          margin: 0 0 16px;
-          text-align: center;
+          margin: 0;
+          text-align: left;
           font-family: var(--font-display);
           font-size: clamp(22px, 2vw, 28px);
           font-weight: 650;
           letter-spacing: -0.02em;
+          color: var(--text-primary);
         }
-        .s3-controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 16px; margin-bottom: 22px; }
+        .s3-controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 16px; margin: 28px 0 0; }
         .s3-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
         .s3-tabs button {
           min-height: 44px;
@@ -585,6 +599,13 @@ export function Mechanism() {
             grid-template-columns: minmax(0, 1fr) 150px minmax(0, 1fr) 150px minmax(0, 1fr);
             grid-template-rows: auto 56px auto auto auto;
             align-items: stretch;
+          }
+          .s3-title-slot {
+            grid-column: 1 / 5;
+            grid-row: 2 / 4;
+            align-self: center;
+            margin: 0;
+            padding: 0 28px 0 4px;
           }
           .s3-at-0 { grid-column: 1; grid-row: 1; }
           .s3-at-j0 { grid-column: 2; grid-row: 1; }
