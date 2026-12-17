@@ -1,4 +1,6 @@
-/* 2026-12-17: Contract marks are green or red, the file rows enter one at a time, and the sample line is gone.
+/* 2026-12-17: The section is a midnight band. File icons share one column axis.
+   Diagnostic Yes cells are checks. One word in each answer is strong.
+   2026-12-17: Contract marks are green or red, the file rows enter one at a time, and the sample line is gone.
    2026-12-17: The sample is a plain-language contract, not YAML. The handoff link is gone.
    The section title is “What Your Engineers Receive.” File rows reveal once.
    2026-12-16: MAX-1573 removes the original output specimen cards. The sample and file table stay.
@@ -85,6 +87,21 @@ function Mark({ kind }: { kind: 'yes' | 'no' }) {
   return <i className={kind === 'yes' ? 'd-mark is-yes' : 'd-mark is-no'} aria-hidden="true" />
 }
 
+const ANSWER_WORD = ['done', 'proves', 'breaks', 'must', 'rerun', 'changed']
+
+function AnswerLine({ text }: { text: string }) {
+  const word = ANSWER_WORD.find((item) => text.includes(item))
+  if (!word) return text
+  const at = text.indexOf(word)
+  return (
+    <>
+      {text.slice(0, at)}
+      <strong>{word}</strong>
+      {text.slice(at + word.length)}
+    </>
+  )
+}
+
 export function Deliverables() {
   const sectionRef = useRef<HTMLElement>(null)
   const [staged, setStaged] = useState(false)
@@ -142,8 +159,10 @@ export function Deliverables() {
           <caption>{text.caption}</caption>
           <thead>
             <tr>
-              {text.columns.map((heading) => (
-                <th key={heading} scope="col">{heading}</th>
+              {text.columns.map((heading, headingIndex) => (
+                <th key={heading} scope="col" className={headingIndex === 0 ? 'd-file-col' : undefined}>
+                  {headingIndex === 0 ? <span>{heading}</span> : heading}
+                </th>
               ))}
             </tr>
           </thead>
@@ -158,7 +177,13 @@ export function Deliverables() {
                   </span>
                 </th>
                 {row.slice(1).map((cell, cellIndex) => (
-                  <td key={`${row[0]}-${cellIndex}`} data-label={text.columns[cellIndex + 1]}>{cell}</td>
+                  <td key={`${row[0]}-${cellIndex}`} data-label={text.columns[cellIndex + 1]}>
+                    {cellIndex === 0 ? <AnswerLine text={cell} /> : null}
+                    {cellIndex === 1 && cell === 'Yes' ? (
+                      <span className="d-check"><Mark kind="yes" /><span className="visually-hidden">Yes</span></span>
+                    ) : null}
+                    {cellIndex === 0 || (cellIndex === 1 && cell === 'Yes') ? null : cell}
+                  </td>
                 ))}
               </tr>
             ))}
@@ -217,6 +242,44 @@ export function Deliverables() {
           font-size: 17px;
           line-height: 1.35;
         }
+        #section-deliverables {
+          background: hsl(207 46% 8%);
+          color: hsl(40 24% 96%);
+          box-shadow: inset 0 1px 0 hsl(207 18% 26%), inset 0 -1px 0 hsl(207 18% 26%);
+        }
+        #section-deliverables .d-wrap h2,
+        #section-deliverables .d-keep,
+        #section-deliverables .d-kicker,
+        #section-deliverables .d-pending,
+        #section-deliverables .file-table td,
+        #section-deliverables .file-table tbody th,
+        #section-deliverables .d-file,
+        #section-deliverables .d-file code,
+        #section-deliverables .d-objection h3 {
+          color: hsl(40 24% 96%);
+        }
+        #section-deliverables .d-sub,
+        #section-deliverables .file-table caption,
+        #section-deliverables .file-table thead th,
+        #section-deliverables .d-num,
+        #section-deliverables .d-objection p,
+        #section-deliverables .d-objection em {
+          color: hsl(36 16% 80%);
+        }
+        #section-deliverables .d-contract {
+          background: hsl(207 38% 13%);
+          border-color: hsl(207 18% 30%);
+        }
+        #section-deliverables .file-table tbody tr { border-top-color: hsl(207 18% 30%); }
+        #section-deliverables .d-yes { color: hsl(142 58% 74%); }
+        #section-deliverables .d-yes .d-kicker { color: hsl(40 24% 96%); }
+        #section-deliverables .d-no { color: hsl(0 82% 78%); }
+        #section-deliverables .d-no .d-kicker { color: hsl(40 24% 96%); }
+        #section-deliverables .d-mark.is-yes { background: hsl(142 64% 46%); }
+        #section-deliverables .d-mark.is-yes::after { border-color: hsl(207 46% 8%); }
+        #section-deliverables .d-mark.is-no { background: hsl(0 72% 58%); }
+        #section-deliverables .d-mark.is-no::before,
+        #section-deliverables .d-mark.is-no::after { background: hsl(207 46% 8%); }
         .d-yes { color: color-mix(in srgb, var(--accent-success) 46%, var(--text-primary)); }
         .d-yes .d-kicker { color: var(--text-primary); }
         .d-proof { margin-top: 14px; }
@@ -317,26 +380,44 @@ export function Deliverables() {
           color: var(--text-secondary);
         }
         .file-table tbody tr { border-top: 1px solid var(--border-default); }
-        .file-table tbody th {
-          display: flex;
+        .file-table tbody th,
+        .file-table thead th.d-file-col {
+          display: grid;
+          grid-template-columns: 2.4em minmax(0, 1fr);
           align-items: center;
-          gap: 28px;
+          column-gap: 28px;
           font-weight: 400;
         }
+        .file-table thead th.d-file-col span { grid-column: 2; text-align: center; }
         .d-num {
-          flex: 0 0 1.6em;
           font-variant-numeric: tabular-nums;
           font-size: 14px;
           font-weight: 650;
           color: var(--text-secondary);
         }
-        .d-file { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; color: var(--text-primary); text-align: center; }
+        .d-file {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-self: stretch;
+          width: 100%;
+          min-width: 0;
+          gap: 6px;
+          color: var(--text-primary);
+          text-align: center;
+        }
         .d-file code {
+          display: block;
+          width: 100%;
           font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
           font-size: 14px;
           font-weight: 700;
+          line-height: 1.3;
+          text-align: center;
+          overflow-wrap: anywhere;
           color: var(--text-primary);
         }
+        .d-check { display: inline-flex; align-items: center; }
         .d-objection { margin-top: 40px; text-align: center; }
         .d-objection h3 {
           margin: 0 auto 10px;
@@ -369,9 +450,14 @@ export function Deliverables() {
         @media (max-width: 720px) {
           .d-contract-grid { grid-template-columns: 1fr; }
           .file-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-          .file-table, .file-table tbody, .file-table tr, .file-table th, .file-table td { display: block; width: 100%; }
+          .file-table, .file-table tbody, .file-table tr, .file-table td { display: block; width: 100%; }
           .file-table tbody tr { padding: 14px 0 8px; }
-          .file-table tbody th { padding-bottom: 8px; }
+          .file-table tbody th {
+            display: grid;
+            grid-template-columns: 2.4em minmax(0, 1fr);
+            width: 100%;
+            padding-bottom: 8px;
+          }
           .file-table td { padding: 4px 0 8px; }
           .file-table td::before {
             content: attr(data-label);
