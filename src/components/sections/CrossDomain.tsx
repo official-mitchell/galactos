@@ -1,4 +1,6 @@
-/* 2026-12-17: Proof type is back at page scale. The one-shot row sequence stays.
+/* 2026-12-17: Proof is the illustrated Revenue and Knowledge composition.
+   Each stage uses its own supplied image. The sentences stay the existing cases.
+   2026-12-17: Proof type is back at page scale. The one-shot row sequence stays.
    2026-12-17: MAX-1021. No eyebrow, a larger heading, and cards that fill their space.
    Corner numbers and the revenue footnote are gone. Each card reveals, then its three rows.
    2026-12-16: MAX-1573. From 1280px up, vertical padding is 88px so the section gap stays within --space-section + 48px.
@@ -12,361 +14,199 @@
    2026-11-04: MAX-1011 carries the Cross-domain reader question and seam from sections.ts.
    2026-11-03: MAX-998 raised font sizes under 12px to 12px.
     2026-11-03: decomposed from the Figma Make landing export into the root app (MAX-993). */
-import React, { useEffect, useRef, useState } from 'react';
-import { trackSectionView } from '../../analytics/track';
-import { storySectionProps } from '../../content/sections';
-import { prefersReducedMotion } from '../../motion/reduced';
-import { Evidence } from '../Evidence';
+import { useEffect, useRef } from 'react'
+import { trackSectionView } from '../../analytics/track'
+import { storySectionProps } from '../../content/sections'
 
-/* ── Data ── */
-const MODULES = [
-  {
-    id: 'support',
-    index: '01',
-    domain: 'Support',
-    subtitle: 'Cancellation and refund',
-    motif: 'support' as const,
-    reported: '"Refund issued."',
-    actual:
-      'The refund request was accepted, but settlement failed or the subscription remained active.',
-    verified:
-      'The authoritative payment and subscription states confirm the requested remedy.',
-  },
+const PLATES = [
   {
     id: 'revenue',
-    index: '02',
     domain: 'Revenue',
     subtitle: 'Lead routing and follow-up',
-    motif: 'revenue' as const,
-    reported: '"Lead qualified and routed."',
-    actual:
-      'The lead was classified correctly, but ownership failed to propagate or no follow-up was created.',
-    verified:
-      'The correct owner receives the lead and the required downstream action exists in the CRM.',
+    stages: [
+      {
+        label: 'Reported',
+        text: 'Lead qualified and routed.',
+        src: '/art/proof/revenue-reported.png',
+        alt: 'A CRM lead marked qualified and routed.',
+        view: 'inset(178px 164px 186px 130px)',
+        width: 1154,
+        height: 722,
+      },
+      {
+        label: 'Actual',
+        text: 'The lead was classified correctly, but ownership failed to propagate or no follow-up was created.',
+        src: '/art/proof/revenue-actual.png',
+        alt: 'The same CRM lead with no owner, and a follow-up that was not created.',
+        view: 'inset(144px 124px 128px 126px)',
+        width: 1198,
+        height: 814,
+      },
+      {
+        label: 'Verification requirement',
+        text: 'The correct owner receives the lead and the required downstream action exists in the CRM.',
+        src: '/art/proof/revenue-verified.png',
+        alt: 'A lead owner card and a required follow-up card.',
+        view: 'inset(308px 120px 318px 118px)',
+        width: 1210,
+        height: 460,
+      },
+    ],
   },
   {
     id: 'knowledge',
-    index: '03',
     domain: 'Knowledge',
     subtitle: 'Answer generation and citation',
-    motif: 'knowledge' as const,
-    reported: '"Answer generated."',
-    actual:
-      'The response relied on obsolete, conflicting, or unauthorized source material.',
-    verified:
-      'The answer uses the correct authoritative source set, version, and permissions.',
+    stages: [
+      {
+        label: 'Reported',
+        text: 'Answer generated.',
+        src: '/art/proof/knowledge-reported.png',
+        alt: 'An answer card with a green status dot.',
+        view: 'inset(234px 268px 216px 262px)',
+        width: 918,
+        height: 636,
+      },
+      {
+        label: 'Actual',
+        text: 'The response relied on obsolete, conflicting, or unauthorized source material.',
+        src: '/art/proof/knowledge-actual.png',
+        alt: 'An answer beside source versions, with version 2.0 marked obsolete.',
+        view: 'inset(224px 134px 160px 132px)',
+        width: 1182,
+        height: 702,
+      },
+      {
+        label: 'Verification requirement',
+        text: 'The answer uses the correct authoritative source set, version, and permissions.',
+        src: '/art/proof/knowledge-verified.png',
+        alt: 'Authoritative source versions beside authorized and permitted access.',
+        view: 'inset(274px 74px 254px 74px)',
+        width: 1300,
+        height: 558,
+      },
+    ],
   },
-] as const;
+] as const
 
-type MotifType = 'support' | 'revenue' | 'knowledge';
-
-function PlateIcon({ type }: { type: MotifType }) {
-  if (type === 'support') {
-    return (
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <path d="M4 7a4 4 0 0 1 8 0v2H4V7Z" stroke="currentColor" strokeWidth="1.2" />
-        <path d="M3 9h2v3H3a1 1 0 0 1-1-1v-1a1 1 0 0 1 1-1Zm10 0h-2v3h2a1 1 0 0 0 1-1v-1a1 1 0 0 0-1-1Z" stroke="currentColor" strokeWidth="1.2" />
-      </svg>
-    );
-  }
-  if (type === 'revenue') {
-    return (
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-        <ellipse cx="8" cy="4" rx="5" ry="2" stroke="currentColor" strokeWidth="1.2" />
-        <path d="M3 4v4c0 1.1 2.2 2 5 2s5-.9 5-2V4" stroke="currentColor" strokeWidth="1.2" />
-        <path d="M3 8v4c0 1.1 2.2 2 5 2s5-.9 5-2V8" stroke="currentColor" strokeWidth="1.2" />
-      </svg>
-    );
-  }
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path d="M8 2 14 5 8 8 2 5 8 2Z" stroke="currentColor" strokeWidth="1.2" />
-      <path d="M2 8l6 3 6-3M2 11l6 3 6-3" stroke="currentColor" strokeWidth="1.2" />
-    </svg>
-  );
-}
-
-/* ── Single row inside a specimen module ── */
-function SpecimenRow({
-  label,
-  text,
-  tone,
-  italic,
-  resolved,
-  last,
-}: {
-  label: string;
-  text: string;
-  tone: 'reported' | 'actual' | 'verified';
-  italic?: boolean;
-  resolved: boolean;
-  last?: boolean;
-}) {
-  const color =
-    tone === 'reported'
-      ? 'var(--accent-success)'
-      : tone === 'actual'
-        ? 'var(--accent-divergence)'
-        : 'var(--accent-info)';
-  return (
-    <div
-      data-row={label}
-      className={`s5-row${tone === 'actual' ? ' is-actual' : ''}`}
-      style={{ opacity: resolved ? 1 : 0.28 }}
-    >
-      <div className="s5-rail">
-        <span className="s5-mark" aria-hidden="true" style={{ background: color }}>
-          {tone === 'actual' ? '×' : '✓'}
-        </span>
-        {!last && (
-          <span aria-hidden="true" style={{ width: 1.5, flex: 1, minHeight: 18, marginTop: 4, background: color, opacity: 0.45 }} />
-        )}
-      </div>
-      <div>
-        <div className="s5-row-label">{label}</div>
-        <p
-          className="s5-row-copy"
-          style={{ fontStyle: italic ? 'italic' : 'normal' }}
-        >
-          {text}
-        </p>
-      </div>
-    </div>
-  );
-}
-
-/* ── Specimen module card ── */
-function SpecimenModule({
-  module,
-  moduleVisible,
-  rowsResolved,
-}: {
-  module: typeof MODULES[number];
-  moduleVisible: boolean;
-  rowsResolved: boolean[];
-}) {
-  const [hovered, setHovered] = useState(false);
-
-  return (
-    <div
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      data-plate={module.id}
-      className="s5-card"
-      style={{
-        borderColor: hovered ? 'var(--text-primary)' : undefined,
-        opacity: moduleVisible ? 1 : 0,
-        transform: moduleVisible ? 'none' : 'translateY(10px)',
-      }}
-    >
-      <div className="s5-card-head">
-        <span className="s5-icon" aria-hidden="true">
-          <PlateIcon type={module.motif} />
-        </span>
-        <div>
-          <div className="s5-domain">{module.domain}</div>
-          <div className="s5-sub">{module.subtitle}</div>
-        </div>
-      </div>
-      <div className="s5-rows">
-        <SpecimenRow label="Reported" text={module.reported} tone="reported" italic resolved={rowsResolved[0]} />
-        <SpecimenRow label="Actual" text={module.actual} tone="actual" resolved={rowsResolved[1]} />
-        <SpecimenRow label="Verified" text={module.verified} tone="verified" resolved={rowsResolved[2]} last />
-      </div>
-      {module.id === 'support' && (
-        <Evidence
-          id="E9"
-          plate="support"
-          kind="VENDOR · 2026"
-          label="A help-desk vendor separates contained resolutions from resolutions that pass an extra check."
-          href="https://support.zendesk.com/hc/en-us/articles/9570369117338-About-automated-resolution-tiers"
-        />
-      )}
-    </div>
-  );
-}
-
-const FULL: boolean[][] = [
-  [true, true, true],
-  [true, true, true],
-  [true, true, true],
-];
-
-/* ── Section 5 ── */
 export function CrossDomain({ omitRefund = false }: { omitRefund?: boolean } = {}) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const [moduleVisible, setModuleVisible] = useState([true, true, true]);
-  const [rowsResolved, setRowsResolved] = useState<boolean[][]>(FULL);
+  const sectionRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
-    const root = sectionRef.current;
-    if (!root) return;
-    trackSectionView('s5_view');
-    if (prefersReducedMotion()) return;
-    const shown = MODULES.map((module, index) => (omitRefund && module.id === 'support' ? -1 : index)).filter((index) => index >= 0);
-    setModuleVisible(MODULES.map((_, index) => !shown.includes(index)));
-    setRowsResolved(MODULES.map(() => [false, false, false]));
-    const entered = shown.map(() => false);
-    const started = shown.map(() => false);
-    const timers: number[] = [];
-    const reveal = (slot: number) => {
-      if (started[slot] || !entered[slot]) return;
-      if (slot > 0 && !started[slot - 1]) return;
-      started[slot] = true;
-      const index = shown[slot];
-      setModuleVisible((prev) => prev.map((value, i) => (i === index ? true : value)));
-      [0, 1, 2].forEach((row) => {
-        timers.push(window.setTimeout(() => {
-          setRowsResolved((prev) => prev.map((rows, i) => (
-            i === index ? rows.map((value, ri) => (ri === row ? true : value)) : rows
-          )));
-          if (row === 2) reveal(slot + 1);
-        }, 520 + row * 780));
-      });
-    };
-    const observers = shown.map((index, slot) => {
-      const node = root.querySelector(`[data-plate="${MODULES[index].id}"]`);
-      if (!node) return null;
-      const observer = new IntersectionObserver(([entry]) => {
-        if (!entry.isIntersecting) return;
-        entered[slot] = true;
-        reveal(slot);
-      }, { threshold: 0.12 });
-      observer.observe(node);
-      return observer;
-    });
-    return () => {
-      observers.forEach((observer) => observer?.disconnect());
-      timers.forEach((timer) => window.clearTimeout(timer));
-    };
-  }, [omitRefund]);
+    trackSectionView('s5_view')
+  }, [])
 
   return (
     <section
       ref={sectionRef}
       id="section-proof"
       {...storySectionProps('section-proof')}
-      data-plates={rowsResolved.every((rows) => rows.every(Boolean)) ? 'complete' : 'drawing'}
-      style={{ backgroundColor: 'var(--surface-base)' }}
+      data-plates="complete"
+      data-omit-refund={omitRefund ? 'true' : 'false'}
     >
       <div className="container-editorial">
         <h2 className="s5-headline">
           This problem appears anywhere AI <em>crosses systems.</em>
         </h2>
-        <p className="text-lede" style={{ marginTop: 0, marginBottom: 40, maxWidth: 640 }}>
+        <p className="s5-lede">
           Work can look complete in one system, while the real business outcome tells a different story.
         </p>
-        <div className={omitRefund ? 's5-grid s5-grid--pair' : 's5-grid'}>
-          {MODULES.map((module, i) => omitRefund && module.id === 'support' ? null : (
-            <SpecimenModule
-              key={module.id}
-              module={module}
-              moduleVisible={moduleVisible[i]}
-              rowsResolved={rowsResolved[i]}
-            />
+        <div className="s5-grid s5-grid--pair">
+          {PLATES.map((plate) => (
+            <article key={plate.id} data-plate={plate.id} className="s5-card">
+              <header>
+                <h3>{plate.domain}</h3>
+                <p>{plate.subtitle}</p>
+              </header>
+              {plate.stages.map((stage) => (
+                <div key={stage.label} className={stage.label === 'Actual' ? 's5-stage is-actual' : 's5-stage'} data-row={stage.label}>
+                  <img src={stage.src} alt={stage.alt} width={stage.width} height={stage.height} style={{ objectViewBox: stage.view }} />
+                  <div>
+                    <p className="s5-pill">{stage.label}</p>
+                    <p className="s5-line">{stage.text}</p>
+                  </div>
+                </div>
+              ))}
+            </article>
           ))}
         </div>
       </div>
       <style>{`
-        #section-proof { padding: 120px 0; }
-        @media (min-width: 1280px) {
-          #section-proof { padding: 88px 0; }
-        }
+        #section-proof { padding: 88px 0; background: var(--surface-base); }
         .s5-headline {
-          margin: 0 0 18px;
-          max-width: 14em;
+          margin: 0 auto 12px;
+          max-width: 16em;
+          text-align: center;
           color: var(--text-primary);
           font-family: var(--font-display);
           font-weight: 700;
-          font-size: clamp(48px, 3.2vw, 56px);
-          line-height: 1.05;
+          font-size: clamp(40px, 4vw, 56px);
+          line-height: 1.08;
           letter-spacing: -0.02em;
         }
-        .s5-headline em {
-          font-style: italic;
-          font-weight: 400;
-          color: var(--text-secondary);
-        }
-        .s5-grid {
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 24px;
-          align-items: stretch;
-        }
-        .s5-grid--pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .s5-card {
-          position: relative;
-          display: flex;
-          flex-direction: column;
-          min-width: 0;
-          background: var(--surface-raised);
-          border: 1px solid var(--border-default);
-          border-radius: 12px;
-          padding: 28px 24px 32px;
-          transition: opacity 420ms ease, transform 420ms ease, border-color 160ms ease;
-        }
-        .s5-card-head { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 28px; }
-        .s5-rows { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
-        .s5-icon {
-          width: 48px;
-          height: 48px;
-          border-radius: 8px;
-          background: var(--surface-base);
-          display: grid;
-          place-items: center;
-          color: var(--text-secondary);
-          flex: 0 0 48px;
-        }
-        .s5-icon svg { width: 28px; height: 28px; }
-        .s5-domain {
-          font-family: var(--font-display);
-          font-weight: 650;
-          font-size: 26px;
-          line-height: 1.15;
-          letter-spacing: -0.02em;
-          color: var(--text-primary);
-        }
-        .s5-sub {
-          margin-top: 4px;
-          font-family: var(--font-body);
-          font-size: 17px;
-          line-height: 1.35;
-          color: var(--text-secondary);
-        }
-        .s5-row { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 14px; padding: 14px 0; transition: opacity 280ms ease; }
-        .s5-row.is-actual { margin: 6px 0; padding: 16px 12px; border-radius: 8px; background: color-mix(in srgb, var(--accent-divergence) 10%, transparent); }
-        .s5-rail { display: flex; flex-direction: column; align-items: center; }
-        .s5-mark {
-          width: 22px; height: 22px; border-radius: 50%;
-          color: var(--on-accent); font-size: 14px; line-height: 22px; text-align: center; font-weight: 700;
-        }
-        .s5-row-label {
-          margin-bottom: 6px;
-          font-family: var(--font-body);
-          font-weight: 650;
-          font-size: 14px;
-          letter-spacing: 0.06em;
-          text-transform: uppercase;
-        }
-        .s5-row-copy {
-          margin: 0;
-          font-family: var(--font-body);
-          font-weight: 400;
-          font-size: 17px;
+        .s5-headline em { font-style: italic; font-weight: 400; color: var(--text-secondary); }
+        .s5-lede {
+          margin: 0 auto 32px;
+          max-width: 40em;
+          text-align: center;
+          font-size: 18px;
           line-height: 1.45;
+          color: var(--text-secondary);
+        }
+        .s5-grid { display: grid; gap: 20px; }
+        .s5-card {
+          min-width: 0;
+          padding: 22px 18px 12px;
+          border: 1px solid var(--border-default);
+          border-radius: 18px;
+          background: var(--surface-raised);
+        }
+        .s5-card h3 {
+          margin: 0;
+          font-family: var(--font-display);
+          font-size: 32px;
+          font-weight: 650;
+          letter-spacing: -0.02em;
           color: var(--text-primary);
         }
-        @media (min-width: 1000px) {
-          .s5-card { padding: 24px 22px 28px; }
-          .s5-domain { font-size: 28px; }
-          .s5-sub { font-size: 18px; }
-          .s5-row-copy { font-size: 18px; }
-          .s5-card-head { margin-bottom: 18px; }
+        .s5-card header p { margin: 4px 0 12px; font-size: 16px; color: var(--text-secondary); }
+        .s5-stage {
+          display: grid;
+          grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+          gap: 12px;
+          align-items: center;
+          margin: 0 0 12px;
+          padding: 8px;
+          border-radius: 14px;
         }
-        @media (max-width: 1099px) {
-          .s5-grid, .s5-grid--pair { grid-template-columns: 1fr; }
+        .s5-stage.is-actual { background: var(--tint-divergence); }
+        .s5-stage img { width: 100%; height: auto; display: block; }
+        .s5-pill {
+          margin: 0 0 6px;
+          justify-self: start;
+          display: inline-block;
+          padding: 4px 10px;
+          border-radius: 999px;
+          border: 1px solid var(--border-strong);
+          background: var(--surface-base);
+          font-size: 13px;
+          font-weight: 700;
+          color: var(--text-primary);
+        }
+        .s5-stage.is-actual .s5-pill {
+          border-color: var(--accent-divergence);
+          background: var(--accent-divergence);
+          color: var(--on-accent);
+        }
+        .s5-line { margin: 0; font-size: 16px; line-height: 1.4; color: var(--text-primary); }
+        @media (min-width: 1100px) {
+          .s5-grid--pair { grid-template-columns: 1fr 1fr; align-items: start; }
+        }
+        @media (max-width: 700px) {
+          .s5-stage { grid-template-columns: 1fr; }
+          .s5-card h3 { font-size: 28px; }
         }
       `}</style>
     </section>
-  );
+  )
 }
