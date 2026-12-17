@@ -1,4 +1,6 @@
-/* 2026-12-16: MAX-1573. Section ids match sections.ts, header links stay put,
+/* 2026-12-17: Approach is intentionally wider than the shared 1200px container, so its
+   left edge is not part of the shared-edge check. Side-line clearance still includes it.
+   2026-12-16: MAX-1573. Section ids match sections.ts, header links stay put,
    editorial left edges agree, section gaps stay within --space-section + 48px,
    and the side line stays 16px from text from 1280 through 1440. */
 import { expect, test, type Page } from '@playwright/test'
@@ -74,7 +76,7 @@ function measure(clearanceOnly: boolean) {
     const rect = (container ?? section).getBoundingClientRect()
     return { id: section.id, left: rect.left, top: rect.top, bottom: rect.bottom }
   })
-  const lefts = boxes.map((box) => box.left)
+  const lefts = boxes.filter((box) => box.id !== 'section-credibility').map((box) => box.left)
   const leftSpread = Math.max(...lefts) - Math.min(...lefts)
   const probe = document.createElement('div')
   probe.style.height = 'var(--space-section)'

@@ -1,4 +1,5 @@
-/* 2026-12-17: Engagement names the diagnostic and the optional sprint in the visitor’s words.
+/* 2026-12-17: Diagnostic artifacts are an illustrative sample record, not a customer result.
+   2026-12-17: Engagement names the diagnostic and the optional sprint in the visitor’s words.
    2026-12-17: Recognition signals carry a headline, an explanation, and a closed example.
    The method close is no longer on the page.
    2026-12-17: The failure-map close matches the exhibit, and execution names idempotency keys.
@@ -179,6 +180,60 @@ export const homeCopy = {
     ],
     handoffTitle: 'Engineering Handoff',
     handoffBody: 'Documents changes, tests, and ownership for your team.',
+  },
+  artifacts: {
+    headline: 'Reliability Diagnostic Artifacts in Depth',
+    note: 'These panels are illustrative diagnostic outputs for one sample workflow. They are not a customer result, a promise, or a separate offer.',
+    contractTitle: 'Completion Contract',
+    contractBody: 'Defines the testable conditions required before the workflow can truthfully be considered complete.',
+    contractAudiences: ['Product', 'Engineering', 'Operations'],
+    contractKind: 'Workflow',
+    contractSample: 'Subscription Cancellation & Refund',
+    contractColumns: ['Required Postconditions', 'Authoritative Evidence'],
+    contractRows: [
+      ['Subscription reflects the required cancellation state.', 'Subscription Record'],
+      ['Refund reaches the required settlement state.', 'Payment Ledger'],
+      ['Future charges comply with cancellation terms.', 'Billing Schedule'],
+    ],
+    verifyTitle: 'Verification Conditions',
+    verify: ['Defined timing windows.', 'Permitted exceptions.', 'Unresolved state ownership.'],
+    mapTitle: 'Workflow & Evidence Map',
+    mapBody: 'Reconstructs workflow execution and connects operational events with authoritative business records.',
+    mapAudiences: ['Engineering', 'Operations'],
+    mapCaveat: 'Reported actions are evidence of execution only. They are not terminal proof.',
+    mapQuiet: ['Request Read', 'Policy Check'],
+    mapReported: [
+      ['Refund Call', 'API returned 200.'],
+      ['Cancel Call', 'Cancellation job accepted.'],
+      ['Help Desk', 'Ticket closed.'],
+    ],
+    mapRecords: [
+      'Refund — pending settlement',
+      'Subscription — still active',
+      'Support system — ticket closed',
+    ],
+    registerTitle: 'Evidence-Backed Defect Register',
+    registerBody: 'Documents consequential divergences, their supporting evidence, business implications, and supported causes.',
+    registerAudiences: ['Engineering', 'Product', 'Risk'],
+    registerLabel: 'Observed Divergence',
+    registerName: 'Subscription Remains Active',
+    registerExpected: 'Expected: Subscription canceled.',
+    registerObserved: 'Observed: Subscription still active.',
+    registerRows: [
+      ['Evidence', 'Subscription Record'],
+      ['Consequence', 'Exposure to continued billing.'],
+      ['Needs Investigation', 'Cause not yet established.'],
+    ],
+    planTitle: 'Prioritized Repair & Regression Plan',
+    planBody: 'Translates findings into prioritized engineering recommendations and testable acceptance conditions.',
+    planAudiences: ['Engineering', 'Technical Leadership'],
+    planLabel: 'Plan',
+    planName: 'Close the Subscription-State Gap',
+    planRows: [
+      ['Proposed Repair', 'Only after the cause is verified. A candidate is a cancellation-state propagation failure.'],
+      ['Regression Case', 'Trigger an authorized cancellation.'],
+      ['Acceptance Condition', 'Confirm the authoritative state within the defined window.'],
+    ],
   },
   cta: {
     lede: "Tell us what it should do, where you're unsure and what you can see today. If a diagnostic isn't the right fit, we'll say so.",

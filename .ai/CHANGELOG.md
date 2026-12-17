@@ -30,6 +30,7 @@ Format:
 ---
 
 ## 2026-12-17
+- [cursor] MAX-1549, MAX-1026, MAX-1573: added the sample diagnostic-artifact exhibit under Engagement and restored the wide Approach diagram without its eyebrow rule. Approach keeps section-credibility.
 - [cursor] MAX-1549: the engagement section is the diagnostic and the optional sprint, with the seven illustrations and no production-code promise.
 - [cursor] MAX-1548, MAX-1547, and MAX-1545: the method steps play while in view, the failure groups enter once, and each recognition signal keeps a closed example.
 - [cursor] MAX-1548: the method section is a midnight exhibit with the seven station images and a manual step choice.

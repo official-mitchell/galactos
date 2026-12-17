@@ -35,6 +35,7 @@ test('view-source of / contains the H1 and each section headline', () => {
     "Six ways a finished workflow isn't finished.",
     'Follow the business outcome, not the green checks.',
     'We’ll audit one workflow and fix it if you choose.',
+    'Reliability Diagnostic Artifacts in Depth',
     "Have a workflow you don't completely trust?",
   ]
   const visible = home
