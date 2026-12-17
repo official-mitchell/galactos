@@ -1,7 +1,10 @@
-/* 2026-12-17: MAX-1547 three groups, two entries each. The six diagrams stay separate from the question and the control.
+/* 2026-12-17: Groups fade once in reading order. The two entries inside a group follow a short beat later.
+   2026-12-17: MAX-1547 three groups, two entries each. The six diagrams stay separate from the question and the control.
    2026-12-09: MAX-1542 text comes from homeCopy.failures.
    2026-12-09: v2 section 5. Six families, no mini diagrams. */
+import { useEffect, useRef } from 'react'
 import { homeCopy } from '../../content/copy'
+import { prefersReducedMotion } from '../../motion/reduced'
 import { storySectionProps } from '../../content/sections'
 
 const text = homeCopy.failures
@@ -52,9 +55,35 @@ const groups = [
 ] as const
 
 export function FailureMap() {
+  const sectionRef = useRef<HTMLElement>(null)
   const byName = new Map(text.families.map((family) => [family[0], family]))
+
+  useEffect(() => {
+    const root = sectionRef.current
+    if (!root || prefersReducedMotion()) return
+    const groups = [...root.querySelectorAll<HTMLElement>('.fail-group')]
+    const seen = new Set<HTMLElement>()
+    const observer = new IntersectionObserver((entries) => {
+      const fresh = entries
+        .filter((entry) => entry.isIntersecting && !seen.has(entry.target as HTMLElement))
+        .map((entry) => entry.target as HTMLElement)
+        .sort((a, b) => groups.indexOf(a) - groups.indexOf(b))
+      fresh.forEach((group, index) => {
+        seen.add(group)
+        const base = fresh.length > 1 ? index * 560 : 0
+        group.style.setProperty('--in', `${base}ms`)
+        group.querySelectorAll('li').forEach((item, itemIndex) => {
+          item.style.setProperty('--in', `${base + itemIndex * 220}ms`)
+        })
+        group.classList.add('is-in')
+      })
+    }, { threshold: 0.2 })
+    groups.forEach((group) => observer.observe(group))
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <section id="section-failures" className="fail-map" {...storySectionProps('section-failures')}>
+    <section ref={sectionRef} id="section-failures" className="fail-map" {...storySectionProps('section-failures')}>
       <div className="container-editorial">
         <h2>{text.headline}</h2>
         <div className="fail-groups">
@@ -137,6 +166,14 @@ export function FailureMap() {
         }
         .fail-control span { font-weight: 700; }
         .fail-close { max-width: 68ch; margin: 22px 0 0; color: var(--text-secondary); }
+        @media (prefers-reduced-motion: no-preference) {
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .fail-group.is-in,
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .fail-group.is-in li {
+            animation: fail-in 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+            animation-delay: var(--in, 0ms);
+          }
+        }
+        @keyframes fail-in { from { opacity: 0.15; } to { opacity: 1; } }
         @media (min-width: 1000px) {
           .fail-groups { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
         }

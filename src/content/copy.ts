@@ -1,4 +1,6 @@
-/* 2026-12-17: The failure-map close matches the exhibit, and execution names idempotency keys.
+/* 2026-12-17: Recognition signals carry a headline, an explanation, and a closed example.
+   The method close is no longer on the page.
+   2026-12-17: The failure-map close matches the exhibit, and execution names idempotency keys.
    2026-12-17: Deliverables contract headings are title case, and the pending line names billing.
    2026-12-17: The deliverables sample is plain language. The YAML stays in the handoff folder.
    2026-12-17: The recognition close is empty because that paragraph was removed from the page.
@@ -59,12 +61,48 @@ export const homeCopy = {
     headline: 'Any one of these is reason to check.',
     intro: '',
     signals: [
-      'Misses happen and are hard to reproduce.',
-      'Someone still checks its work by hand.',
-      'One system says finished; the system of record disagrees.',
-      'Retries or handoffs duplicate or drop actions.',
-      'Rules or permissions change faster than the workflow.',
-      'Nobody can rebuild a bad case from start to finish.',
+      {
+        title: 'The workflow works most of the time, but failures are hard to reproduce.',
+        body: 'A rare miss is hard to catch because most runs still look finished.',
+        example: 'A refund workflow succeeds for 99% of cases, but intermittently leaves the subscription active.',
+        reported: ['Refund issued', 'Ticket closed'],
+        actual: ['Subscription still active'],
+      },
+      {
+        title: 'People manually check automated work because they do not fully trust it.',
+        body: 'Teams add human review, which increases costs, slows resolution, and still misses edge cases.',
+        example: 'An agent marks the case done, and a person still opens the ledger because the payout can be wrong.',
+        reported: ['Review complete'],
+        actual: ['A person is still checking'],
+      },
+      {
+        title: 'A component reports success while downstream systems disagree.',
+        body: 'One system shows the work completed, but the authoritative source shows it did not.',
+        example: 'The ticket is closed in the help desk. The billing record still shows the original charge.',
+        reported: ['Ticket closed'],
+        actual: ['Charge still open'],
+      },
+      {
+        title: 'Retries, handoffs, or asynchronous steps sometimes create duplicates or omissions.',
+        body: 'A retry can issue a second refund, or a handoff can drop a required update.',
+        example: 'A retry sends a second refund while the first refund is still settling.',
+        reported: ['Refund issued'],
+        actual: ['A second refund is in flight'],
+      },
+      {
+        title: 'Business rules, permissions, or source information change faster than the workflow does.',
+        body: 'The workflow follows outdated logic, producing a valid completion that is no longer correct.',
+        example: 'The permission changed last week. The workflow still applies the old rule and reports success.',
+        reported: ['Rule applied'],
+        actual: ['The current rule was not used'],
+      },
+      {
+        title: 'When something goes wrong, nobody can reconstruct the entire case end to end.',
+        body: 'Signals are spread across models, tools, and systems, making the root cause unclear.',
+        example: 'The model trace, the ticket, and the ledger each hold a fragment. No one record shows the case.',
+        reported: ['Case logged'],
+        actual: ['The full case cannot be rebuilt'],
+      },
     ],
     notForYou: '',
   },
@@ -116,8 +154,7 @@ export const homeCopy = {
       ['Confirm causes.', 'Separate what logs and tests support from guesses.'],
       ['Prioritize repairs.', 'Rank by consequence, recurrence and difficulty, each with a test.'],
     ],
-    closing:
-      'Historical and read-only evidence comes first. Sandbox or controlled production testing is used only when appropriate to the engagement.',
+    closing: '',
   },
   engagement: {
     headline: 'One workflow. Diagnose it, then fix it if you choose.',

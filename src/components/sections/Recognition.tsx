@@ -1,4 +1,5 @@
-/* 2026-12-17: Diagram loops and the stop control are gone. Tiles enter once and stay.
+/* 2026-12-17: Each signal has a headline, an explanation, and a closed Example disclosure.
+   2026-12-17: Diagram loops and the stop control are gone. Tiles enter once and stay.
    The handoff is an arrow. Rules compare in words. The evidence trail ends at the gap.
    2026-12-17: The “you probably don’t need us” close and the rule above it are gone.
    2026-12-17: Larger signal diagrams, one staggered entrance, then six distinct loops.
@@ -211,9 +212,30 @@ export function Recognition() {
           {text.signals.map((signal, index) => {
             const Diagram = diagrams[index]
             return (
-              <li key={signal}>
-                <h3>{signal}</h3>
+              <li key={signal.title}>
+                <h3>{signal.title}</h3>
+                <p className="recog-body">{signal.body}</p>
                 <Diagram />
+                <details className="recog-example">
+                  <summary>Example</summary>
+                  <div className="recog-panel">
+                    <p>{signal.example}</p>
+                    <dl>
+                      {signal.reported.map((line) => (
+                        <div key={`reported-${line}`}>
+                          <dt>Reported</dt>
+                          <dd>{line}</dd>
+                        </div>
+                      ))}
+                      {signal.actual.map((line) => (
+                        <div key={`actual-${line}`}>
+                          <dt className="is-actual">Actual</dt>
+                          <dd>{line}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                </details>
               </li>
             )
           })}
@@ -239,12 +261,45 @@ export function Recognition() {
         }
         .recog-grid li {
           min-width: 0;
-          min-height: 260px;
+          min-height: 420px;
           padding: 22px 20px 18px;
           border-right: 1px solid var(--border-default);
           border-bottom: 1px solid var(--border-default);
           background: var(--surface-raised);
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
         }
+        .recog-body { margin: 0; color: var(--text-secondary); line-height: 1.45; }
+        .recog-example { margin-top: auto; }
+        .recog-example summary {
+          display: inline-flex;
+          width: fit-content;
+          padding: 4px 12px;
+          border: 1px solid var(--border-strong);
+          border-radius: 999px;
+          background: var(--surface-base);
+          cursor: pointer;
+          font-weight: 650;
+          list-style: none;
+        }
+        .recog-example summary::-webkit-details-marker { display: none; }
+        .recog-example summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+        .recog-panel {
+          margin-top: 10px;
+          padding: 12px;
+          border: 1px solid var(--border-default);
+          border-radius: 10px;
+          background: var(--surface-base);
+        }
+        .recog-panel p { margin: 0 0 10px; }
+        .recog-panel dl { margin: 0; display: grid; gap: 6px; }
+        .recog-panel div { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 8px; align-items: baseline; }
+        .recog-panel dt { font-weight: 700; }
+        .recog-panel dt::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--text-primary); vertical-align: 1px; }
+        .recog-panel dt.is-actual { font-style: italic; }
+        .recog-panel dt.is-actual::before { background: transparent; border: 1.5px solid var(--text-primary); }
+        .recog-panel dd { margin: 0; }
         .recog-grid h3 {
           margin: 0 0 18px;
           font-family: var(--font-display);
@@ -351,6 +406,15 @@ export function Recognition() {
           html:not([data-motion='reduced']):not([data-motion='final']) .recog-grid.is-staged li:nth-child(4) { animation-delay: 240ms; }
           html:not([data-motion='reduced']):not([data-motion='final']) .recog-grid.is-staged li:nth-child(5) { animation-delay: 320ms; }
           html:not([data-motion='reduced']):not([data-motion='final']) .recog-grid.is-staged li:nth-child(6) { animation-delay: 400ms; }
+          html:not([data-motion='reduced']):not([data-motion='final']) .recog-grid.is-staged .recog-example {
+            animation: recog-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+          }
+          html:not([data-motion='reduced']):not([data-motion='final']) .recog-grid.is-staged li:nth-child(1) .recog-example { animation-delay: 520ms; }
+          html:not([data-motion='reduced']):not([data-motion='final']) .recog-grid.is-staged li:nth-child(2) .recog-example { animation-delay: 600ms; }
+          html:not([data-motion='reduced']):not([data-motion='final']) .recog-grid.is-staged li:nth-child(3) .recog-example { animation-delay: 680ms; }
+          html:not([data-motion='reduced']):not([data-motion='final']) .recog-grid.is-staged li:nth-child(4) .recog-example { animation-delay: 760ms; }
+          html:not([data-motion='reduced']):not([data-motion='final']) .recog-grid.is-staged li:nth-child(5) .recog-example { animation-delay: 840ms; }
+          html:not([data-motion='reduced']):not([data-motion='final']) .recog-grid.is-staged li:nth-child(6) .recog-example { animation-delay: 920ms; }
         }
         @keyframes recog-in {
           from { opacity: 0; transform: translateY(8px); }

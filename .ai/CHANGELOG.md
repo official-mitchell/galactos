@@ -30,6 +30,7 @@ Format:
 ---
 
 ## 2026-12-17
+- [cursor] MAX-1548, MAX-1547, and MAX-1545: the method steps play while in view, the failure groups enter once, and each recognition signal keeps a closed example.
 - [cursor] MAX-1548: the method section is a midnight exhibit with the seven station images and a manual step choice.
 - [cursor] MAX-1547: the failure map is three groups of two, each with its diagram, question, example, and control.
 - [cursor] MAX-1570, MAX-1575, MAX-1021, and MAX-1546: outcomes reveal with their calls, the mechanism title and tabs move into the diagram, the proof warning stays on the label, and the contract marks are centered.
