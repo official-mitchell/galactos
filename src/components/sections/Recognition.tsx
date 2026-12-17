@@ -1,4 +1,5 @@
-/* 2026-12-17: Larger signal diagrams, one staggered entrance, then six distinct loops.
+/* 2026-12-17: The “you probably don’t need us” close and the rule above it are gone.
+   2026-12-17: Larger signal diagrams, one staggered entrance, then six distinct loops.
    A quiet control stops the loops. Reduced motion and no JS keep the informative frame.
    The miss tracks and the handoff pair are centered under a left-aligned heading.
    2026-12-17: Editorial six-signal grid with vector diagrams. Heading is the former eyebrow.
@@ -278,7 +279,6 @@ export function Recognition() {
             )
           })}
         </ul>
-        <p className="recog-close">{text.notForYou}</p>
       </div>
       <style>{`
         .recog-title { max-width: 16em; margin: 0 0 10px; }
@@ -458,15 +458,6 @@ export function Recognition() {
         }
         .recog-rules[data-frame="0"] .recog-mismatch,
         .recog-rules[data-frame="1"] .recog-mismatch { opacity: 0.4; }
-        .recog-close {
-          margin: 22px 0 0;
-          padding-top: 18px;
-          border-top: 1px solid var(--border-default);
-          max-width: 78ch;
-          font-size: 16px;
-          line-height: 1.5;
-          color: var(--text-secondary);
-        }
         @media (prefers-reduced-motion: no-preference) {
           html:not([data-motion='reduced']):not([data-motion='final']) .recog-grid.is-staged li {
             animation: recog-in 640ms cubic-bezier(0.22, 1, 0.36, 1) both;

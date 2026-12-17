@@ -1,4 +1,5 @@
-/* 2026-12-16: The illustrative eyebrow string is empty so the page no longer shows it.
+/* 2026-12-17: The recognition close is empty because that paragraph was removed from the page.
+   2026-12-16: The illustrative eyebrow string is empty so the page no longer shows it.
    2026-12-16: MAX-1574 / MAX-1570 review copy. Hero jargon line is gone.
    The refund intro and closing paragraph are gone. A short illustrative label remains.
    2026-12-09: MAX-1542 homeCopy holds all v2 page text, one block per section. Components read from it and keep layout only.
@@ -62,8 +63,7 @@ export const homeCopy = {
       'Rules or permissions change faster than the workflow.',
       'Nobody can rebuild a bad case from start to finish.',
     ],
-    notForYou:
-      "You probably don't need us if nothing is running yet, you want a company-wide AI program, or your team can already show from the system of record that each critical case finished correctly.",
+    notForYou: '',
   },
   deliverables: {
     label: 'What your engineers receive',

@@ -1,4 +1,6 @@
-/* 2026-12-16: MAX-1573. From 1280px up, vertical padding is 88px so the section gap stays within --space-section + 48px.
+/* 2026-12-17: MAX-1021. No eyebrow, a larger heading, and cards that fill their space.
+   Corner numbers and the revenue footnote are gone. Each card reveals, then its three rows.
+   2026-12-16: MAX-1573. From 1280px up, vertical padding is 88px so the section gap stays within --space-section + 48px.
    2026-12-07: mark glyph uses var(--on-accent) so lint:tokens passes.
    2026-11-05: legend row under the plates removed.
    2026-11-05: MAX-1021 visual target is galactos-mock-show-proof.png.
@@ -57,15 +59,6 @@ const MODULES = [
 
 type MotifType = 'support' | 'revenue' | 'knowledge';
 
-/* ── Timing ── */
-// Wave: module i appears at i*200ms; each row within it at +200, +400, +600ms
-function getDelay(moduleIdx: number, rowIdx: number) {
-  return moduleIdx * 200 + (rowIdx + 1) * 200;
-}
-function getModuleDelay(moduleIdx: number) {
-  return moduleIdx * 200;
-}
-
 function PlateIcon({ type }: { type: MotifType }) {
   if (type === 'support') {
     return (
@@ -117,33 +110,11 @@ function SpecimenRow({
   return (
     <div
       data-row={label}
-      style={{
-        display: 'grid',
-        gridTemplateColumns: '16px 1fr',
-        gap: 10,
-        padding: tone === 'actual' ? '12px 10px' : '12px 0',
-        marginTop: tone === 'actual' ? 4 : 0,
-        borderRadius: tone === 'actual' ? 8 : 0,
-        background: tone === 'actual' ? 'color-mix(in srgb, var(--accent-divergence) 10%, transparent)' : 'transparent',
-        opacity: resolved ? 1 : 0.2,
-        transition: 'opacity 280ms ease',
-      }}
+      className={`s5-row${tone === 'actual' ? ' is-actual' : ''}`}
+      style={{ opacity: resolved ? 1 : 0.28 }}
     >
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <span
-          aria-hidden="true"
-          style={{
-            width: 16,
-            height: 16,
-            borderRadius: '50%',
-            background: color,
-            color: 'var(--on-accent)',
-            fontSize: 12,
-            lineHeight: '16px',
-            textAlign: 'center',
-            fontWeight: 700,
-          }}
-        >
+      <div className="s5-rail">
+        <span className="s5-mark" aria-hidden="true" style={{ background: color }}>
           {tone === 'actual' ? '×' : '✓'}
         </span>
         {!last && (
@@ -151,17 +122,10 @@ function SpecimenRow({
         )}
       </div>
       <div>
-        <div className="text-diagram-system" style={{ color, marginBottom: 4 }}>{label}</div>
+        <div className="s5-row-label" style={{ color }}>{label}</div>
         <p
-          style={{
-            fontFamily: 'var(--font-body)',
-            fontWeight: 400,
-            fontSize: 14,
-            lineHeight: 1.5,
-            color: 'var(--text-primary)',
-            fontStyle: italic ? 'italic' : 'normal',
-            margin: 0,
-          }}
+          className="s5-row-copy"
+          style={{ fontStyle: italic ? 'italic' : 'normal' }}
         >
           {text}
         </p>
@@ -187,36 +151,27 @@ function SpecimenModule({
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       data-plate={module.id}
-    style={{
-        position: 'relative',
-        backgroundColor: 'var(--surface-raised)',
-        border: `1px solid ${hovered ? 'var(--text-primary)' : 'var(--border-default)'}`,
-        borderRadius: 12,
-        padding: '24px 24px 20px',
-        overflow: 'hidden',
+      className="s5-card"
+      style={{
+        borderColor: hovered ? 'var(--text-primary)' : undefined,
         opacity: moduleVisible ? 1 : 0,
-        transform: moduleVisible ? 'none' : 'translateY(8px)',
-        transition: 'opacity 320ms ease, transform 320ms ease, border-color 160ms ease',
-        display: 'flex',
-        flexDirection: 'column',
+        transform: moduleVisible ? 'none' : 'translateY(10px)',
       }}
     >
-      {/* Background motif */}
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 16 }}>
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-          <span aria-hidden="true" style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--surface-base)', display: 'grid', placeItems: 'center', color: 'var(--text-secondary)' }}>
-            <PlateIcon type={module.motif} />
-          </span>
-          <div>
-            <div className="text-diagram-system" style={{ color: 'var(--text-primary)' }}>{module.domain}</div>
-            <div className="text-meta">{module.subtitle}</div>
-          </div>
+      <div className="s5-card-head">
+        <span className="s5-icon" aria-hidden="true">
+          <PlateIcon type={module.motif} />
+        </span>
+        <div>
+          <div className="s5-domain">{module.domain}</div>
+          <div className="s5-sub">{module.subtitle}</div>
         </div>
-        <span className="text-meta">{module.index}</span>
       </div>
-      <SpecimenRow label="Reported" text={module.reported} tone="reported" italic resolved={rowsResolved[0]} />
-      <SpecimenRow label="Actual" text={module.actual} tone="actual" resolved={rowsResolved[1]} />
-      <SpecimenRow label="Verified" text={module.verified} tone="verified" resolved={rowsResolved[2]} last />
+      <div className="s5-rows">
+        <SpecimenRow label="Reported" text={module.reported} tone="reported" italic resolved={rowsResolved[0]} />
+        <SpecimenRow label="Actual" text={module.actual} tone="actual" resolved={rowsResolved[1]} />
+        <SpecimenRow label="Verified" text={module.verified} tone="verified" resolved={rowsResolved[2]} last />
+      </div>
       {module.id === 'support' && (
         <Evidence
           id="E9"
@@ -226,91 +181,64 @@ function SpecimenModule({
           href="https://support.zendesk.com/hc/en-us/articles/9570369117338-About-automated-resolution-tiers"
         />
       )}
-      {module.id === 'revenue' && (
-        <Evidence
-          id="E7"
-          plate="revenue"
-          kind="ADJACENT · 2025"
-          label="A vendor playbook treats bad data, slow routing, and wrong assignment as lead-routing problems."
-          href="https://www.leandata.com/wp-content/uploads/2025/06/B2B-Lead-Response-Time-Playbook-eBook-062525.pdf"
-        />
-      )}
     </div>
   );
 }
 
+const FULL: boolean[][] = [
+  [true, true, true],
+  [true, true, true],
+  [true, true, true],
+];
+
 /* ── Section 5 ── */
 export function CrossDomain({ omitRefund = false }: { omitRefund?: boolean } = {}) {
   const sectionRef = useRef<HTMLElement>(null);
-  const settled = omitRefund || typeof window !== 'undefined' && prefersReducedMotion();
-  const [moduleVisible, setModuleVisible] = useState(() =>
-    settled ? [true, true, true] : [false, false, false],
-  );
-  const [rowsResolved, setRowsResolved] = useState<boolean[][]>(() =>
-    settled
-      ? [
-          [true, true, true],
-          [true, true, true],
-          [true, true, true],
-        ]
-      : [
-          [false, false, false],
-          [false, false, false],
-          [false, false, false],
-        ],
-  );
+  const [moduleVisible, setModuleVisible] = useState([true, true, true]);
+  const [rowsResolved, setRowsResolved] = useState<boolean[][]>(FULL);
 
   useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-    const finish = () => {
-      setModuleVisible([true, true, true]);
-      setRowsResolved([
-        [true, true, true],
-        [true, true, true],
-        [true, true, true],
-      ]);
+    const root = sectionRef.current;
+    if (!root) return;
+    trackSectionView('s5_view');
+    if (prefersReducedMotion()) return;
+    const shown = MODULES.map((module, index) => (omitRefund && module.id === 'support' ? -1 : index)).filter((index) => index >= 0);
+    setModuleVisible(MODULES.map((_, index) => !shown.includes(index)));
+    setRowsResolved(MODULES.map(() => [false, false, false]));
+    const entered = shown.map(() => false);
+    const started = shown.map(() => false);
+    const timers: number[] = [];
+    const reveal = (slot: number) => {
+      if (started[slot] || !entered[slot]) return;
+      if (slot > 0 && !started[slot - 1]) return;
+      started[slot] = true;
+      const index = shown[slot];
+      setModuleVisible((prev) => prev.map((value, i) => (i === index ? true : value)));
+      [0, 1, 2].forEach((row) => {
+        timers.push(window.setTimeout(() => {
+          setRowsResolved((prev) => prev.map((rows, i) => (
+            i === index ? rows.map((value, ri) => (ri === row ? true : value)) : rows
+          )));
+          if (row === 2) reveal(slot + 1);
+        }, 520 + row * 780));
+      });
     };
-    const observer = new IntersectionObserver(
-      ([entry]) => {
+    const observers = shown.map((index, slot) => {
+      const node = root.querySelector(`[data-plate="${MODULES[index].id}"]`);
+      if (!node) return null;
+      const observer = new IntersectionObserver(([entry]) => {
         if (!entry.isIntersecting) return;
-        observer.disconnect();
-        trackSectionView('s5_view');
-        if (prefersReducedMotion()) {
-          finish();
-          return;
-        }
-
-        // Modules fade in
-        [0, 1, 2].forEach(mi => {
-          setTimeout(() => {
-            setModuleVisible(prev => prev.map((v, i) => (i === mi ? true : v)));
-          }, getModuleDelay(mi));
-        });
-
-        // Rows resolve in a wave
-        [0, 1, 2].forEach(mi => {
-          [0, 1, 2].forEach(ri => {
-            setTimeout(() => {
-              setRowsResolved(prev =>
-                prev.map((module, mi2) =>
-                  mi2 === mi ? module.map((v, ri2) => (ri2 === ri ? true : v)) : module
-                )
-              );
-            }, getDelay(mi, ri));
-          });
-        });
-      },
-      { threshold: 0.15 }
-    );
-    if (prefersReducedMotion()) {
-      trackSectionView('s5_view');
-      finish();
-      return;
-    }
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+        entered[slot] = true;
+        reveal(slot);
+      }, { threshold: 0.12 });
+      observer.observe(node);
+      return observer;
+    });
+    return () => {
+      observers.forEach((observer) => observer?.disconnect());
+      timers.forEach((timer) => window.clearTimeout(timer));
+    };
+  }, [omitRefund]);
 
   return (
     <section
@@ -318,40 +246,16 @@ export function CrossDomain({ omitRefund = false }: { omitRefund?: boolean } = {
       id="section-proof"
       {...storySectionProps('section-proof')}
       data-plates={rowsResolved.every((rows) => rows.every(Boolean)) ? 'complete' : 'drawing'}
-      style={{
-        backgroundColor: 'var(--surface-base)',
-      }}
+      style={{ backgroundColor: 'var(--surface-base)' }}
     >
       <div className="container-editorial">
-
-        {/* Section label */}
-        <div style={{ marginBottom: 48 }}>
-          <div
-            style={{
-              fontFamily: 'var(--font-body)',
-              fontWeight: 500,
-              fontSize: 12,
-              letterSpacing: '0.12em',
-              textTransform: 'uppercase',
-              color: 'var(--text-muted)',
-              marginBottom: 12,
-            }}
-          >
-            Cross-domain
-          </div>
-          <div style={{ height: 1, backgroundColor: 'var(--border-default)' }} />
-        </div>
-
-        {/* Headline */}
-        <h2 className="text-display-lg" style={{ marginBottom: 16, maxWidth: 720, color: 'var(--text-primary)' }}>
-          This problem appears anywhere AI crosses systems.
+        <h2 className="s5-headline">
+          This problem appears anywhere AI <em>crosses systems.</em>
         </h2>
         <p className="text-lede" style={{ marginTop: 0, marginBottom: 40, maxWidth: 640 }}>
           Work can look complete in one system, while the real business outcome tells a different story.
         </p>
-
-        {/* Specimen grid */}
-        <div className={omitRefund ? "s5-grid s5-grid--pair" : "s5-grid"}>
+        <div className={omitRefund ? 's5-grid s5-grid--pair' : 's5-grid'}>
           {MODULES.map((module, i) => omitRefund && module.id === 'support' ? null : (
             <SpecimenModule
               key={module.id}
@@ -362,28 +266,108 @@ export function CrossDomain({ omitRefund = false }: { omitRefund?: boolean } = {
           ))}
         </div>
       </div>
-
       <style>{`
         #section-proof { padding: 120px 0; }
         @media (min-width: 1280px) {
           #section-proof { padding: 88px 0; }
         }
+        .s5-headline {
+          margin: 0 0 18px;
+          max-width: 14em;
+          color: var(--text-primary);
+          font-family: var(--font-display);
+          font-weight: 700;
+          font-size: clamp(40px, 4.8vw, 80px);
+          line-height: 1.05;
+          letter-spacing: -0.02em;
+        }
+        .s5-headline em {
+          font-style: italic;
+          font-weight: 400;
+          color: var(--text-secondary);
+        }
         .s5-grid {
           display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 20px;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 24px;
           align-items: stretch;
         }
         .s5-grid--pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        @media (max-width: 1023px) {
-          .s5-grid {
-            grid-template-columns: repeat(2, 1fr);
-          }
+        .s5-card {
+          position: relative;
+          display: flex;
+          flex-direction: column;
+          min-width: 0;
+          background: var(--surface-raised);
+          border: 1px solid var(--border-default);
+          border-radius: 12px;
+          padding: 28px 24px 32px;
+          transition: opacity 420ms ease, transform 420ms ease, border-color 160ms ease;
         }
-        @media (max-width: 767px) {
-          .s5-grid {
-            grid-template-columns: 1fr;
-          }
+        .s5-card-head { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 28px; }
+        .s5-rows { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+        .s5-icon {
+          width: 48px;
+          height: 48px;
+          border-radius: 8px;
+          background: var(--surface-base);
+          display: grid;
+          place-items: center;
+          color: var(--text-secondary);
+          flex: 0 0 48px;
+        }
+        .s5-icon svg { width: 28px; height: 28px; }
+        .s5-domain {
+          font-family: var(--font-display);
+          font-weight: 650;
+          font-size: 28px;
+          line-height: 1.15;
+          letter-spacing: -0.02em;
+          color: var(--text-primary);
+        }
+        .s5-sub {
+          margin-top: 6px;
+          font-family: var(--font-body);
+          font-size: 18px;
+          line-height: 1.35;
+          color: var(--text-secondary);
+        }
+        .s5-row { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 14px; padding: 14px 0; transition: opacity 280ms ease; }
+        .s5-row.is-actual { margin: 6px 0; padding: 16px 12px; border-radius: 8px; background: color-mix(in srgb, var(--accent-divergence) 10%, transparent); }
+        .s5-rail { display: flex; flex-direction: column; align-items: center; }
+        .s5-mark {
+          width: 22px; height: 22px; border-radius: 50%;
+          color: var(--on-accent); font-size: 14px; line-height: 22px; text-align: center; font-weight: 700;
+        }
+        .s5-row-label {
+          margin-bottom: 6px;
+          font-family: var(--font-body);
+          font-weight: 650;
+          font-size: 16px;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+        }
+        .s5-row-copy {
+          margin: 0;
+          font-family: var(--font-body);
+          font-weight: 400;
+          font-size: 18px;
+          line-height: 1.4;
+          color: var(--text-primary);
+        }
+        @media (min-width: 1000px) {
+          .s5-card { padding: 36px 32px 40px; }
+          .s5-domain { font-size: 48px; }
+          .s5-sub { font-size: 39px; line-height: 1.25; }
+          .s5-row { grid-template-columns: 48px minmax(0, 1fr); gap: 18px; padding: 22px 0; }
+          .s5-mark { width: 36px; height: 36px; font-size: 20px; line-height: 36px; }
+          .s5-row-label { font-size: 36px; letter-spacing: 0.04em; }
+          .s5-row-copy { font-size: 42px; line-height: 1.28; }
+          .s5-icon { width: 64px; height: 64px; flex-basis: 64px; }
+          .s5-icon svg { width: 36px; height: 36px; }
+        }
+        @media (max-width: 1099px) {
+          .s5-grid, .s5-grid--pair { grid-template-columns: 1fr; }
         }
       `}</style>
     </section>
