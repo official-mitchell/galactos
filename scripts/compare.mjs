@@ -1,4 +1,5 @@
-/* 2026-12-17: MAX-1581 removes the live mapping for the archived Approach section.
+/* 2026-12-17: MAX-1589 compares Verification against the existing Done diagram mock.
+   2026-12-17: MAX-1581 removes the live mapping for the archived Approach section.
    2026-11-03: MAX-996 side-by-side compare.
    npm run compare -- --section <id> [--w 1440] [--h 900] [--mode light]
    Uses an existing mock in instructions/design/mocks/ when the section has one.
@@ -18,7 +19,7 @@ const MOCK_BY_SECTION = {
   'section-hero': 'galactos-mock-hero.png',
   'section-diagnostic': 'galactos-mock-recognition.png',
   'section-cta': 'galactos-mock-done.png',
-  'section-verification': 'galactos-mock-done.png',
+  'section-verification': 'galactos-mock-section-4-done.png',
   'section-proof': 'galactos-mock-show-proof.png',
 }
 

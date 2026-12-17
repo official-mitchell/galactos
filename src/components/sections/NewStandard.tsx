@@ -1,4 +1,5 @@
-/* 2026-12-17: MAX-1589 gives the evidence diagram its own frame and routes connectors between labels.
+/* 2026-12-17: MAX-1594 places the six concepts below the evidence exhibit.
+   2026-12-17: MAX-1589 gives the evidence diagram its own frame and routes connectors between labels.
    2026-12-17: Larger step labels, a shorter blue route, no ghost sentence, a drawn terminal arrow.
    “local success” is the italic accent, and the rule sits under that close.
    2026-12-17: Drop the “local evidence can be necessary” line. Keep the verification sentence.
@@ -20,6 +21,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { trackSectionView } from '../../analytics/track';
 import { storySectionProps } from '../../content/sections';
 import { prefersReducedMotion } from '../../motion/reduced';
+import { FailureMap } from './FailureMap';
 
 /* ── Timing ── */
 const NODE_DELAYS = [0, 260, 520, 800];
@@ -46,7 +48,7 @@ function SmNode({
     success: resolved ? 'var(--accent-success)' : 'var(--border-strong)',
     cobalt: resolved ? 'var(--accent-info)' : 'var(--border-strong)',
     terminal: 'var(--text-primary)',
-    ghost: 'var(--border-strong)',
+    ghost: 'var(--text-muted)',
   };
 
   return (
@@ -176,8 +178,8 @@ function DoneDiagram({
               </React.Fragment>
             ))}
             <svg className="s4-dashed" viewBox="0 0 36 18" width="36" height="18" aria-hidden="true" data-evidence-route style={{ opacity: forkOn ? 1 : 0.25 }}>
-              <path d="M1 9 H28" fill="none" stroke="var(--border-strong)" strokeWidth="1.6" strokeDasharray="3 3" />
-              <path d="M26 5 L35 9 L26 13 Z" fill="var(--border-strong)" />
+              <path d="M1 9 H28" fill="none" stroke="var(--text-muted)" strokeWidth="1.6" strokeDasharray="3 3" />
+              <path d="M26 5 L35 9 L26 13 Z" fill="var(--text-muted)" />
             </svg>
             <NodeUnit label="Self-reported completion" resolved={false} type="ghost" size={44} maxW={132} />
           </div>
@@ -262,27 +264,28 @@ export function NewStandard({ staticReview = false }: { staticReview?: boolean }
         <div className="s4-frame">
           <h2 className="s4-headline">“Done” has two meanings.</h2>
           <div className="s4-evidence">
-          <div className="s4-board">
-            <div className="s4-def s4-def-reported">
-              <h3>Reported</h3>
-              <p>The workflow, component, or interaction says the work finished.</p>
+            <div className="s4-board">
+              <div className="s4-def s4-def-reported">
+                <h3>Reported</h3>
+                <p>The workflow, component, or interaction says the work finished.</p>
+              </div>
+              <DoneDiagram
+                resolved={resolved}
+                cobaltResolved={cobaltResolved}
+                terminalResolved={terminalResolved}
+              />
+              <div className="s4-def s4-def-verified">
+                <h3>Verified</h3>
+                <p>
+                  The intended business state has been independently checked in the authoritative state.
+                </p>
+              </div>
             </div>
-            <DoneDiagram
-              resolved={resolved}
-              cobaltResolved={cobaltResolved}
-              terminalResolved={terminalResolved}
-            />
-            <div className="s4-def s4-def-verified">
-              <h3>Verified</h3>
-              <p>
-                The intended business state has been independently checked in the authoritative state.
-              </p>
+            <div className="s4-close">
+              <p className="s4-close-title">Verification begins where <em>local success</em> ends.</p>
             </div>
           </div>
-          <div className="s4-close">
-            <p className="s4-close-title">Verification begins where <em>local success</em> ends.</p>
-          </div>
-          </div>
+          <FailureMap />
         </div>
 
       </div>
