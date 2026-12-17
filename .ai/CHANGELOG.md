@@ -30,6 +30,7 @@ Format:
 ---
 
 ## 2026-12-17
+- [cursor] MAX-1021 and MAX-1546: the proof cards return to page scale, and the deliverables sample is a plain-language contract with a numbered file table.
 - [cursor] MAX-1575 and MAX-1022: the mechanism no longer auto-cycles, and recognition diagrams no longer loop. Connector labels are pills, System of Record is centered, terminal misses keep their own icons and X marks, and each recognition picture stays on one readable frame.
 - [cursor] MAX-1022 and MAX-1021: the recognition close is gone, and the cross-domain cards grow, drop their corner numbers, and reveal one row at a time.
 - [cursor] MAX-1020 and MAX-1022: verification labels and the blue route are tightened, and the six recognition diagrams scale up and move one story at a time.

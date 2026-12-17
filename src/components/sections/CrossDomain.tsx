@@ -1,4 +1,5 @@
-/* 2026-12-17: MAX-1021. No eyebrow, a larger heading, and cards that fill their space.
+/* 2026-12-17: Proof type is back at page scale. The one-shot row sequence stays.
+   2026-12-17: MAX-1021. No eyebrow, a larger heading, and cards that fill their space.
    Corner numbers and the revenue footnote are gone. Each card reveals, then its three rows.
    2026-12-16: MAX-1573. From 1280px up, vertical padding is 88px so the section gap stays within --space-section + 48px.
    2026-12-07: mark glyph uses var(--on-accent) so lint:tokens passes.
@@ -122,7 +123,7 @@ function SpecimenRow({
         )}
       </div>
       <div>
-        <div className="s5-row-label" style={{ color }}>{label}</div>
+        <div className="s5-row-label">{label}</div>
         <p
           className="s5-row-copy"
           style={{ fontStyle: italic ? 'italic' : 'normal' }}
@@ -277,7 +278,7 @@ export function CrossDomain({ omitRefund = false }: { omitRefund?: boolean } = {
           color: var(--text-primary);
           font-family: var(--font-display);
           font-weight: 700;
-          font-size: clamp(40px, 4.8vw, 80px);
+          font-size: clamp(48px, 3.2vw, 56px);
           line-height: 1.05;
           letter-spacing: -0.02em;
         }
@@ -320,15 +321,15 @@ export function CrossDomain({ omitRefund = false }: { omitRefund?: boolean } = {
         .s5-domain {
           font-family: var(--font-display);
           font-weight: 650;
-          font-size: 28px;
+          font-size: 26px;
           line-height: 1.15;
           letter-spacing: -0.02em;
           color: var(--text-primary);
         }
         .s5-sub {
-          margin-top: 6px;
+          margin-top: 4px;
           font-family: var(--font-body);
-          font-size: 18px;
+          font-size: 17px;
           line-height: 1.35;
           color: var(--text-secondary);
         }
@@ -343,7 +344,7 @@ export function CrossDomain({ omitRefund = false }: { omitRefund?: boolean } = {
           margin-bottom: 6px;
           font-family: var(--font-body);
           font-weight: 650;
-          font-size: 16px;
+          font-size: 14px;
           letter-spacing: 0.06em;
           text-transform: uppercase;
         }
@@ -351,20 +352,16 @@ export function CrossDomain({ omitRefund = false }: { omitRefund?: boolean } = {
           margin: 0;
           font-family: var(--font-body);
           font-weight: 400;
-          font-size: 18px;
-          line-height: 1.4;
+          font-size: 17px;
+          line-height: 1.45;
           color: var(--text-primary);
         }
         @media (min-width: 1000px) {
-          .s5-card { padding: 36px 32px 40px; }
-          .s5-domain { font-size: 48px; }
-          .s5-sub { font-size: 39px; line-height: 1.25; }
-          .s5-row { grid-template-columns: 48px minmax(0, 1fr); gap: 18px; padding: 22px 0; }
-          .s5-mark { width: 36px; height: 36px; font-size: 20px; line-height: 36px; }
-          .s5-row-label { font-size: 36px; letter-spacing: 0.04em; }
-          .s5-row-copy { font-size: 42px; line-height: 1.28; }
-          .s5-icon { width: 64px; height: 64px; flex-basis: 64px; }
-          .s5-icon svg { width: 36px; height: 36px; }
+          .s5-card { padding: 24px 22px 28px; }
+          .s5-domain { font-size: 28px; }
+          .s5-sub { font-size: 18px; }
+          .s5-row-copy { font-size: 18px; }
+          .s5-card-head { margin-bottom: 18px; }
         }
         @media (max-width: 1099px) {
           .s5-grid, .s5-grid--pair { grid-template-columns: 1fr; }

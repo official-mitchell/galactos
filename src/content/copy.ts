@@ -1,4 +1,5 @@
-/* 2026-12-17: The recognition close is empty because that paragraph was removed from the page.
+/* 2026-12-17: The deliverables sample is plain language. The YAML stays in the handoff folder.
+   2026-12-17: The recognition close is empty because that paragraph was removed from the page.
    2026-12-16: The illustrative eyebrow string is empty so the page no longer shows it.
    2026-12-16: MAX-1574 / MAX-1570 review copy. Hero jargon line is gone.
    The refund intro and closing paragraph are gone. A short illustrative label remains.
@@ -66,21 +67,16 @@ export const homeCopy = {
     notForYou: '',
   },
   deliverables: {
-    label: 'What your engineers receive',
+    label: 'What Your Engineers Receive',
     headline: 'A definition of done, and the evidence for every gap.',
     subhead: 'Plain files your engineers can read, compare and keep.',
-    sample: `# Illustrative. Not a client file.
-workflow: cancel_and_refund
-done_when:
-  - billing.subscription.status == "canceled"
-  - billing.refund.status == "succeeded"
-proof_source: billing system of record
-not_proof:
-  - the agent's final message
-  - HTTP 200 from the refund call
-  - a closed support ticket
-if_unknown: keep_pending
-escalate_to: billing_ops`,
+    sampleNote: 'Sample. Not a client result.',
+    doneLead: 'Done when both are true',
+    done: ['Subscription canceled', 'Refund settled'],
+    proof: 'Check the billing system.',
+    notProofLead: 'These do not prove it',
+    notProof: ['An agent message', 'An accepted refund request', 'A closed ticket'],
+    pending: 'Otherwise keep it pending and route it to billing ops.',
     caption: 'What the diagnostic includes, and what the optional sprint adds',
     columns: ['File', 'Answers', 'Diagnostic', 'Sprint'],
     files: [
@@ -91,7 +87,7 @@ escalate_to: billing_ops`,
       ['test_workflow.py', 'Can we rerun the check?', 'No', 'Yes'],
       ['Handoff notes', 'What changed, who owns it?', 'No', 'Yes'],
     ],
-    objectionQuote: '“Our team and eval tools already do this.”',
+    objectionTitle: 'Our team and eval tools already do this',
     objectionBody:
       "They may. Eval tools run tests. Someone still has to decide what done means for your business and which record proves it. If your team can already show that, you don't need us.",
   },

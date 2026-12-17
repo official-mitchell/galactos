@@ -1,18 +1,92 @@
-/* 2026-12-16: MAX-1573 removes the original output specimen cards. The sample and file table stay.
+/* 2026-12-17: The sample is a plain-language contract, not YAML. The handoff link is gone.
+   The section title is “What Your Engineers Receive.” File rows reveal once.
+   2026-12-16: MAX-1573 removes the original output specimen cards. The sample and file table stay.
    2026-12-14: kept the illustrative handoff link and MAX-1553 deliverables_view.
    The event fires once when the section enters view. Highlights done_when, then not_proof, once in CSS.
    The file table stacks on phones.
    2026-12-09: MAX-1542 text comes from homeCopy.deliverables.
    2026-12-09: v2 section 4. Sample completion contract and the file table. */
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { trackContact } from '../../analytics/track'
 import { homeCopy } from '../../content/copy'
 import { storySectionProps } from '../../content/sections'
+import { prefersReducedMotion } from '../../motion/reduced'
 
 const text = homeCopy.deliverables
 
+const fileIcons = ['contract', 'map', 'findings', 'cases', 'test', 'handoff'] as const
+
+function FileGlyph({ name }: { name: (typeof fileIcons)[number] }) {
+  const common = {
+    width: 28,
+    height: 28,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.5,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    'aria-hidden': true,
+  }
+  if (name === 'contract') {
+    return (
+      <svg {...common}>
+        <path d="M6 3h9l4 4v14H6z" />
+        <path d="M15 3v4h4" />
+        <path d="M9 14.5 11.2 17 16 11" />
+      </svg>
+    )
+  }
+  if (name === 'map') {
+    return (
+      <svg {...common}>
+        <circle cx="6" cy="7" r="2.2" />
+        <circle cx="17" cy="8" r="2.2" />
+        <circle cx="12" cy="17" r="2.2" />
+        <path d="M8 8.2 15 8.6M7.6 9 10.6 15.2M15.4 10.2 13.2 15" />
+      </svg>
+    )
+  }
+  if (name === 'findings') {
+    return (
+      <svg {...common}>
+        <path d="M8 3h8v18H8z" />
+        <path d="M11 8h3M11 12h3" />
+        <circle cx="12.5" cy="16.5" r="1.2" fill="currentColor" stroke="none" />
+      </svg>
+    )
+  }
+  if (name === 'cases') {
+    return (
+      <svg {...common}>
+        <path d="M8 7h11v12H8z" />
+        <path d="M5 16V4h11" />
+      </svg>
+    )
+  }
+  if (name === 'test') {
+    return (
+      <svg {...common}>
+        <rect x="4" y="4" width="16" height="16" rx="2" />
+        <path d="M10 9.5v5l4.5-2.5z" />
+      </svg>
+    )
+  }
+  return (
+    <svg {...common}>
+      <path d="M6 4h8l4 4v12H6z" />
+      <path d="M14 4v4h4M8 14h5M15 14l2 2-2 2" />
+    </svg>
+  )
+}
+
+function Mark({ kind }: { kind: 'yes' | 'no' }) {
+  return <i className={kind === 'yes' ? 'd-mark is-yes' : 'd-mark is-no'} aria-hidden="true" />
+}
+
 export function Deliverables() {
   const sectionRef = useRef<HTMLElement>(null)
+  const [staged, setStaged] = useState(false)
 
   useEffect(() => {
     const el = sectionRef.current
@@ -22,6 +96,7 @@ export function Deliverables() {
         if (!entry?.isIntersecting) return
         observer.disconnect()
         trackContact('deliverables_view')
+        if (!prefersReducedMotion()) setStaged(true)
       },
       { threshold: 0.2 },
     )
@@ -36,76 +111,257 @@ export function Deliverables() {
       {...storySectionProps('section-deliverables')}
       style={{ padding: '88px 0' }}
     >
-      <div className="container-editorial">
-        <p className="text-label" style={{ marginBottom: 12 }}>
-          {text.label}
-        </p>
-        <h2 className="text-display-lg" style={{ maxWidth: 680, marginBottom: 12 }}>
-          {text.headline}
-        </h2>
-        <p className="text-body" style={{ marginBottom: 24 }}>
-          {text.subhead}
-        </p>
-        <pre
-          className="text-meta"
-          style={{
-            margin: '0 0 12px',
-            padding: 16,
-            overflow: 'auto',
-            border: '1px solid var(--border-default)',
-            borderRadius: 8,
-            background: 'var(--surface-raised)',
-            whiteSpace: 'pre-wrap',
-          }}
-        >
-          {text.sample.split('\n').map((line, index) => {
-            const kind = line.startsWith('done_when') || line.includes('billing.')
-              ? 'sample-hl sample-hl-done'
-              : line.startsWith('not_proof') || line.trimStart().startsWith('- the') || line.includes('HTTP 200') || line.includes('closed support')
-                ? 'sample-hl sample-hl-gap'
-                : ''
-            return (
-              <span key={`${index}-${line}`} className={kind}>
-                {line}
-                {'\n'}
-              </span>
-            )
-          })}
-        </pre>
-        <p className="text-body" style={{ marginBottom: 28 }}>
-          <a href="/handoff/cancel-and-refund/">Read the illustrative handoff</a>
-        </p>
-        <div style={{ overflowX: 'auto' }}>
-        <table className="file-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <caption className="text-label" style={{ textAlign: 'left', marginBottom: 8 }}>
-            {text.caption}
-          </caption>
+      <div className="container-editorial d-wrap">
+        <h2>{text.label}</h2>
+        <p className="d-sub">{text.headline}</p>
+        <figure className="d-contract">
+          <figcaption>{text.sampleNote}</figcaption>
+          <div className="d-contract-grid">
+            <div>
+              <p className="d-kicker">{text.doneLead}</p>
+              <ul>
+                {text.done.map((item) => (
+                  <li key={item}><Mark kind="yes" />{item}</li>
+                ))}
+              </ul>
+              <p className="d-proof"><Mark kind="yes" />{text.proof}</p>
+            </div>
+            <div>
+              <p className="d-kicker">{text.notProofLead}</p>
+              <ul>
+                {text.notProof.map((item) => (
+                  <li key={item}><Mark kind="no" />{item}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <p className="d-pending">{text.pending}</p>
+        </figure>
+        <p className="d-keep">{text.subhead}</p>
+        <table className={`file-table${staged ? ' is-staged' : ''}`}>
+          <caption>{text.caption}</caption>
           <thead>
             <tr>
               {text.columns.map((heading) => (
-                <th key={heading} className="text-label" style={{ textAlign: 'left', padding: '8px 12px 8px 0' }}>
-                  {heading}
-                </th>
+                <th key={heading} scope="col">{heading}</th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {text.files.map((row) => (
-              <tr key={row[0]} style={{ borderTop: '1px solid var(--border-default)' }}>
-                {row.map((cell, index) => (
-                  <td key={`${row[0]}-${index}`} className="text-body" style={{ padding: '12px 12px 12px 0', fontWeight: index === 0 ? 600 : 400 }}>
-                    {cell}
-                  </td>
+            {text.files.map((row, index) => (
+              <tr key={row[0]} style={{ animationDelay: `${index * 70}ms` }}>
+                <th scope="row">
+                  <span className="d-num">{String(index + 1).padStart(2, '0')}</span>
+                  <span className="d-file">
+                    <FileGlyph name={fileIcons[index]} />
+                    <code>{row[0]}</code>
+                  </span>
+                </th>
+                {row.slice(1).map((cell, cellIndex) => (
+                  <td key={`${row[0]}-${cellIndex}`} data-label={text.columns[cellIndex + 1]}>{cell}</td>
                 ))}
               </tr>
             ))}
           </tbody>
         </table>
+        <div className="d-objection">
+          <h3>{text.objectionTitle}</h3>
+          <p>{text.objectionBody}</p>
         </div>
-        <p className="text-body" style={{ marginTop: 28, maxWidth: 680 }}>
-          <strong>{text.objectionQuote}</strong> {text.objectionBody}
-        </p>
       </div>
+      <style>{`
+        .d-wrap h2 {
+          margin: 0 0 12px;
+          max-width: 16em;
+          font-family: var(--font-display);
+          font-weight: 700;
+          font-size: clamp(40px, 4vw, 52px);
+          line-height: 1.08;
+          letter-spacing: -0.02em;
+          color: var(--text-primary);
+        }
+        .d-sub {
+          margin: 0 0 28px;
+          max-width: 36em;
+          font-size: 20px;
+          line-height: 1.4;
+          color: var(--text-secondary);
+        }
+        .d-contract {
+          margin: 0 0 18px;
+          max-width: 760px;
+          padding: 22px 22px 18px;
+          border: 1px solid var(--border-default);
+          border-radius: 12px;
+          background: var(--surface-raised);
+        }
+        .d-contract figcaption {
+          margin: 0 0 16px;
+          font-size: 14px;
+          font-weight: 650;
+          color: var(--text-secondary);
+        }
+        .d-contract-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 22px 28px;
+        }
+        .d-kicker {
+          margin: 0 0 10px;
+          font-family: var(--font-display);
+          font-size: 20px;
+          font-weight: 650;
+          letter-spacing: -0.02em;
+          color: var(--text-primary);
+        }
+        .d-contract ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+        .d-contract li, .d-proof {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          margin: 0;
+          font-size: 17px;
+          line-height: 1.35;
+          color: var(--text-primary);
+        }
+        .d-proof { margin-top: 12px; }
+        .d-mark {
+          width: 18px;
+          height: 18px;
+          border-radius: 50%;
+          flex: 0 0 18px;
+          position: relative;
+          border: 1.5px solid var(--text-primary);
+        }
+        .d-mark.is-yes::after {
+          content: "";
+          position: absolute;
+          left: 4px;
+          top: 5px;
+          width: 7px;
+          height: 3px;
+          border-left: 1.5px solid var(--text-primary);
+          border-bottom: 1.5px solid var(--text-primary);
+          transform: rotate(-45deg);
+        }
+        .d-mark.is-no { border-color: var(--text-secondary); }
+        .d-mark.is-no::before, .d-mark.is-no::after {
+          content: "";
+          position: absolute;
+          left: 8px;
+          top: 3px;
+          width: 1.5px;
+          height: 10px;
+          background: var(--text-secondary);
+        }
+        .d-mark.is-no::before { transform: rotate(45deg); }
+        .d-mark.is-no::after { transform: rotate(-45deg); }
+        .d-pending {
+          margin: 16px 0 0;
+          padding-top: 14px;
+          border-top: 1px solid var(--border-default);
+          font-size: 17px;
+          line-height: 1.4;
+          color: var(--text-primary);
+        }
+        .d-keep {
+          margin: 0 0 22px;
+          font-size: 18px;
+          line-height: 1.45;
+          color: var(--text-primary);
+        }
+        .file-table { width: 100%; border-collapse: collapse; }
+        .file-table caption {
+          margin: 0 0 12px;
+          text-align: left;
+          font-family: var(--font-display);
+          font-size: 22px;
+          font-weight: 650;
+          letter-spacing: -0.02em;
+          color: var(--text-primary);
+        }
+        .file-table th, .file-table td {
+          padding: 14px 16px 14px 0;
+          text-align: left;
+          vertical-align: middle;
+          font-size: 16px;
+          line-height: 1.35;
+          color: var(--text-primary);
+          font-weight: 400;
+        }
+        .file-table thead th {
+          font-size: 13px;
+          font-weight: 650;
+          letter-spacing: 0.04em;
+          text-transform: uppercase;
+          color: var(--text-secondary);
+        }
+        .file-table tbody tr { border-top: 1px solid var(--border-default); }
+        .file-table tbody th {
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          font-weight: 400;
+        }
+        .d-num {
+          flex: 0 0 1.6em;
+          font-variant-numeric: tabular-nums;
+          font-size: 14px;
+          font-weight: 650;
+          color: var(--text-secondary);
+        }
+        .d-file { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; color: var(--text-primary); }
+        .d-file code {
+          font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+          font-size: 14px;
+          color: var(--text-primary);
+        }
+        .d-objection { margin-top: 40px; text-align: center; }
+        .d-objection h3 {
+          margin: 0 auto 10px;
+          max-width: 16em;
+          font-family: var(--font-display);
+          font-weight: 650;
+          font-size: clamp(28px, 3vw, 36px);
+          line-height: 1.2;
+          letter-spacing: -0.02em;
+          color: var(--text-primary);
+        }
+        .d-objection p {
+          margin: 0 auto;
+          max-width: 38em;
+          font-size: 18px;
+          line-height: 1.5;
+          color: var(--text-secondary);
+        }
+        @media (prefers-reduced-motion: no-preference) {
+          html:not([data-motion='reduced']):not([data-motion='final']) .file-table.is-staged tbody tr {
+            animation: d-row 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+          }
+        }
+        @keyframes d-row {
+          from { opacity: 0; transform: translateY(6px); }
+          to { opacity: 1; transform: none; }
+        }
+        @media (max-width: 720px) {
+          .d-contract-grid { grid-template-columns: 1fr; }
+          .file-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+          .file-table, .file-table tbody, .file-table tr, .file-table th, .file-table td { display: block; width: 100%; }
+          .file-table tbody tr { padding: 14px 0 8px; }
+          .file-table tbody th { padding-bottom: 8px; }
+          .file-table td { padding: 4px 0 8px; }
+          .file-table td::before {
+            content: attr(data-label);
+            display: block;
+            margin-bottom: 2px;
+            font-size: 13px;
+            font-weight: 650;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+          }
+        }
+      `}</style>
     </section>
   )
 }
