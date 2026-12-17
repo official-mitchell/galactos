@@ -30,6 +30,7 @@ Format:
 ---
 
 ## 2026-12-17
+- [cursor] Fixed the inherited tablet header overflow with the compact navigation and added width, keyboard, and touch regression checks.
 - [cursor] MAX-1579: integrated the v3 desktop layout, shared icons and motion, preserved the earlier verification and archive checkpoints, and documented the review evidence and gaps.
 - [cursor] MAX-1589 and MAX-1594: separated the evidence routes, framed the diagram, and folded the six existing failure concepts into Verification without adding motion.
 - [cursor] MAX-1581 and MAX-1582: archived Approach and the Deliverables contract, removed the live Approach anchor, and simplified Deliverables to one headline and a bottom table caption.

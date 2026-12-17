@@ -65,6 +65,15 @@ Review candidate for [MAX-1579](https://linear.app/maximus-automaton/issue/MAX-1
 - Lighthouse passed the original first-run thresholds: TBT 69ms (≤300ms), longest task 181ms (≤200ms).
 - Screenshots use the production build with motion settled only for capture. The 1280×720 headline, subtitle, and CTAs fit; the card row and rail extend to y≈792 and y≈878. The final review message supplies the exact SHA, protected preview and CI status.
 
+## Tablet header follow-up
+
+The initial checkpoint above is `d86ca80fa70df0a1b05d16da20c69221ab96daf9`. Mitchell’s live review confirmed its tablet overflow. The follow-up switches to the existing compact navigation below 1024px, retains the desktop header from 1024px, and leaves phone composition alone. The visible controls remain keyboard and touch reachable, Escape returns focus to the trigger, and opening the menu then resizing to desktop does not leave a stale panel. Tablet navigation links also remain available without JavaScript.
+
+On the follow-up’s production build, document width matched the viewport at 390×844, 768×1024, 1280×720, and 1440×900. At 768px, the header CTA ended at x=744, with 24px to spare. The compact menu fit both closed and open, and its Engagement link scrolled to the section by touch. Desktop navigation was visible at both desktop sizes.
+
+The 1280×720 result is still partial for the full illustration: both CTAs fit, but the trace extends below the first screen. The duplicate phone CTAs and large gap before the eyebrow remain phone composition work. This repair does not close or approve [MAX-1577](https://linear.app/maximus-automaton/issue/MAX-1577). Comparisons continue to use the owner notes supplied in the chat and the available older mocks, not the missing originals.
+
 ## Change log
 
 - 2026-12-17: Added the v3 desktop handoff with all 26 ticket rows, owner-note mappings, and scope boundaries.
+- 2026-12-17: Recorded the narrow tablet header follow-up and remaining phone composition scope.

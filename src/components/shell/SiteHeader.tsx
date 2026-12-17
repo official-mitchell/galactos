@@ -1,4 +1,5 @@
-/* 2026-12-09: off the homepage, nav links go to the matching /#section instead of a missing id.
+/* 2026-12-17: Use compact navigation on tablets and keep keyboard focus on visible controls.
+   2026-12-09: off the homepage, nav links go to the matching /#section instead of a missing id.
    2026-12-09: nav is Deliverables, Method, Engagement. CTA matches the hero button.
    2026-11-03: MAX-998 raised font sizes under 12px to 12px.
    2026-11-03: decomposed from the Figma Make landing export into the root app (MAX-993).
@@ -20,11 +21,12 @@ const NAV_LINKS: { label: string; key: NavAnchorKey }[] = [
   { label: 'Method', key: 'method' },
   { label: 'Engagement', key: 'engagement' },
 ];
+const DESKTOP_NAV = '(min-width: 1024px)';
 
 function focusableIn(root: HTMLElement): HTMLElement[] {
   return Array.from(
     root.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'),
-  ).filter((el) => el.getAttribute('aria-hidden') !== 'true');
+  ).filter((el) => el.getAttribute('aria-hidden') !== 'true' && el.getClientRects().length > 0);
 }
 
 export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
@@ -49,6 +51,10 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
     const menu = root.querySelector<HTMLElement>('#site-menu');
     const firstLink = menu?.querySelector<HTMLElement>('a[href]');
     firstLink?.focus();
+    const desktop = window.matchMedia(DESKTOP_NAV);
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) setMenuOpen(false);
+    };
 
     function onKey(event: KeyboardEvent) {
       if (event.key === 'Escape') {
@@ -71,9 +77,11 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
     }
 
     document.addEventListener('keydown', onKey);
+    desktop.addEventListener('change', closeOnDesktop);
     return () => {
       document.removeEventListener('keydown', onKey);
-      previously?.focus();
+      desktop.removeEventListener('change', closeOnDesktop);
+      if (!desktop.matches) previously?.focus();
     };
   }, [menuOpen]);
 
@@ -316,14 +324,19 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
         @media (max-width: 767px) {
           .brand-tag { display: none; }
         }
-        @media (min-width: 768px) {
+        @media ${DESKTOP_NAV} {
           .desktop-nav { display: flex !important; }
-          .mobile-nav, .mobile-cta { display: none !important; }
+          .mobile-nav, .mobile-cta, #site-menu { display: none !important; }
         }
-        @media (max-width: 767px) {
+        @media not all and ${DESKTOP_NAV} {
           .desktop-nav { display: none !important; }
           .mobile-nav { display: flex !important; }
           .mobile-cta { display: block !important; }
+        }
+        @media (768px <= width < 1024px) {
+          html.no-js .brand-lockup { white-space: normal; }
+          html.no-js .desktop-nav { display: flex !important; flex-wrap: wrap; justify-content: flex-end; }
+          html.no-js .mobile-nav, html.no-js .mobile-cta { display: none !important; }
         }
       `}</style>
     </header>
