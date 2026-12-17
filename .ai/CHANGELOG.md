@@ -30,6 +30,7 @@ Format:
 ---
 
 ## 2026-12-17
+- [cursor] MAX-1020 and MAX-1022: verification labels and the blue route are tightened, and the six recognition diagrams scale up and move one story at a time.
 - [cursor] MAX-1575: the mechanism trail is a two-row sequence with a quiet auto-cycle control, room for the connector labels, and a separate terminal assessment.
 - [cursor] MAX-1570, MAX-1575, and recognition: the refund case is an execution track plus a business-outcome band, the mechanism cycles three distinct workflows on a dotted sequence, and recognition is a six-signal diagram grid. The left spine and seam dots are no longer painted.
 

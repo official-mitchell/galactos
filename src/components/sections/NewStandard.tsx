@@ -1,4 +1,6 @@
-/* 2026-12-17: Drop the “local evidence can be necessary” line. Keep the verification sentence.
+/* 2026-12-17: Larger step labels, a shorter blue route, no ghost sentence, a drawn terminal arrow.
+   “local success” is the italic accent, and the rule sits under that close.
+   2026-12-17: Drop the “local evidence can be necessary” line. Keep the verification sentence.
    2026-12-16: MAX-1573 drops the s3-s4 seam. This section is "Done" has two meanings.
    From 1280px up, vertical padding is 88px so the section gap stays within --space-section + 48px.
    2026-11-05: Match galactos-mock-done.png. One diagram: local evidence ends at a
@@ -64,7 +66,7 @@ function SmNode({
     >
       {(type === 'success' || type === 'cobalt' || type === 'terminal') && resolved && (
         <svg width={size * 0.52} height={size * 0.52} viewBox="0 0 10 10" fill="none">
-          <polyline points="1.5,5 4,7.5 8.5,2.5" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          <polyline points="1.5,5 4,7.5 8.5,2.5" stroke="var(--on-accent)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       )}
     </div>
@@ -72,24 +74,31 @@ function SmNode({
 }
 
 /* ── Inline arrow ── */
-function SmArrow({ visible, width = 36 }: { visible: boolean; width?: number }) {
+function SmArrow({
+  visible,
+  width = 36,
+  tone = 'local',
+}: {
+  visible: boolean;
+  width?: number;
+  tone?: 'local' | 'terminal';
+}) {
+  const stroke = tone === 'terminal' ? 'var(--text-primary)' : 'var(--text-primary)';
+  const weight = tone === 'terminal' ? 2.4 : 1.6;
+  const head = tone === 'terminal' ? 7 : 5;
   return (
     <svg
       width={width}
-      height={18}
-      viewBox={`0 0 ${width} 18`}
+      height={tone === 'terminal' ? 22 : 18}
+      viewBox={`0 0 ${width} ${tone === 'terminal' ? 22 : 18}`}
       fill="none"
       style={{ flexShrink: 0, opacity: visible ? 1 : 0, transition: 'opacity 240ms ease' }}
       aria-hidden="true"
     >
-      <line x1="0" y1="9" x2={width - 7} y2="9" stroke="var(--text-primary)" strokeWidth="1.2" />
-      <polyline
-        points={`${width - 10},5 ${width - 2},9 ${width - 10},13`}
-        stroke="var(--text-primary)"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
+      <line x1="0" y1={tone === 'terminal' ? 11 : 9} x2={width - head - 2} y2={tone === 'terminal' ? 11 : 9} stroke={stroke} strokeWidth={weight} />
+      <polygon
+        points={`${width - head - 4},${tone === 'terminal' ? 5 : 4.5} ${width - 1},${tone === 'terminal' ? 11 : 9} ${width - head - 4},${tone === 'terminal' ? 17 : 13.5}`}
+        fill={stroke}
       />
     </svg>
   );
@@ -126,12 +135,13 @@ function NodeUnit({
         style={{
           fontFamily: 'var(--font-body)',
           fontWeight: 400,
-          fontSize: 12,
-          letterSpacing: '0.03em',
-          color: 'var(--text-muted)',
+          fontSize: 15,
+          letterSpacing: '0.01em',
+          color: 'var(--text-secondary)',
           textAlign: 'center',
-          lineHeight: 1.3,
+          lineHeight: 1.35,
           maxWidth: maxW,
+          whiteSpace: 'normal',
           opacity: resolved ? 1 : 0.3,
           transition: 'opacity 240ms ease',
         }}
@@ -165,7 +175,7 @@ function DoneDiagram({
           <div className="s4-local">
             {SHARED_LABELS.map((label, i) => (
               <React.Fragment key={label}>
-                <NodeUnit label={label} resolved={resolved[i]} type="success" size={40} maxW={84} />
+                <NodeUnit label={label} resolved={resolved[i]} type="success" size={44} maxW={112} />
                 {i < 3 && (
                   <div className="s4-join">
                     <SmArrow visible={resolved[i]} width={36} />
@@ -175,54 +185,39 @@ function DoneDiagram({
             ))}
           </div>
         </div>
-        <svg className="s4-fork" viewBox="0 0 168 460" fill="none" aria-hidden="true">
-          <path
-            d="M0 52 H158"
-            stroke="var(--border-strong)"
-            strokeWidth="1.5"
-            strokeDasharray="4 3"
-            opacity={forkOn ? 1 : 0.25}
-          />
-          <polyline
-            points="148,46 162,52 148,58"
-            stroke="var(--border-strong)"
-            strokeWidth="1.5"
-            fill="none"
-            opacity={forkOn ? 1 : 0.25}
-          />
-          <path
-            d="M8 64 C 18 64, 22 150, 36 210 C 58 290, 100 296, 158 296"
-            stroke="var(--accent-info)"
-            strokeWidth="1.75"
-            fill="none"
-            opacity={cobaltResolved ? 1 : 0.2}
-          />
-          <polyline
-            points="146,290 164,296 146,302"
-            stroke="var(--accent-info)"
-            strokeWidth="1.75"
-            fill="none"
-            opacity={cobaltResolved ? 1 : 0.2}
-          />
+        <svg className="s4-fork" viewBox="0 0 88 168" fill="none" aria-hidden="true">
+          <g className="s4-fork-desk">
+            <path d="M0 28 H74" stroke="var(--border-strong)" strokeWidth="1.6" strokeDasharray="3 3" opacity={forkOn ? 1 : 0.25} />
+            <polygon points="66,22 84,28 66,34" fill="var(--border-strong)" opacity={forkOn ? 1 : 0.25} />
+            <path
+              d="M10 42 C 18 42, 22 78, 30 104 C 40 132, 52 140, 74 146"
+              stroke="var(--accent-info)"
+              strokeWidth="2.25"
+              fill="none"
+              opacity={cobaltResolved ? 1 : 0.25}
+            />
+            <polygon points="62,140 84,148 64,156" fill="var(--accent-info)" opacity={cobaltResolved ? 1 : 0.25} />
+          </g>
+          <g className="s4-fork-phone">
+            <path d="M44 12 V132" stroke="var(--accent-info)" strokeWidth="2.25" opacity={cobaltResolved ? 1 : 0.25} />
+            <polygon points="34,120 44,148 54,120" fill="var(--accent-info)" opacity={cobaltResolved ? 1 : 0.25} />
+          </g>
         </svg>
           <div className="s4-ghost" style={{ opacity: forkOn ? 1 : 0.35 }}>
-            <SmNode resolved={false} type="ghost" size={40} />
-            <div>
-              <div className="s4-ghost-title">Self-reported completion</div>
-              <div className="s4-ghost-note">No independent proof beyond this point.</div>
-            </div>
+            <SmNode resolved={false} type="ghost" size={44} />
+            <div className="s4-ghost-title">Self-reported completion</div>
           </div>
           <div className="s4-terminal-block">
             <div className="s4-rail s4-rail-terminal">
               <span>Terminal evidence</span>
             </div>
             <div className="s4-terminal">
-              <NodeUnit label="Independent verification" resolved={cobaltResolved} type="cobalt" size={40} maxW={108} align="flex-start" />
-              <div className="s4-join">
-                <SmArrow visible={cobaltResolved} width={84} />
+              <NodeUnit label="Independent verification" resolved={cobaltResolved} type="cobalt" size={44} maxW={132} align="flex-start" />
+              <div className="s4-join s4-join-terminal">
+                <SmArrow visible={cobaltResolved} width={52} tone="terminal" />
               </div>
               <div className="s4-terminal-node">
-                <SmNode resolved={terminalResolved} type="terminal" size={44} />
+                <SmNode resolved={terminalResolved} type="terminal" size={48} />
                 <span>Authoritative state confirmed</span>
               </div>
             </div>
@@ -234,12 +229,9 @@ function DoneDiagram({
 /* ── Section 4 ── */
 export function NewStandard({ staticReview = false }: { staticReview?: boolean } = {}) {
   const sectionRef = useRef<HTMLElement>(null);
-  const settled = staticReview || typeof window !== 'undefined' && prefersReducedMotion();
-  const [resolved, setResolved] = useState(() =>
-    settled ? [true, true, true, true] : [false, false, false, false],
-  );
-  const [cobaltResolved, setCobaltResolved] = useState(settled);
-  const [terminalResolved, setTerminalResolved] = useState(settled);
+  const [resolved, setResolved] = useState([true, true, true, true]);
+  const [cobaltResolved, setCobaltResolved] = useState(true);
+  const [terminalResolved, setTerminalResolved] = useState(true);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -254,6 +246,9 @@ export function NewStandard({ staticReview = false }: { staticReview?: boolean }
       settle();
       return;
     }
+    setResolved([false, false, false, false]);
+    setCobaltResolved(false);
+    setTerminalResolved(false);
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
@@ -304,7 +299,7 @@ export function NewStandard({ staticReview = false }: { staticReview?: boolean }
             </div>
           </div>
           <div className="s4-close">
-            <p className="s4-close-title">Verification begins where local success ends.</p>
+            <p className="s4-close-title">Verification begins where <em>local success</em> ends.</p>
           </div>
         </div>
 
@@ -329,16 +324,17 @@ export function NewStandard({ staticReview = false }: { staticReview?: boolean }
         }
         .s4-board {
           display: grid;
-          grid-template-columns: 300px minmax(240px, 1fr) 168px minmax(240px, 300px);
-          grid-template-rows: 240px 220px;
-          padding: 28px 0 8px;
-          border-bottom: 1px solid var(--border-default);
+          grid-template-columns: 280px minmax(280px, 1fr) 88px minmax(240px, 340px);
+          grid-template-rows: auto auto;
+          padding: 20px 0 4px;
+          row-gap: 12px;
         }
         .s4-def { border-right: 1px solid var(--border-default); padding-right: 20px; }
         .s4-def-reported { grid-column: 1; grid-row: 1; }
-        .s4-def-verified { grid-column: 1; grid-row: 2; align-self: start; padding-top: 48px; }
-        .s4-local-col { grid-column: 2; grid-row: 1; padding-left: 24px; }
-        .s4-fork { grid-column: 3; grid-row: 1 / 3; width: 168px; height: 460px; overflow: visible; }
+        .s4-def-verified { grid-column: 1; grid-row: 2; align-self: start; padding-top: 16px; }
+        .s4-local-col { grid-column: 2; grid-row: 1; padding-left: 20px; }
+        .s4-fork { grid-column: 3; grid-row: 1 / 3; width: 88px; height: 168px; align-self: start; overflow: visible; }
+        .s4-fork-phone { display: none; }
         .s4-terminal-block { margin-top: 8px; }
         .s4-ghost { grid-column: 4; grid-row: 1; padding-top: 32px; }
         .s4-terminal-block { grid-column: 4; grid-row: 2; align-self: start; }
@@ -383,17 +379,11 @@ export function NewStandard({ staticReview = false }: { staticReview?: boolean }
         .s4-ghost { display: flex; align-items: flex-start; gap: 12px; min-height: 40px; }
         .s4-ghost-title {
           font-family: var(--font-body);
-          font-size: 14px;
-          font-weight: 500;
+          font-size: 16px;
+          font-weight: 600;
           color: var(--text-primary);
-          line-height: 1.3;
-        }
-        .s4-ghost-note {
-          font-family: var(--font-body);
-          font-size: 12px;
-          color: var(--text-muted);
-          line-height: 1.4;
-          margin-top: 4px;
+          line-height: 1.35;
+          padding-top: 10px;
         }
         .s4-rail-terminal { color: var(--accent-info); margin-bottom: 12px; }
         .s4-rail-terminal::before, .s4-rail-terminal::after { border-color: var(--accent-info); }
@@ -404,22 +394,33 @@ export function NewStandard({ staticReview = false }: { staticReview?: boolean }
           align-items: center;
           gap: 7px;
         }
+        .s4-join-terminal { margin-top: 12px; }
         .s4-terminal-node span {
           font-family: var(--font-body);
-          font-size: 12px;
-          color: var(--text-muted);
+          font-size: 16px;
+          font-weight: 500;
+          color: var(--text-secondary);
           text-align: center;
-          max-width: 110px;
-          line-height: 1.3;
+          max-width: 148px;
+          line-height: 1.35;
         }
-        .s4-close { text-align: center; padding: 40px 16px 8px; }
+        .s4-close {
+          text-align: center;
+          padding: 28px 16px 20px;
+          border-bottom: 1px solid var(--border-default);
+        }
         .s4-close-title {
           font-family: var(--font-display);
           font-weight: 700;
           font-size: clamp(28px, 3vw, 40px);
           line-height: 1.15;
           color: var(--text-primary);
-          margin: 0 0 12px;
+          margin: 0;
+        }
+        .s4-close-title em {
+          font-style: italic;
+          font-weight: 500;
+          color: var(--text-secondary);
         }
         .s4-close-sub {
           font-family: var(--font-body);
@@ -435,8 +436,11 @@ export function NewStandard({ staticReview = false }: { staticReview?: boolean }
           }
           .s4-def { border-right: 0; border-bottom: 1px solid var(--border-default); padding: 0 0 16px; margin-bottom: 16px; }
           .s4-def-verified { padding-top: 28px; }
-          .s4-fork { width: 120px; height: 180px; }
-          .s4-local { flex-wrap: wrap; gap: 12px; }
+          .s4-fork { width: 44px; height: 72px; justify-self: center; }
+          .s4-fork-desk { display: none; }
+          .s4-fork-phone { display: block; }
+          .s4-local { flex-wrap: wrap; gap: 16px 12px; }
+          .s4-terminal { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; }
         }
       `}</style>
     </section>
