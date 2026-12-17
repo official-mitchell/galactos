@@ -30,6 +30,7 @@ Format:
 ---
 
 ## 2026-12-17
+- [cursor] MAX-1575 and MAX-1022: the mechanism no longer auto-cycles, and recognition diagrams no longer loop. Connector labels are pills, System of Record is centered, terminal misses keep their own icons and X marks, and each recognition picture stays on one readable frame.
 - [cursor] MAX-1022 and MAX-1021: the recognition close is gone, and the cross-domain cards grow, drop their corner numbers, and reveal one row at a time.
 - [cursor] MAX-1020 and MAX-1022: verification labels and the blue route are tightened, and the six recognition diagrams scale up and move one story at a time.
 - [cursor] MAX-1575: the mechanism trail is a two-row sequence with a quiet auto-cycle control, room for the connector labels, and a separate terminal assessment.

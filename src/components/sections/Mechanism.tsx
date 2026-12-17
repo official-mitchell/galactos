@@ -1,4 +1,7 @@
-/* 2026-12-17: Serpentine local trail, quiet auto-cycle, separate terminal assessment.
+/* 2026-12-17: No auto-cycle. A tab stays selected. The trail plays once, then rests.
+   Connector labels are pills. System of Record sits in the center of the lower row.
+   Terminal checks keep their own icons and X marks. The panel itself stays neutral.
+   2026-12-17: Serpentine local trail, quiet auto-cycle, separate terminal assessment.
    Icons sit above titles. Status is a word plus a mark. The close line keeps italic “done.”
    2026-12-17: Timed workflow cycle, distinct evidence, sequential dotted joins, specific terminal checks.
    The close line is upright; “done” is the italic accent.
@@ -13,6 +16,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { storySectionProps } from '../../content/sections';
 
 type IconName = 'chip' | 'store' | 'code' | 'queue' | 'gear' | 'person' | 'record';
+type CheckIconName = 'subscription' | 'payment' | 'owner' | 'follow' | 'invoice' | 'account';
 
 type Evidence = {
   label: string;
@@ -28,7 +32,7 @@ type Workflow = {
   doneMeans: string;
   steps: Evidence[];
   joins: string[];
-  checks: { label: string; result: string }[];
+  checks: { label: string; result: string; icon: CheckIconName }[];
 };
 
 const JOINS = ['Context Loss', 'Handoff Delay', 'Retry Risk', 'State Mismatch'];
@@ -48,8 +52,8 @@ const WORKFLOWS: Workflow[] = [
       { label: 'System of Record', detail: 'Subscription still active.', reported: 'Record Disagrees', icon: 'record' },
     ],
     checks: [
-      { label: 'Subscription Canceled?', result: 'Not shown' },
-      { label: 'Payment Refunded?', result: 'Not settled' },
+      { label: 'Subscription Canceled?', result: 'Not shown', icon: 'subscription' },
+      { label: 'Payment Refunded?', result: 'Not settled', icon: 'payment' },
     ],
   },
   {
@@ -66,8 +70,8 @@ const WORKFLOWS: Workflow[] = [
       { label: 'System of Record', detail: 'No follow-up is stored on the lead.', reported: 'Record Disagrees', icon: 'record' },
     ],
     checks: [
-      { label: 'Owner Assigned?', result: 'Not recorded' },
-      { label: 'Follow-up Logged?', result: 'Missing' },
+      { label: 'Owner Assigned?', result: 'Not recorded', icon: 'owner' },
+      { label: 'Follow-up Logged?', result: 'Missing', icon: 'follow' },
     ],
   },
   {
@@ -84,8 +88,8 @@ const WORKFLOWS: Workflow[] = [
       { label: 'System of Record', detail: 'The invoice is still open.', reported: 'Record Disagrees', icon: 'record' },
     ],
     checks: [
-      { label: 'Invoice Paid?', result: 'Not settled' },
-      { label: 'Account Current?', result: 'Still due' },
+      { label: 'Invoice Paid?', result: 'Not settled', icon: 'invoice' },
+      { label: 'Account Current?', result: 'Still due', icon: 'account' },
     ],
   },
 ];
@@ -152,22 +156,45 @@ function StepIcon({ name }: { name: IconName }) {
 }
 
 
+function CheckIcon({ name }: { name: CheckIconName }) {
+  const common = {
+    width: 28,
+    height: 28,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.5,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    'aria-hidden': true,
+  };
+  if (name === 'subscription') {
+    return <svg {...common}><path d="M16.5 7.5A6.5 6.5 0 1 0 19 12" /><path d="M19 7.5V12h-4.5" /></svg>;
+  }
+  if (name === 'payment') {
+    return <svg {...common}><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M3 10h18M7 14h4" /></svg>;
+  }
+  if (name === 'owner') {
+    return <svg {...common}><circle cx="12" cy="8" r="3" /><path d="M6.5 19c.6-2.6 2.7-4 5.5-4s4.9 1.4 5.5 4" /></svg>;
+  }
+  if (name === 'follow') {
+    return <svg {...common}><path d="M7 4h8l4 4v12H7z" /><path d="M15 4v4h4M9 13h6M9 17h4" /></svg>;
+  }
+  if (name === 'invoice') {
+    return <svg {...common}><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z" /><path d="M9 8h6M9 12h6" /></svg>;
+  }
+  return <svg {...common}><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M8 9h8M8 13h8M8 17h5" /></svg>;
+}
+
 export function Mechanism() {
   const [index, setIndex] = useState(0);
-  const [autoCycle, setAutoCycle] = useState(true);
-  const [held, setHeld] = useState(false);
   const [inView, setInView] = useState(false);
   const [motionOk, setMotionOk] = useState(false);
   const [beat, setBeat] = useState(9);
   const sectionRef = useRef<HTMLElement>(null);
-  const heldRef = useRef(false);
-  const inViewRef = useRef(false);
-  const autoRef = useRef(true);
+  const seen = useRef(-1);
   const workflow = WORKFLOWS[index];
-  heldRef.current = held;
-  inViewRef.current = inView;
-  autoRef.current = autoCycle;
-  const playing = motionOk && autoCycle && inView && !held;
+  const playing = motionOk && inView && beat < 9;
 
   useEffect(() => {
     const node = sectionRef.current;
@@ -185,48 +212,23 @@ export function Mechanism() {
     const root = document.documentElement;
     const blocked = media.matches || root.dataset.motion === 'reduced' || root.dataset.motion === 'final';
     setMotionOk(!blocked);
-    if (blocked) setAutoCycle(false);
   }, []);
 
   useEffect(() => {
-    if (!motionOk || !autoCycle) {
-      setBeat(9);
-      return;
-    }
-    let cancelled = false;
-    const timers: number[] = [];
-    const later = (ms: number, run: () => void) => {
-      let spent = 0;
-      let last = performance.now();
-      const step = () => {
-        if (cancelled || !autoRef.current) return;
-        const now = performance.now();
-        if (!heldRef.current && inViewRef.current) spent += now - last;
-        last = now;
-        if (spent >= ms) run();
-        else timers.push(window.setTimeout(step, 80));
-      };
-      timers.push(window.setTimeout(step, 80));
-    };
+    if (!motionOk || !inView || seen.current === index) return;
+    seen.current = index;
+    const token = index;
     setBeat(0);
-    const advance = (next: number) => {
-      later(820, () => {
-        setBeat(next);
-        if (next < 9) advance(next + 1);
-        else later(6200, () => setIndex((current) => (current + 1) % WORKFLOWS.length));
-      });
-    };
-    advance(1);
+    const timers = Array.from({ length: 9 }, (_, offset) => window.setTimeout(() => {
+      if (seen.current === token) setBeat(offset + 1);
+    }, (offset + 1) * 480));
     return () => {
-      cancelled = true;
-      timers.forEach((timer) => window.clearTimeout(timer));
+      if (seen.current !== token) timers.forEach((timer) => window.clearTimeout(timer));
     };
-  }, [motionOk, autoCycle, index]);
+  }, [motionOk, inView, index]);
 
   function choose(next: number) {
     setIndex(next);
-    setAutoCycle(false);
-    setBeat(9);
     document.getElementById(`s3-tab-${WORKFLOWS[next].id}`)?.focus();
   }
 
@@ -268,12 +270,6 @@ export function Mechanism() {
           className="s3-diagram"
           data-playing={playing ? 'true' : 'false'}
           aria-label="Local success is not terminal success"
-          onPointerEnter={() => setHeld(true)}
-          onPointerLeave={() => setHeld(false)}
-          onFocus={() => setHeld(true)}
-          onBlur={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHeld(false);
-          }}
         >
           <p className="s3-diagram-title">Local Success ≠ Terminal Success</p>
           <div className="s3-controls">
@@ -294,14 +290,6 @@ export function Mechanism() {
                 </button>
               ))}
             </div>
-            <button
-              type="button"
-              className="s3-cycle"
-              aria-pressed={autoCycle}
-              onClick={() => setAutoCycle((value) => !value)}
-            >
-              Auto-cycle {autoCycle ? 'on' : 'off'}
-            </button>
           </div>
 
           <div id="s3-panel" role="tabpanel" aria-labelledby={`s3-tab-${workflow.id}`}>
@@ -313,7 +301,7 @@ export function Mechanism() {
               <ol className="s3-chain" aria-label="Local evidence, in order">
                 {workflow.steps.map((step, stepIndex) => (
                   <React.Fragment key={step.label}>
-                    <li className={`s3-step s3-at-${stepIndex}${beat >= stepIndex * 2 ? ' is-reached' : ''}${beat === stepIndex * 2 ? ' is-current' : ''}`}>
+                    <li className={`s3-step s3-at-${stepIndex}${beat >= stepIndex * 2 ? ' is-reached' : ''}`}>
                       <span className="s3-order">{stepIndex + 1}</span>
                       <span className="s3-step-icon" aria-hidden="true"><StepIcon name={step.icon} /></span>
                       <span className="s3-step-label">{step.label}</span>
@@ -324,20 +312,22 @@ export function Mechanism() {
                       </span>
                     </li>
                     {stepIndex < workflow.joins.length ? (
-                      <li className={`s3-join s3-at-j${stepIndex}${beat >= stepIndex * 2 + 1 ? ' is-reached' : ''}${beat === stepIndex * 2 + 1 ? ' is-current' : ''}`}>
+                      <li className={`s3-join s3-at-j${stepIndex}${beat >= stepIndex * 2 + 1 ? ' is-reached' : ''}`}>
                         <span>{workflow.joins[stepIndex]}</span>
                       </li>
                     ) : null}
                   </React.Fragment>
                 ))}
               </ol>
-              <aside className={`s3-terminal${beat >= 9 ? ' is-assessing' : ''}`} aria-label="Terminal evidence">
+              <aside className="s3-terminal" aria-label="Terminal evidence">
                 <p className="s3-band">Terminal Evidence</p>
+                <p className="s3-terminal-note">Checked in the system of record, apart from the steps above.</p>
                 <div className="s3-checks">
                   {workflow.checks.map((check) => (
                     <p key={check.label}>
+                      <CheckIcon name={check.icon} />
                       <span>{check.label}</span>
-                      <strong>{check.result}</strong>
+                      <strong><i className="s3-x" aria-hidden="true" />{check.result}</strong>
                     </p>
                   ))}
                 </div>
@@ -405,18 +395,7 @@ export function Mechanism() {
           cursor: pointer;
         }
         .s3-tabs button.is-on { background: var(--text-primary); color: var(--surface-base); border-color: var(--text-primary); }
-        .s3-cycle {
-          min-height: 44px;
-          padding: 4px 2px;
-          border: 0;
-          background: transparent;
-          color: var(--text-secondary);
-          font: 600 14px/1.2 var(--font-body);
-          text-decoration: underline;
-          text-underline-offset: 3px;
-          cursor: pointer;
-        }
-        .s3-tabs button:focus-visible, .s3-cycle:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+        .s3-tabs button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
         .s3-stage { display: block; }
         .s3-chain {
           display: flex;
@@ -436,6 +415,7 @@ export function Mechanism() {
           border: 1px solid var(--border-default);
           border-radius: 8px;
           background: var(--surface-raised);
+          transition: opacity 480ms ease;
         }
         .s3-order { color: var(--text-muted); font-size: 12px; font-weight: 650; letter-spacing: 0.08em; }
         .s3-step-icon { color: var(--text-primary); display: flex; }
@@ -506,6 +486,7 @@ export function Mechanism() {
           gap: 12px;
           min-height: 56px;
           padding: 8px 0 8px 22px;
+          transition: opacity 480ms ease;
         }
         .s3-join::before {
           content: "";
@@ -513,9 +494,20 @@ export function Mechanism() {
           height: 28px;
           border-left: 2px dotted var(--text-muted);
         }
-        .s3-join span { font-size: 14px; line-height: 1.3; color: var(--text-secondary); }
+        .s3-join span {
+          display: inline-flex;
+          align-items: center;
+          min-height: 28px;
+          padding: 2px 10px;
+          border: 1px solid var(--border-default);
+          border-radius: 999px;
+          background: var(--surface-base);
+          font-size: 13px;
+          line-height: 1.2;
+          white-space: nowrap;
+          color: var(--text-primary);
+        }
         .s3-join.is-reached::before { border-color: var(--text-primary); }
-        .s3-join.is-current::before { border-color: var(--text-primary); }
         .s3-terminal {
           margin-top: 28px;
           padding: 28px 24px;
@@ -523,7 +515,7 @@ export function Mechanism() {
           border-radius: 12px;
           background: var(--surface-raised);
         }
-        .s3-terminal.is-assessing { border-color: var(--accent-divergence); background: var(--tint-divergence); }
+        .s3-terminal-note { margin: -8px 0 18px; font-size: 16px; line-height: 1.4; color: var(--text-secondary); }
         .s3-band {
           margin: 0 0 18px;
           font-family: var(--font-display);
@@ -533,16 +525,40 @@ export function Mechanism() {
           text-transform: none;
           color: var(--text-primary);
         }
-        .s3-checks { display: grid; gap: 18px; }
-        .s3-checks p { margin: 0; display: grid; gap: 4px; }
+        .s3-checks { display: grid; gap: 22px; }
+        .s3-checks p { margin: 0; display: grid; grid-template-columns: 36px minmax(0, 1fr); column-gap: 12px; row-gap: 4px; align-items: center; }
+        .s3-checks svg { grid-row: 1 / span 2; color: var(--text-primary); }
         .s3-checks span { font-size: 16px; color: var(--text-secondary); }
         .s3-checks strong {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          justify-self: start;
           font-family: var(--font-display);
-          font-size: clamp(28px, 3vw, 40px);
+          font-size: clamp(26px, 2.6vw, 36px);
           font-weight: 650;
           letter-spacing: -0.02em;
           color: var(--text-primary);
         }
+        .s3-x {
+          width: 22px;
+          height: 22px;
+          border-radius: 50%;
+          background: var(--accent-divergence);
+          position: relative;
+          flex: 0 0 22px;
+        }
+        .s3-x::before, .s3-x::after {
+          content: "";
+          position: absolute;
+          left: 10px;
+          top: 5px;
+          width: 1.5px;
+          height: 12px;
+          background: var(--on-accent);
+        }
+        .s3-x::before { transform: rotate(45deg); }
+        .s3-x::after { transform: rotate(-45deg); }
         .s3-close {
           margin: 48px auto 0;
           max-width: 18em;
@@ -555,10 +571,8 @@ export function Mechanism() {
           letter-spacing: -0.02em;
           color: var(--text-primary);
         }
-        .s3-diagram[data-playing='true'] .s3-step,
-        .s3-diagram[data-playing='true'] .s3-join { opacity: 0.38; }
-        .s3-diagram[data-playing='true'] .is-reached { opacity: 1; }
-        .s3-diagram[data-playing='true'] .is-current { outline: 2px solid var(--text-primary); outline-offset: 3px; }
+        .s3-diagram[data-playing='true'] .s3-step:not(.is-reached),
+        .s3-diagram[data-playing='true'] .s3-join:not(.is-reached) { opacity: 0.55; }
         @media (prefers-reduced-motion: reduce) {
           .s3-diagram[data-playing='true'] .s3-step,
           .s3-diagram[data-playing='true'] .s3-join { opacity: 1; }
@@ -568,8 +582,8 @@ export function Mechanism() {
           .s3-checks { grid-template-columns: 1fr 1fr; align-items: end; }
           .s3-chain {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) 128px minmax(0, 1fr) 128px minmax(0, 1fr);
-            grid-template-rows: auto 72px auto;
+            grid-template-columns: minmax(0, 1fr) 150px minmax(0, 1fr) 150px minmax(0, 1fr);
+            grid-template-rows: auto 56px auto auto auto;
             align-items: stretch;
           }
           .s3-at-0 { grid-column: 1; grid-row: 1; }
@@ -579,10 +593,27 @@ export function Mechanism() {
           .s3-at-2 { grid-column: 5; grid-row: 1; }
           .s3-at-j2 { grid-column: 5; grid-row: 2; }
           .s3-at-3 { grid-column: 5; grid-row: 3; }
-          .s3-at-j3 { grid-column: 2 / 5; grid-row: 3; }
-          .s3-at-4 { grid-column: 1; grid-row: 3; }
+          .s3-at-j3 {
+            grid-column: 1 / -1;
+            grid-row: 4;
+            position: relative;
+            align-items: center;
+            min-height: 36px;
+          }
+          .s3-at-j3 span { margin-top: 10px; }
+          .s3-at-4 { grid-column: 1 / -1; grid-row: 5; justify-self: center; width: min(320px, 100%); height: auto; }
           .s3-join { flex-direction: column; padding: 0 8px; min-height: 0; align-self: center; }
           .s3-join::before { width: 100%; height: 0; border-left: 0; border-top: 2px dotted var(--text-muted); }
+          .s3-at-j3::before {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            right: 6%;
+            width: auto;
+            height: 0;
+            border-left: 0;
+            border-top: 2px dotted var(--text-muted);
+          }
           .s3-at-j2 { flex-direction: row; align-self: stretch; }
           .s3-at-j2::before { width: 0; height: 100%; border-top: 0; border-left: 2px dotted var(--text-muted); }
           .s3-step { height: 100%; }

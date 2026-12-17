@@ -1,4 +1,6 @@
-/* 2026-12-17: The “you probably don’t need us” close and the rule above it are gone.
+/* 2026-12-17: Diagram loops and the stop control are gone. Tiles enter once and stay.
+   The handoff is an arrow. Rules compare in words. The evidence trail ends at the gap.
+   2026-12-17: The “you probably don’t need us” close and the rule above it are gone.
    2026-12-17: Larger signal diagrams, one staggered entrance, then six distinct loops.
    A quiet control stops the loops. Reduced motion and no JS keep the informative frame.
    The miss tracks and the handoff pair are centered under a left-aligned heading.
@@ -81,26 +83,16 @@ function Person() {
   )
 }
 
-function heldFrame(count: number): number {
-  return count - 1
-}
-
-function playedFrame(tick: number, count: number, hold: number, phase: number): number {
-  const cycle = count + hold
-  const pos = (tick + phase) % cycle
-  return Math.min(pos, count - 1)
-}
-
-function MissDiagram({ frame }: { frame: number }) {
+function MissDiagram() {
   return (
-    <div className="recog-diagram recog-miss" data-frame={frame} aria-hidden="true">
+    <div className="recog-diagram recog-miss" aria-hidden="true">
       {[0, 1, 2].map((row) => (
         <div className="recog-row" key={row}>
           <Play />
           <Arrow />
           <Node />
           <Arrow />
-          {row === 2 && frame === 0 ? <Check tone="ok" /> : row === 2 ? <Bang /> : <Check tone="ok" />}
+          {row === 2 ? <Bang /> : <Check tone="ok" />}
         </div>
       ))}
       <div className="recog-legend">
@@ -111,14 +103,14 @@ function MissDiagram({ frame }: { frame: number }) {
   )
 }
 
-function ManualDiagram({ frame }: { frame: number }) {
+function ManualDiagram() {
   return (
-    <div className="recog-diagram recog-pair recog-manual" data-frame={frame} aria-hidden="true">
+    <div className="recog-diagram recog-pair recog-manual" aria-hidden="true">
       <div className="recog-box">
         <Gear />
         <span>Automated Action</span>
       </div>
-      <span className="recog-handoff" aria-hidden="true"><Arrow /><i /></span>
+      <span className="recog-handoff">Hands off <Arrow /></span>
       <div className="recog-box">
         <Person />
         <span>Manual Review</span>
@@ -127,15 +119,15 @@ function ManualDiagram({ frame }: { frame: number }) {
   )
 }
 
-function DisagreeDiagram({ frame }: { frame: number }) {
+function DisagreeDiagram() {
   return (
-    <div className="recog-diagram recog-pair" data-frame={frame} aria-hidden="true">
-      <div className={`recog-doc is-ok-fill${frame === 0 ? ' is-focus' : ''}`}>
+    <div className="recog-diagram recog-pair" aria-hidden="true">
+      <div className="recog-doc is-ok-fill">
         <strong>Workflow report</strong>
         <span>Completed</span>
       </div>
       <span className="recog-neq" aria-hidden="true">≠</span>
-      <div className={`recog-doc is-bad-fill${frame >= 1 ? ' is-focus' : ''}`}>
+      <div className="recog-doc is-bad-fill">
         <strong>Billing system</strong>
         <span>Still active</span>
       </div>
@@ -143,138 +135,85 @@ function DisagreeDiagram({ frame }: { frame: number }) {
   )
 }
 
-function RetryDiagram({ frame }: { frame: number }) {
+function RetryDiagram() {
   return (
-    <div className="recog-diagram recog-retry" data-frame={frame} aria-hidden="true">
-      <div className="recog-row">
-        <span className="recog-tag">Intended</span>
-        <Play />
-        <Arrow />
-        <Check tone="ok" />
+    <div className="recog-diagram recog-retry" aria-hidden="true">
+      <div className="recog-lane">
+        <span className="recog-tag">Runs once</span>
+        <span className="recog-outcome">Sent</span>
       </div>
-      <div className="recog-row recog-fork">
-        <span className="recog-tag">Retry: duplicate action</span>
-        <Play />
-        <Arrow />
-        <span className="recog-split">
-          <Check tone="bad" />
-          <Check tone="bad" />
-        </span>
+      <div className="recog-lane">
+        <span className="recog-tag">Retry runs it twice</span>
+        <span className="recog-outcome">Sent</span>
+        <span className="recog-outcome is-extra">Sent again</span>
       </div>
     </div>
   )
 }
 
-function RuleTrack({ title, at }: { title: string; at: 1 | 2 }) {
+function RulesDiagram() {
   return (
-    <div className="recog-rule">
-      <strong>{title}</strong>
-      <div className="recog-track" data-at={at}>
-        <span>Old version</span>
-        <span>New version</span>
-        <i className="recog-mark" />
+    <div className="recog-diagram recog-rules" aria-hidden="true">
+      <div className="recog-rule">
+        <strong>Workflow Rule</strong>
+        <p>Still on the old version.</p>
       </div>
-    </div>
-  )
-}
-
-function RulesDiagram({ frame }: { frame: number }) {
-  const businessAt: 1 | 2 = frame === 0 ? 1 : 2
-  return (
-    <div className="recog-diagram recog-rules" data-frame={frame} aria-hidden="true">
-      <RuleTrack title="Workflow Rule" at={1} />
-      <RuleTrack title="Business Rule" at={businessAt} />
-      <p className="recog-mismatch">
-        <span>Mismatch</span>
-        Illustrative: the workflow kept the old version.
-      </p>
-    </div>
-  )
-}
-
-function EvidenceDiagram({ frame }: { frame: number }) {
-  return (
-    <div className="recog-diagram recog-evidence" data-frame={frame} aria-hidden="true">
-      <div className="recog-row">
-        <Play />
-        <Arrow />
-        <Check tone="ok" />
-        <Arrow />
-        <span className="recog-missing">Evidence missing</span>
-        <Arrow />
-        <Check tone="ok" />
+      <div className="recog-rule">
+        <strong>Business Rule</strong>
+        <p>Now on the new version.</p>
       </div>
+      <p className="recog-plain">The rule changed. The workflow didn’t.</p>
     </div>
   )
 }
 
-const stories = [
-  { Diagram: MissDiagram, count: 2, hold: 3, phase: 0 },
-  { Diagram: ManualDiagram, count: 2, hold: 2, phase: 1 },
-  { Diagram: DisagreeDiagram, count: 3, hold: 2, phase: 2 },
-  { Diagram: RetryDiagram, count: 3, hold: 2, phase: 0 },
-  { Diagram: RulesDiagram, count: 3, hold: 3, phase: 1 },
-  { Diagram: EvidenceDiagram, count: 4, hold: 2, phase: 3 },
-]
+function EvidenceDiagram() {
+  return (
+    <div className="recog-diagram recog-evidence" aria-hidden="true">
+      <div className="recog-bit"><Play /><span>Started</span></div>
+      <Arrow />
+      <div className="recog-bit"><Check tone="ok" /><span>Reported</span></div>
+      <Arrow />
+      <div className="recog-missing">Evidence missing</div>
+    </div>
+  )
+}
+
+const diagrams = [MissDiagram, ManualDiagram, DisagreeDiagram, RetryDiagram, RulesDiagram, EvidenceDiagram]
 
 export function Recognition() {
   const sectionRef = useRef<HTMLElement>(null)
-  const [loops, setLoops] = useState(true)
-  const [inView, setInView] = useState(false)
   const [motionOk, setMotionOk] = useState(false)
-  const [tick, setTick] = useState(0)
   const [staged, setStaged] = useState(false)
 
   useEffect(() => {
-    const reduced = prefersReducedMotion()
-    setMotionOk(!reduced)
-    if (reduced) setLoops(false)
+    setMotionOk(!prefersReducedMotion())
   }, [])
 
   useEffect(() => {
     const node = sectionRef.current
-    if (!node) return
-    const observer = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
-      { threshold: 0.25 },
-    )
+    if (!node || !motionOk || staged) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      setStaged(true)
+      observer.disconnect()
+    }, { threshold: 0.25 })
     observer.observe(node.querySelector('.recog-grid') ?? node)
     return () => observer.disconnect()
-  }, [])
-
-  useEffect(() => {
-    if (!motionOk || !inView || staged) return
-    setStaged(true)
-  }, [motionOk, inView, staged])
-
-  const playing = motionOk && loops && inView
-
-  useEffect(() => {
-    if (!playing) return
-    const timer = window.setInterval(() => setTick((value) => value + 1), 1200)
-    return () => window.clearInterval(timer)
-  }, [playing])
+  }, [motionOk, staged])
 
   return (
     <section ref={sectionRef} id="section-recognition" {...storySectionProps('section-recognition')} style={{ padding: '88px 0' }}>
       <div className="container-editorial">
         <h2 className="text-display-lg recog-title">{text.label}</h2>
-        <div className="recog-lead">
-          <p className="recog-sub">{text.headline}</p>
-          <button type="button" className="recog-loops" aria-pressed={loops} onClick={() => setLoops((value) => !value)}>
-            Diagram loops {loops ? 'on' : 'off'}
-          </button>
-        </div>
+        <p className="recog-sub">{text.headline}</p>
         <ul className={`recog-grid${staged ? ' is-staged' : ''}`}>
           {text.signals.map((signal, index) => {
-            const story = stories[index]
-            const frame = playing
-              ? playedFrame(tick, story.count, story.hold, story.phase)
-              : heldFrame(story.count)
+            const Diagram = diagrams[index]
             return (
               <li key={signal}>
                 <h3>{signal}</h3>
-                <story.Diagram frame={frame} />
+                <Diagram />
               </li>
             )
           })}
@@ -282,27 +221,13 @@ export function Recognition() {
       </div>
       <style>{`
         .recog-title { max-width: 16em; margin: 0 0 10px; }
-        .recog-lead { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 0 28px; }
         .recog-sub {
-          margin: 0;
+          margin: 0 0 28px;
           font-family: var(--font-body);
           font-size: 18px;
           line-height: 1.4;
           color: var(--text-secondary);
         }
-        .recog-loops {
-          flex: 0 0 auto;
-          min-height: 44px;
-          padding: 4px 2px;
-          border: 0;
-          background: transparent;
-          color: var(--text-secondary);
-          font: 600 14px/1.2 var(--font-body);
-          text-decoration: underline;
-          text-underline-offset: 3px;
-          cursor: pointer;
-        }
-        .recog-loops:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
         .recog-grid {
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -332,7 +257,6 @@ export function Recognition() {
         }
         .recog-diagram { display: grid; gap: 12px; color: var(--text-primary); }
         .recog-row { display: flex; align-items: center; gap: 10px; min-height: 40px; max-width: 100%; }
-        .recog-evidence .recog-row, .recog-retry .recog-row { flex-wrap: wrap; }
         .recog-diagram svg { width: 36px; height: 36px; flex: 0 0 36px; }
         .recog-diagram .recog-node { width: 52px; height: 24px; flex-basis: 52px; }
         .recog-diagram .is-ok { color: var(--accent-success); }
@@ -352,7 +276,7 @@ export function Recognition() {
           border-bottom: 5px solid transparent;
           border-left: 7px solid var(--text-primary);
         }
-        .recog-legend, .recog-tag, .recog-mismatch { font-size: 15px; color: var(--text-secondary); }
+        .recog-legend, .recog-tag, .recog-plain { font-size: 15px; color: var(--text-secondary); }
         .recog-legend { display: flex; flex-wrap: wrap; gap: 12px 18px; margin-top: 6px; }
         .recog-legend span { display: inline-flex; align-items: center; gap: 8px; }
         .recog-legend svg { width: 22px; height: 22px; flex-basis: 22px; }
@@ -380,27 +304,28 @@ export function Recognition() {
         .recog-doc span { font-family: var(--font-display); font-size: 22px; font-weight: 650; color: var(--text-primary); }
         .is-ok-fill { background: color-mix(in srgb, var(--accent-success) 16%, var(--surface-raised)); }
         .is-bad-fill { background: var(--tint-divergence); }
-        .recog-doc.is-focus { outline: 2px solid var(--text-primary); outline-offset: 3px; }
         .recog-neq { font-family: var(--font-display); font-size: 28px; font-weight: 650; color: var(--text-primary); padding: 0 8px; }
-        .recog-manual[data-frame="0"] .recog-box:first-child,
-        .recog-manual[data-frame="1"] .recog-box:last-child { outline: 2px solid var(--text-primary); outline-offset: 3px; }
-        .recog-handoff { position: relative; display: flex; align-items: center; width: 36px; }
-        .recog-handoff i {
-          position: absolute;
-          left: 0;
-          top: -5px;
-          width: 10px;
-          height: 10px;
-          border-radius: 50%;
-          background: var(--text-primary);
-          transform: translateX(0);
-          transition: transform 700ms ease;
+        .recog-handoff {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          color: var(--text-secondary);
+          font-size: 13px;
+          font-weight: 650;
+          white-space: nowrap;
         }
-        .recog-manual[data-frame="1"] .recog-handoff i { transform: translateX(22px); }
-        .recog-tag { flex: 1 1 8em; }
-        .recog-split { display: flex; gap: 8px; }
-        .recog-retry[data-frame="0"] .recog-split svg:last-child,
-        .recog-retry[data-frame="1"] .recog-split svg:last-child { opacity: 0.28; }
+        .recog-lane { display: flex; align-items: center; gap: 10px; min-height: 44px; flex-wrap: wrap; }
+        .recog-tag { flex: 0 0 9.5em; color: var(--text-primary); font-weight: 650; }
+        .recog-outcome {
+          padding: 6px 10px;
+          border: 1px solid var(--border-default);
+          border-radius: 8px;
+          background: var(--surface-base);
+          color: var(--text-primary);
+          font-size: 15px;
+          font-weight: 650;
+        }
+        .recog-outcome.is-extra { border-style: dashed; border-color: var(--text-primary); }
         .recog-missing {
           padding: 8px 10px;
           border: 1.5px dashed var(--accent-divergence);
@@ -410,54 +335,12 @@ export function Recognition() {
           font-weight: 650;
           font-size: 15px;
         }
-        .recog-evidence[data-frame="0"] .recog-row > :nth-child(n+3),
-        .recog-evidence[data-frame="1"] .recog-row > :nth-child(n+5),
-        .recog-evidence[data-frame="2"] .recog-row > :last-child { opacity: 0.28; }
-        .recog-rules { gap: 14px; }
-        .recog-rule { display: grid; gap: 8px; width: 100%; }
-        .recog-track {
-          position: relative;
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 8px;
-        }
-        .recog-track span {
-          min-height: 36px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          border: 1px solid var(--border-default);
-          border-radius: 8px;
-          font-size: 14px;
-          color: var(--text-primary);
-        }
-        .recog-track[data-at="2"] span:last-of-type,
-        .recog-track[data-at="1"] span:first-of-type { border-color: var(--text-primary); font-weight: 650; }
-        .recog-mark {
-          position: absolute;
-          top: 13px;
-          left: 16%;
-          width: 10px;
-          height: 10px;
-          border-radius: 50%;
-          background: var(--text-primary);
-          box-shadow: 0 0 0 3px var(--surface-raised);
-          transition: left 700ms ease;
-        }
-        .recog-track[data-at="2"] .recog-mark { left: 66%; }
-        .recog-rules[data-frame="2"] .recog-rule:first-child .recog-track { outline: 2px solid var(--text-primary); outline-offset: 4px; }
-        .recog-mismatch { margin: 0; line-height: 1.35; }
-        .recog-mismatch span {
-          display: inline-block;
-          margin-right: 6px;
-          font-weight: 700;
-          letter-spacing: 0.04em;
-          text-transform: uppercase;
-          font-size: 12px;
-          color: var(--text-primary);
-        }
-        .recog-rules[data-frame="0"] .recog-mismatch,
-        .recog-rules[data-frame="1"] .recog-mismatch { opacity: 0.4; }
+        .recog-evidence { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; }
+        .recog-bit { display: inline-flex; align-items: center; gap: 8px; color: var(--text-primary); font-size: 15px; font-weight: 650; }
+        .recog-rules { gap: 16px; }
+        .recog-rule { display: grid; gap: 4px; }
+        .recog-rule p, .recog-plain { margin: 0; line-height: 1.35; color: var(--text-primary); font-size: 16px; }
+        .recog-plain { color: var(--text-secondary); }
         @media (prefers-reduced-motion: no-preference) {
           html:not([data-motion='reduced']):not([data-motion='final']) .recog-grid.is-staged li {
             animation: recog-in 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -475,19 +358,27 @@ export function Recognition() {
         }
         @media (prefers-reduced-motion: reduce) {
           .recog-grid li { animation: none; opacity: 1; }
-          .recog-mark, .recog-handoff i { transition: none; }
+        }
+        @media (max-width: 1280px) {
+          .recog-evidence { flex-direction: column; align-items: flex-start; }
+          .recog-evidence .recog-arrow { transform: rotate(90deg); }
         }
         @media (max-width: 1000px) {
           .recog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .recog-evidence { flex-direction: column; align-items: flex-start; }
+          .recog-evidence .recog-arrow { transform: rotate(90deg); }
         }
         @media (max-width: 680px) {
-          .recog-lead { flex-direction: column; align-items: flex-start; }
           .recog-grid { grid-template-columns: 1fr; }
           .recog-grid h3 { font-size: 20px; }
           .recog-pair { grid-template-columns: 1fr; }
-          .recog-handoff { transform: rotate(90deg); width: 36px; height: 22px; }
+          .recog-handoff { justify-content: center; }
+          .recog-handoff .recog-arrow { transform: rotate(90deg); }
           .recog-tag { flex-basis: auto; }
+          .recog-lane { align-items: flex-start; }
           .recog-box, .recog-doc { width: min(100%, 280px); }
+          .recog-evidence { flex-direction: column; align-items: flex-start; }
+          .recog-evidence .recog-arrow { transform: rotate(90deg); }
         }
       `}</style>
     </section>
