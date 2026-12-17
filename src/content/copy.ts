@@ -51,9 +51,9 @@ export const homeCopy = {
     },
   },
   recognition: {
-    label: 'When this becomes a Galactos problem',
+    label: 'When This Becomes a Galactos Problem',
     headline: 'Any one of these is reason to check.',
-    intro: 'For a workflow that touches customers, money or operations:',
+    intro: '',
     signals: [
       'Misses happen and are hard to reproduce.',
       'Someone still checks its work by hand.',

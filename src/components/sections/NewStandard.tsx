@@ -1,4 +1,5 @@
-/* 2026-12-16: MAX-1573 drops the s3-s4 seam. This section is "Done" has two meanings.
+/* 2026-12-17: Drop the “local evidence can be necessary” line. Keep the verification sentence.
+   2026-12-16: MAX-1573 drops the s3-s4 seam. This section is "Done" has two meanings.
    From 1280px up, vertical padding is 88px so the section gap stays within --space-section + 48px.
    2026-11-05: Match galactos-mock-done.png. One diagram: local evidence ends at a
    ghost self-report; terminal evidence drops to independent verification.
@@ -304,9 +305,6 @@ export function NewStandard({ staticReview = false }: { staticReview?: boolean }
           </div>
           <div className="s4-close">
             <p className="s4-close-title">Verification begins where local success ends.</p>
-            <p className="s4-close-sub">
-              Local evidence can be necessary without being sufficient for completion.
-            </p>
           </div>
         </div>
 

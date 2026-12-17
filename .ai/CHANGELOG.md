@@ -29,6 +29,9 @@ Format:
 
 ---
 
+## 2026-12-17
+- [cursor] MAX-1570, MAX-1575, and recognition: the refund case is an execution track plus a business-outcome band, the mechanism cycles three distinct workflows on a dotted sequence, and recognition is a six-signal diagram grid. The left spine and seam dots are no longer painted.
+
 ## 2026-12-16
 - [cursor] MAX-1574, MAX-1570, and MAX-1575: hero copy is centered over a paired rail reveal, the refund sequence leads with numerals, and the mechanism diagram is a full-width local-versus-terminal stage with three illustrative workflows.
 - [cursor] MAX-1574 and MAX-1570: hero cards are centered sentences, the stray seam is hidden from 768px to 1279px, and the refund sequence names each actor without repeated column labels.
