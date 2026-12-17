@@ -1,5 +1,8 @@
-/* 2026-12-16: MAX-1573. Approach uses .container-editorial at 1200px.
-   From 1280px up, padding is 88px over 48px so the gap on either side stays within --space-section + 48px.
+/* 2026-12-17: Restored the wide Approach frame from cccd413 and removed the Approach eyebrow rule.
+   The diagram stacks below 1100px so the seven nodes are not compressed or scrolled sideways.
+   From 1280px up, vertical padding is 88px over 48px so the gap before the invitation stays within --space-section + 48px.
+   Desktop padding stays clear of the side line. Anchor remains section-credibility.
+   2026-12-16: MAX-1573. Approach had been pulled into the 1200px editorial container.
    2026-11-06: Right-side diagram is a fixed chain: bracket over six nodes, side arrow into the outcome.
    2026-11-06: Tuned Approach to galactos-section-8-approach.png line breaks and column rule.
    2026-11-05: Rebuilt as Approach from galactos-section-8-approach.png (MAX-1026).
@@ -137,7 +140,7 @@ const DASHED_LINKS = new Set([1, 2])
 
 function WorkflowDiagram() {
   return (
-    <div className="approach-diagram" role="img" aria-label="One bounded workflow under investigation, from model through system of record to a verified business outcome.">
+    <div className="approach-diagram">
       <div className="approach-banner">One bounded workflow under investigation</div>
       <div className="approach-track">
         <div className="approach-slots">
@@ -148,7 +151,14 @@ function WorkflowDiagram() {
                 <span className="approach-stem" aria-hidden="true" />
                 <div className="approach-card">
                   <NodeIcon name={node.icon} />
-                  <span>{node.label}</span>
+                  <span>
+                    {node.label.includes(' / ') ? (
+                      <>
+                        {node.label.split(' / ')[0]} /<br />
+                        {node.label.split(' / ')[1]}
+                      </>
+                    ) : node.label}
+                  </span>
                 </div>
                 {node.fault ? (
                   <span className={node.fault === 'state mismatch' ? 'approach-fault approach-fault--return' : 'approach-fault'}>
@@ -200,10 +210,6 @@ export function Credibility() {
       {...storySectionProps('section-credibility')}
     >
       <div className="container-editorial approach-frame">
-        <div className="approach-kicker">
-          <span>Approach</span>
-          <span className="approach-kicker-rule" />
-        </div>
         <div className="approach-split">
           <div className="approach-copy">
             <h2 className="text-display-lg approach-title">
@@ -241,24 +247,19 @@ export function Credibility() {
         @media (min-width: 1280px) {
           .approach { padding: 88px 0 48px; }
         }
-        .approach-frame { display: flex; flex-direction: column; gap: 40px; }
-        .approach-kicker {
-          display: flex;
-          align-items: center;
-          gap: 16px;
-          font-family: var(--font-body);
-          font-size: 12px;
-          font-weight: 600;
-          letter-spacing: 0.14em;
-          text-transform: uppercase;
-          color: var(--text-primary);
+        .approach-frame { display: flex; flex-direction: column; }
+        .approach .approach-frame { max-width: 1560px; }
+        @media (min-width: 1280px) {
+          .approach .approach-frame { padding-left: 64px; padding-right: 48px; }
         }
-        .approach-kicker-rule { flex: 1; height: 1px; background: var(--text-primary); }
         .approach-split {
           display: grid;
-          grid-template-columns: minmax(420px, 460px) minmax(0, 1fr);
-          column-gap: 40px;
+          grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+          column-gap: 32px;
           align-items: center;
+        }
+        @media (min-width: 1500px) {
+          .approach-split { grid-template-columns: minmax(340px, 420px) minmax(0, 1fr); column-gap: 40px; }
         }
         .approach-copy {
           border-right: 1px solid var(--border-default);
@@ -350,8 +351,10 @@ export function Credibility() {
         .approach-rail { display: none; }
         .approach-node {
           position: relative;
-          flex: 1 1 0;
-          min-width: 0;
+          flex: 1 1 96px;
+          width: 104px;
+          max-width: 112px;
+          min-width: 88px;
           display: flex;
           flex-direction: column;
           align-items: center;
@@ -377,7 +380,7 @@ export function Credibility() {
           background: var(--text-primary);
         }
         .approach-card {
-          width: min(100%, 112px);
+          width: 100%;
           height: 116px;
           border: 1.5px solid var(--text-primary);
           border-radius: 14px;
@@ -389,14 +392,14 @@ export function Credibility() {
           gap: 10px;
           padding: 10px 8px;
           text-align: center;
-          font-size: 14px;
+          font-size: 13px;
           font-weight: 650;
           line-height: 1.15;
         }
         .approach-link {
-          flex: 1 1 32px;
-          min-width: 28px;
-          max-width: 48px;
+          flex: 1 1 12px;
+          min-width: 12px;
+          max-width: 22px;
           height: 116px;
           margin-top: 18px;
           display: flex;
@@ -455,8 +458,8 @@ export function Credibility() {
         }
         .approach-finish {
           position: relative;
-          flex: 0 0 148px;
-          width: 148px;
+          flex: 0 0 132px;
+          width: 132px;
           display: flex;
           flex-direction: column;
           align-items: center;
@@ -477,8 +480,8 @@ export function Credibility() {
           color: color-mix(in srgb, var(--accent-success) 70%, var(--text-primary));
         }
         .approach-outcome {
-          width: 148px;
-          height: 132px;
+          width: 132px;
+          height: 128px;
           border-radius: 16px;
           border: 1.5px solid color-mix(in srgb, var(--accent-success) 62%, var(--text-primary));
           background: color-mix(in srgb, var(--accent-success) 16%, var(--surface-base));
@@ -494,12 +497,27 @@ export function Credibility() {
           font-weight: 700;
           line-height: 1.15;
         }
-        @media (max-width: 980px) {
-          .approach-split { grid-template-columns: 1fr; }
+        @media (max-width: 1099px) {
+          .approach-split { grid-template-columns: 1fr; row-gap: 36px; }
           .approach-copy { border-right: 0; padding-right: 0; }
-          .approach-banner { white-space: normal; }
-          .approach-diagram { overflow-x: auto; }
-          .approach-track { min-width: 760px; }
+          .approach-title { max-width: 16ch; }
+          .approach-banner { width: auto; max-width: 100%; white-space: normal; margin: 0 0 16px; }
+          .approach-diagram { overflow: visible; }
+          .approach-track, .approach-slots { flex-direction: column; align-items: flex-start; min-width: 0; }
+          .approach-node, .approach-link, .approach-node::before, .approach-link::before { position: static; }
+          .approach-node::before, .approach-link::before { display: none; }
+          .approach-node { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px; width: 100%; max-width: none; min-width: 0; flex: none; }
+          .approach-stem { display: none; }
+          .approach-card { width: min(100%, 220px); height: auto; min-height: 96px; }
+          .approach-link, .approach-link--arrow {
+            width: 28px; max-width: 28px; height: 28px; min-width: 28px;
+            margin: 2px 0 2px 96px; flex: 0 0 28px; transform: rotate(90deg);
+          }
+          .approach-fault { margin: 0; min-height: 0; max-width: 22ch; text-align: left; }
+          .approach-fault::before { display: none; }
+          .approach-finish { position: static; width: auto; flex: none; flex-direction: row; align-items: center; gap: 12px; padding: 0; }
+          .approach-verified-label { position: static; }
+          .approach-outcome { width: min(100%, 220px); height: auto; min-height: 108px; }
         }
       `}</style>
     </section>

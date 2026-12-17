@@ -29,12 +29,13 @@ test('canonical definition is identical in meta, Open Graph, JSON-LD, and the vi
 test('view-source of / contains the H1 and each section headline', () => {
   const phrases = [
     'Your AI workflow can say',
-    'Every step passed. The subscription is still active.',
+    'A customer asked to cancel and get a refund. The subscription is still active.',
     'Any one of these is reason to check.',
     'A definition of done, and the evidence for every gap.',
     "Six ways a finished workflow isn't finished.",
     'Follow the business outcome, not the green checks.',
-    'One workflow. Diagnose it, then fix it if you choose.',
+    'We’ll audit one workflow and fix it if you choose.',
+    'Reliability Diagnostic Artifacts in Depth',
     "Have a workflow you don't completely trust?",
   ]
   const visible = home

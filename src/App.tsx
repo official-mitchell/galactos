@@ -1,6 +1,6 @@
 /* 2026-12-16: MAX-1573 landing order matches sections.ts:
    Hero, CaseSection, Mechanism, NewStandard, Recognition, CrossDomain,
-   Deliverables, FailureMap, Method, Engagement, Credibility, FinalCta.
+   Deliverables, FailureMap, Method, Engagement, DiagnosticArtifacts, Credibility, FinalCta.
    2026-12-09: /method is the longer method page. Trust stays off the landing page.
    2026-11-06: MAX-1029 renders /privacy and /terms from the URL.
    2026-11-04: MAX-1014 mounts scroll seams beside the spine.
@@ -20,6 +20,7 @@ import { Mechanism } from './components/sections/Mechanism';
 import { NewStandard } from './components/sections/NewStandard';
 import { CrossDomain } from './components/sections/CrossDomain';
 import { Credibility } from './components/sections/Credibility';
+import { DiagnosticArtifacts } from './components/sections/DiagnosticArtifacts';
 import { Recognition } from './components/sections/Recognition';
 import { Deliverables } from './components/sections/Deliverables';
 import { FailureMap } from './components/sections/FailureMap';
@@ -188,6 +189,7 @@ export default function App({ initialPath = '/' }: { initialPath?: string }) {
             <FailureMap />
             <Method />
             <Engagement />
+            <DiagnosticArtifacts />
             <Credibility />
             <FinalCta />
           </main>

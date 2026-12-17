@@ -1,37 +1,102 @@
-/* 2026-12-16: MAX-1573 drops the s3-s4 seam. This section is Local vs terminal success.
+/* 2026-12-17: The diagram title sits under Model and Retrieval. The tabs sit under the terminal.
+   The scenario lines are left-aligned.
+   2026-12-17: No auto-cycle. A tab stays selected. The trail plays once, then rests.
+   Connector labels are pills. System of Record sits in the center of the lower row.
+   Terminal checks keep their own icons and X marks. The panel itself stays neutral.
+   2026-12-17: Serpentine local trail, quiet auto-cycle, separate terminal assessment.
+   Icons sit above titles. Status is a word plus a mark. The close line keeps italic “done.”
+   2026-12-17: Timed workflow cycle, distinct evidence, sequential dotted joins, specific terminal checks.
+   The close line is upright; “done” is the italic accent.
+   2026-12-16: MAX-1575. Diagram title, two-row local evidence, three keyboard workflows.
+   Section heading and close line are centered. The long caption and the component-success paragraph are gone.
+   2026-12-16: MAX-1573 drops the s3-s4 seam. This section is Local vs terminal success.
    Desktop padding matches the 88px sections so the gap stays within --space-section + 48px.
    2026-12-07: checkmark strokes use var(--on-accent) so lint:tokens passes.
-   2026-11-05: Enlarged the local-success diagram: cards, icons, dashed joins, and the obligation circle.
-   2026-11-05: Rebuilt the diagram to match galactos-mock-section-3-local-success:
-   seven local steps, all OK, dashed gaps, and an unresolved business obligation.
-   2026-11-04: MAX-1014 starts the S3→S4 closing line on the shared seam x.
-   2026-11-04: MAX-1011 carries the Mechanism reader question and seam from sections.ts.
-   2026-11-03: MAX-998 raised font sizes under 12px to 12px.
+   2026-11-05: Enlarged the local-success diagram.
    2026-11-03: decomposed from the Figma Make landing export into the root app (MAX-993). */
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { storySectionProps } from '../../content/sections';
 
-type Step = {
-  id: string;
+type IconName = 'chip' | 'store' | 'code' | 'queue' | 'gear' | 'person' | 'record';
+type CheckIconName = 'subscription' | 'payment' | 'owner' | 'follow' | 'invoice' | 'account';
+
+type Evidence = {
   label: string;
-  status: string;
-  icon: 'chip' | 'store' | 'code' | 'queue' | 'gear' | 'person' | 'record';
+  detail: string;
+  reported: string;
+  icon: IconName;
 };
 
-const STEPS: Step[] = [
-  { id: 'model', label: 'Model', status: 'OK', icon: 'chip' },
-  { id: 'retrieval', label: 'Retrieval', status: 'OK', icon: 'store' },
-  { id: 'api', label: 'API', status: 'OK', icon: 'code' },
-  { id: 'queue', label: 'Queue', status: 'OK', icon: 'queue' },
-  { id: 'automation', label: 'Automation', status: 'OK', icon: 'gear' },
-  { id: 'hitl', label: 'HITL approval', status: 'Accepted', icon: 'person' },
-  { id: 'record', label: 'System of record', status: 'OK', icon: 'record' },
+type Workflow = {
+  id: string;
+  label: string;
+  wanted: string;
+  doneMeans: string;
+  steps: Evidence[];
+  joins: string[];
+  checks: { label: string; result: string; icon: CheckIconName }[];
+};
+
+const JOINS = ['Context Loss', 'Handoff Delay', 'Retry Risk', 'State Mismatch'];
+
+const WORKFLOWS: Workflow[] = [
+  {
+    id: 'refund',
+    label: 'Cancel and Refund',
+    wanted: 'A customer asked to cancel the subscription and get the payment back.',
+    doneMeans: 'the subscription is canceled and the payment is refunded.',
+    joins: JOINS,
+    steps: [
+      { label: 'Model', detail: 'Cancel and refund request read.', reported: 'Reported Success', icon: 'chip' },
+      { label: 'Retrieval', detail: 'Refund policy located.', reported: 'Reported Success', icon: 'store' },
+      { label: 'API', detail: 'Refund call returned HTTP 200.', reported: 'Acknowledged', icon: 'code' },
+      { label: 'Queue', detail: 'Cancellation job accepted.', reported: 'Accepted', icon: 'queue' },
+      { label: 'System of Record', detail: 'Subscription still active.', reported: 'Record Disagrees', icon: 'record' },
+    ],
+    checks: [
+      { label: 'Subscription Canceled?', result: 'Not shown', icon: 'subscription' },
+      { label: 'Payment Refunded?', result: 'Not settled', icon: 'payment' },
+    ],
+  },
+  {
+    id: 'lead',
+    label: 'Lead Follow-up',
+    wanted: 'A new lead asked for a person to follow up.',
+    doneMeans: 'someone owns the lead and a follow-up is logged.',
+    joins: JOINS,
+    steps: [
+      { label: 'Model', detail: 'The lead inquiry was read.', reported: 'Reported Success', icon: 'chip' },
+      { label: 'Retrieval', detail: 'The account record opened.', reported: 'Reported Success', icon: 'store' },
+      { label: 'API', detail: 'The CRM write was accepted.', reported: 'Acknowledged', icon: 'code' },
+      { label: 'Queue', detail: 'A follow-up task was queued.', reported: 'Accepted', icon: 'queue' },
+      { label: 'System of Record', detail: 'No follow-up is stored on the lead.', reported: 'Record Disagrees', icon: 'record' },
+    ],
+    checks: [
+      { label: 'Owner Assigned?', result: 'Not recorded', icon: 'owner' },
+      { label: 'Follow-up Logged?', result: 'Missing', icon: 'follow' },
+    ],
+  },
+  {
+    id: 'invoice',
+    label: 'Invoice Collection',
+    wanted: 'A customer was asked to pay an open invoice.',
+    doneMeans: 'the invoice is paid and the account is current.',
+    joins: JOINS,
+    steps: [
+      { label: 'Model', detail: 'The invoice request was read.', reported: 'Reported Success', icon: 'chip' },
+      { label: 'Retrieval', detail: 'The open balance was found.', reported: 'Reported Success', icon: 'store' },
+      { label: 'API', detail: 'The payment request was accepted.', reported: 'Acknowledged', icon: 'code' },
+      { label: 'Automation', detail: 'The reminder was marked sent.', reported: 'Reported Success', icon: 'gear' },
+      { label: 'System of Record', detail: 'The invoice is still open.', reported: 'Record Disagrees', icon: 'record' },
+    ],
+    checks: [
+      { label: 'Invoice Paid?', result: 'Not settled', icon: 'invoice' },
+      { label: 'Account Current?', result: 'Still due', icon: 'account' },
+    ],
+  },
 ];
 
-/** Gap labels sit under the dashed joins. Empty slots stay unlabeled. */
-const GAPS = ['context loss', '', 'handoff delay', 'retry risk', '', 'approval ambiguity', 'state mismatch'];
-
-function StepIcon({ name }: { name: Step['icon'] }) {
+function StepIcon({ name }: { name: IconName }) {
   const common = {
     width: 26,
     height: 26,
@@ -92,23 +157,102 @@ function StepIcon({ name }: { name: Step['icon'] }) {
   );
 }
 
-function LocalStep({ step }: { step: Step }) {
-  return (
-    <article className="s3-step" data-status={step.status}>
-      <span className="s3-step-label">{step.label}</span>
-      <span className="s3-step-icon">
-        <StepIcon name={step.icon} />
-      </span>
-      <span className="s3-step-status">
-        <span className="s3-check" aria-hidden="true" />
-        {step.status}
-      </span>
-    </article>
-  );
+
+function CheckIcon({ name }: { name: CheckIconName }) {
+  const common = {
+    width: 28,
+    height: 28,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.5,
+    strokeLinecap: 'round' as const,
+    strokeLinejoin: 'round' as const,
+    'aria-hidden': true,
+  };
+  if (name === 'subscription') {
+    return <svg {...common}><path d="M16.5 7.5A6.5 6.5 0 1 0 19 12" /><path d="M19 7.5V12h-4.5" /></svg>;
+  }
+  if (name === 'payment') {
+    return <svg {...common}><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M3 10h18M7 14h4" /></svg>;
+  }
+  if (name === 'owner') {
+    return <svg {...common}><circle cx="12" cy="8" r="3" /><path d="M6.5 19c.6-2.6 2.7-4 5.5-4s4.9 1.4 5.5 4" /></svg>;
+  }
+  if (name === 'follow') {
+    return <svg {...common}><path d="M7 4h8l4 4v12H7z" /><path d="M15 4v4h4M9 13h6M9 17h4" /></svg>;
+  }
+  if (name === 'invoice') {
+    return <svg {...common}><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z" /><path d="M9 8h6M9 12h6" /></svg>;
+  }
+  return <svg {...common}><rect x="4" y="4" width="16" height="16" rx="2" /><path d="M8 9h8M8 13h8M8 17h5" /></svg>;
 }
 
 export function Mechanism() {
+  const [index, setIndex] = useState(0);
+  const [inView, setInView] = useState(false);
+  const [motionOk, setMotionOk] = useState(false);
+  const [beat, setBeat] = useState(9);
   const sectionRef = useRef<HTMLElement>(null);
+  const seen = useRef(-1);
+  const workflow = WORKFLOWS[index];
+  const playing = motionOk && inView && beat < 9;
+
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.2 },
+    );
+    observer.observe(node.querySelector('.s3-diagram') ?? node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const root = document.documentElement;
+    const blocked = media.matches || root.dataset.motion === 'reduced' || root.dataset.motion === 'final';
+    setMotionOk(!blocked);
+  }, []);
+
+  useEffect(() => {
+    if (!motionOk || !inView || seen.current === index) return;
+    seen.current = index;
+    const token = index;
+    setBeat(0);
+    const timers = Array.from({ length: 9 }, (_, offset) => window.setTimeout(() => {
+      if (seen.current === token) setBeat(offset + 1);
+    }, (offset + 1) * 480));
+    return () => {
+      if (seen.current !== token) timers.forEach((timer) => window.clearTimeout(timer));
+    };
+  }, [motionOk, inView, index]);
+
+  function choose(next: number) {
+    setIndex(next);
+    document.getElementById(`s3-tab-${WORKFLOWS[next].id}`)?.focus();
+  }
+
+  function onTabsKey(event: React.KeyboardEvent<HTMLDivElement>) {
+    const next = event.key === 'ArrowRight' || event.key === 'ArrowDown'
+      ? (index + 1) % WORKFLOWS.length
+      : event.key === 'ArrowLeft' || event.key === 'ArrowUp'
+        ? (index - 1 + WORKFLOWS.length) % WORKFLOWS.length
+        : event.key === 'Home' ? 0
+        : event.key === 'End' ? WORKFLOWS.length - 1
+        : -1;
+    if (next < 0) return;
+    event.preventDefault();
+    choose(next);
+  }
+
+  function tone(reported: string) {
+    if (reported === 'Acknowledged') return 'ack';
+    if (reported === 'Accepted') return 'accepted';
+    if (reported === 'Record Disagrees') return 'gap';
+    return 'reported';
+  }
 
   return (
     <section
@@ -118,317 +262,386 @@ export function Mechanism() {
       {...storySectionProps('section-mechanism')}
     >
       <div className="container-editorial s3">
-        <p className="s3-kicker">Local success ≠ terminal success</p>
+        <h2>Every component can report success while the workflow still <em>fails.</em></h2>
+        <p className="s3-sub">
+          The gap becomes harder to see when work crosses models, retrieval, APIs, queues,
+          automation, approvals, and the system of record.
+        </p>
 
-        <div className="s3-grid">
-          <div className="s3-copy">
-            <h2>Every component can report success while the workflow still fails.</h2>
-            <p>
-              Component success tells you that a local step behaved as expected. It does not
-              necessarily tell you that the business state the workflow was supposed to create now
-              exists.
-            </p>
-            <p>
-              The gap becomes harder to see when work crosses models, retrieval systems, APIs,
-              queues, automation platforms, HITL approvals, and systems of record.
-            </p>
-            <p className="s3-close">
-              Reliability therefore requires a different standard for “done.”
-            </p>
-          </div>
-
-          <div className="s3-diagram" aria-label="Local component signals beside an unresolved business obligation">
-            <div className="s3-bands">
-              <span className="s3-band">Local evidence</span>
-              <span className="s3-band">Terminal evidence</span>
+        <div
+          className="s3-diagram"
+          data-playing={playing ? 'true' : 'false'}
+          aria-label="Local success is not terminal success"
+        >
+          <div id="s3-panel" role="tabpanel" aria-labelledby={`s3-tab-${workflow.id}`}>
+            <div className="s3-setup">
+              <p>{workflow.wanted}</p>
+              <p><span>Done would mean </span>{workflow.doneMeans}</p>
             </div>
-
-            <div className="s3-flow">
-              {STEPS.map((step, index) => (
-                <React.Fragment key={step.id}>
-                  <LocalStep step={step} />
-                  {index < STEPS.length - 1 ? (
-                    <div className="s3-gap" style={{ transitionDelay: `${180 + index * 70}ms` }}>
-                      <span className="s3-gap-line" />
-                      {GAPS[index] ? <span className="s3-gap-label">{GAPS[index]}</span> : null}
-                    </div>
-                  ) : null}
-                </React.Fragment>
-              ))}
-              <div className="s3-gap s3-gap-last" aria-hidden="true">
-                <span className="s3-gap-line" />
-              </div>
-              <div className="s3-obligation">
-                <div className="s3-obligation-mark">
-                  <span>Business obligation</span>
-                  <strong>?</strong>
+            <div className="s3-stage">
+              <ol className="s3-chain" aria-label="Local evidence, in order">
+                {workflow.steps.map((step, stepIndex) => (
+                  <React.Fragment key={step.label}>
+                    <li className={`s3-step s3-at-${stepIndex}${beat >= stepIndex * 2 ? ' is-reached' : ''}`}>
+                      <span className="s3-order">{stepIndex + 1}</span>
+                      <span className="s3-step-icon" aria-hidden="true"><StepIcon name={step.icon} /></span>
+                      <span className="s3-step-label">{step.label}</span>
+                      <span className="s3-step-detail">{step.detail}</span>
+                      <span className={`s3-status is-${tone(step.reported)}`}>
+                        <span className="s3-status-mark" aria-hidden="true" />
+                        {step.reported}
+                      </span>
+                    </li>
+                    {stepIndex < workflow.joins.length ? (
+                      <li className={`s3-join s3-at-j${stepIndex}${beat >= stepIndex * 2 + 1 ? ' is-reached' : ''}`}>
+                        <span>{workflow.joins[stepIndex]}</span>
+                      </li>
+                    ) : null}
+                    {stepIndex === 1 ? (
+                      <li className="s3-title-slot">
+                        <p className="s3-diagram-title">Local Success ≠ Terminal Success</p>
+                      </li>
+                    ) : null}
+                  </React.Fragment>
+                ))}
+              </ol>
+              <aside className="s3-terminal" aria-label="Terminal evidence">
+                <p className="s3-band">Terminal Evidence</p>
+                <p className="s3-terminal-note">Checked in the system of record, apart from the steps above.</p>
+                <div className="s3-checks">
+                  {workflow.checks.map((check) => (
+                    <p key={check.label}>
+                      <CheckIcon name={check.icon} />
+                      <span>{check.label}</span>
+                      <strong><i className="s3-x" aria-hidden="true" />{check.result}</strong>
+                    </p>
+                  ))}
                 </div>
-                <p>Local signals do not prove the intended business outcome was achieved.</p>
-              </div>
+              </aside>
             </div>
-
-            <p className="s3-legend">
-              <span className="s3-legend-dash" aria-hidden="true" />
-              Observed success at each local component does not automatically compose into verified
-              completion.
-            </p>
+          </div>
+          <div className="s3-controls">
+            <div className="s3-tabs" role="tablist" aria-label="Illustrative workflows" onKeyDown={onTabsKey}>
+              {WORKFLOWS.map((item, itemIndex) => (
+                <button
+                  key={item.id}
+                  id={`s3-tab-${item.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={itemIndex === index}
+                  aria-controls="s3-panel"
+                  tabIndex={itemIndex === index ? 0 : -1}
+                  className={itemIndex === index ? 'is-on' : undefined}
+                  onClick={() => choose(itemIndex)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
+
+        <p className="s3-close">
+          Reliability therefore requires a different standard for <em>“done.”</em>
+        </p>
       </div>
 
       <style>{`
-        #section-mechanism {
-          background: var(--surface-base);
-          padding: clamp(96px, 11vw, 160px) 0;
-        }
-        @media (min-width: 1280px) {
-          #section-mechanism { padding: 88px 0; }
-        }
-        .s3-kicker {
-          margin: 0 0 20px;
-          font-family: var(--font-body);
-          font-size: 13px;
-          font-weight: 600;
-          letter-spacing: 0.04em;
-          text-transform: uppercase;
-          color: var(--text-secondary);
-        }
-        .s3-grid {
-          display: grid;
-          grid-template-columns: minmax(260px, 360px) minmax(0, 1fr);
-          gap: 24px 32px;
-          align-items: start;
-        }
-        .s3-copy { min-width: 0; }
-        .s3-diagram { min-width: 0; }
-        .s3-copy h2 {
-          margin: 0 0 28px;
-          max-width: 100%;
+        #section-mechanism { background: var(--surface-base); padding: clamp(96px, 11vw, 160px) 0; }
+        @media (min-width: 1280px) { #section-mechanism { padding: 88px 0; } }
+        .s3 h2 {
+          margin: 0 auto 16px;
+          max-width: 18em;
+          text-align: center;
           font-family: var(--font-display);
           font-weight: 700;
-          font-size: clamp(32px, 3.2vw, 48px);
-          line-height: 1.08;
+          font-style: normal;
+          font-size: clamp(36px, 4.4vw, 60px);
+          line-height: 1.05;
+          letter-spacing: -0.03em;
+          color: var(--text-primary);
+        }
+        .s3 h2 em, .s3-close em { font-style: italic; font-weight: 500; }
+        .s3-sub {
+          margin: 0 auto 28px;
+          max-width: 62ch;
+          text-align: center;
+          font-size: 18px;
+          line-height: 1.5;
+          color: var(--text-secondary);
+        }
+        .s3-setup { margin-bottom: 28px; }
+        .s3-setup p {
+          margin: 0 0 6px;
+          max-width: 62ch;
+          text-align: left;
+          font-size: 18px;
+          line-height: 1.5;
+          color: var(--text-secondary);
+        }
+        .s3-setup p:last-child {
+          font-family: var(--font-display);
+          font-size: 22px;
+          line-height: 1.3;
+          color: var(--text-primary);
+        }
+        .s3-setup span { font-family: var(--font-body); font-size: 16px; color: var(--text-secondary); }
+        .s3-title-slot { list-style: none; margin: 8px 0 18px; padding: 0; }
+        .s3-diagram-title {
+          margin: 0;
+          text-align: left;
+          font-family: var(--font-display);
+          font-size: clamp(22px, 2vw, 28px);
+          font-weight: 650;
           letter-spacing: -0.02em;
           color: var(--text-primary);
         }
-        .s3-copy p {
-          margin: 0 0 16px;
-          max-width: none;
-          font-family: var(--font-body);
-          font-size: 16px;
-          line-height: 1.55;
-          color: var(--text-secondary);
+        .s3-controls { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 16px; margin: 28px 0 0; }
+        .s3-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+        .s3-tabs button {
+          min-height: 44px;
+          padding: 8px 14px;
+          border-radius: 4px;
+          border: 1px solid var(--border-default);
+          background: var(--surface-raised);
+          color: var(--text-primary);
+          font: 600 15px/1.2 var(--font-body);
+          cursor: pointer;
         }
-        .s3-close {
-          margin-top: 28px !important;
-          padding-top: 20px;
-          border-top: 1px solid var(--border-default);
-          max-width: none !important;
-          font-family: var(--font-display) !important;
-          font-size: clamp(22px, 2vw, 28px) !important;
-          font-weight: 700 !important;
-          line-height: 1.2 !important;
-          letter-spacing: -0.015em;
-          color: var(--text-primary) !important;
-        }
-        .s3-diagram { min-width: 0; }
-        .s3-bands {
-          display: flex;
-          justify-content: space-between;
-          align-items: flex-end;
-          gap: 24px;
-          margin-bottom: 14px;
-        }
-        .s3-band {
-          border-bottom: 1px solid var(--border-default);
-          padding-bottom: 6px;
-          font-family: var(--font-body);
-          font-size: 12px;
-          font-weight: 600;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
-          color: var(--text-secondary);
-        }
-        .s3-flow {
-          position: relative;
-          display: flex;
-          align-items: center;
-          gap: 0;
-          overflow: visible;
-          padding-bottom: 72px;
-        }
-        .s3-flow::before {
-          content: "";
-          position: absolute;
-          left: 0;
-          right: 56px;
-          top: 84px;
-          border-top: 2px dashed var(--accent-divergence);
-          z-index: 0;
-        }
-        .s3-step {
-          position: relative;
-          z-index: 1;
-          flex: 1 1 0;
-          min-width: 72px;
-          height: 168px;
+        .s3-tabs button.is-on { background: var(--text-primary); color: var(--surface-base); border-color: var(--text-primary); }
+        .s3-tabs button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+        .s3-stage { display: block; }
+        .s3-chain {
           display: flex;
           flex-direction: column;
-          align-items: center;
-          justify-content: space-between;
-          gap: 8px;
-          padding: 14px 8px 12px;
-          border: 1px solid var(--border-default);
-          border-radius: 4px;
-          background: var(--surface-raised);
-          text-align: center;
-          box-sizing: border-box;
+          gap: 0;
+          list-style: none;
+          margin: 0;
+          padding: 0;
         }
-        .s3-step-label {
-          min-height: 2.6em;
-          font-family: var(--font-body);
-          font-size: 12px;
-          font-weight: 500;
-          letter-spacing: 0.04em;
-          text-transform: uppercase;
-          line-height: 1.25;
-          color: var(--text-muted);
-        }
-        .s3-step-icon { color: var(--text-primary); display: flex; }
-        .s3-step-status {
+        .s3-step {
           display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 8px;
+          min-height: 0;
+          padding: 18px 16px 16px;
+          border: 1px solid var(--border-default);
+          border-radius: 8px;
+          background: var(--surface-raised);
+          transition: opacity 480ms ease;
+        }
+        .s3-order { color: var(--text-muted); font-size: 12px; font-weight: 650; letter-spacing: 0.08em; }
+        .s3-step-icon { color: var(--text-primary); display: flex; }
+        .s3-step-label {
+          font-family: var(--font-display);
+          font-size: 22px;
+          font-weight: 650;
+          letter-spacing: -0.02em;
+          line-height: 1.15;
+        }
+        .s3-step-detail { font-size: 15px; line-height: 1.4; color: var(--text-primary); }
+        .s3-status {
+          margin-top: auto;
+          display: inline-flex;
           align-items: center;
-          justify-content: center;
-          gap: 4px;
+          gap: 8px;
           max-width: 100%;
-          font-family: var(--font-body);
-          font-size: 12px;
-          font-weight: 500;
-          color: var(--text-secondary);
+          min-height: 28px;
+          padding: 4px 8px 4px 4px;
+          border-radius: 8px;
+          background: var(--surface-base);
+          color: var(--text-primary);
+          font-size: 13px;
+          font-weight: 650;
+          line-height: 1.25;
         }
-        .s3-check {
-          width: 18px;
-          height: 18px;
-          border-radius: 50%;
-          background: var(--accent-success);
-          display: inline-grid;
-          place-items: center;
-        }
-        .s3-check::after {
+        .s3-status-mark { width: 18px; height: 18px; border-radius: 50%; flex: 0 0 18px; position: relative; }
+        .s3-status.is-reported .s3-status-mark { background: var(--accent-success); }
+        .s3-status.is-reported .s3-status-mark::after {
           content: "";
+          position: absolute;
+          left: 5px;
+          top: 6px;
           width: 6px;
           height: 3px;
           border-left: 1.5px solid var(--on-accent);
           border-bottom: 1.5px solid var(--on-accent);
-          transform: rotate(-45deg) translate(0, -1px);
+          transform: rotate(-45deg);
         }
-        .s3-gap {
-          position: relative;
-          z-index: 0;
-          flex: 0 0 18px;
-          height: 168px;
-          display: flex;
-          align-items: center;
-        }
-        .s3-gap-line { display: none; }
-        .s3-gap-label {
+        .s3-status.is-ack .s3-status-mark { border: 1.5px dashed var(--text-secondary); }
+        .s3-status.is-accepted .s3-status-mark { border: 1.5px solid var(--text-primary); }
+        .s3-status.is-accepted .s3-status-mark::after {
+          content: "";
           position: absolute;
-          top: 176px;
-          left: 50%;
-          width: 76px;
-          transform: translateX(-50%);
-          font-family: var(--font-body);
-          font-size: 12px;
-          line-height: 1.25;
-          text-align: center;
-          color: var(--text-muted);
+          left: 4px;
+          right: 4px;
+          top: 8px;
+          border-top: 1.5px solid var(--text-primary);
         }
-        .s3-gap-last { flex-basis: 16px; }
-        .s3-gap-last .s3-gap-label {
-          left: 0;
-          width: 64px;
-          transform: none;
-        }
-        .s3-obligation {
-          position: relative;
-          z-index: 1;
-          flex: 0 0 136px;
-          height: 168px;
-          justify-content: center;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 10px;
-        }
-        .s3-obligation-mark {
-          width: 128px;
-          height: 128px;
-          border-radius: 50%;
-          border: 3px solid var(--accent-divergence);
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          gap: 2px;
-          text-align: center;
-          color: var(--accent-divergence);
-          background: var(--surface-base);
-        }
-        .s3-obligation-mark span {
-          max-width: 9ch;
-          font-family: var(--font-body);
-          font-size: 12px;
-          font-weight: 600;
-          letter-spacing: 0.06em;
-          text-transform: uppercase;
-          line-height: 1.2;
-        }
-        .s3-obligation-mark strong {
-          font-family: var(--font-display);
-          font-size: 32px;
-          font-weight: 600;
-          line-height: 1;
-        }
-        .s3-obligation p {
+        .s3-status.is-gap { background: var(--tint-divergence); }
+        .s3-status.is-gap .s3-status-mark { background: var(--accent-divergence); }
+        .s3-status.is-gap .s3-status-mark::before,
+        .s3-status.is-gap .s3-status-mark::after {
+          content: "";
           position: absolute;
-          top: 176px;
-          left: 50%;
-          margin: 0;
-          width: 132px;
-          transform: translateX(-50%);
-          text-align: center;
-          font-family: var(--font-body);
-          font-size: 13px;
-          line-height: 1.4;
-          color: var(--text-muted);
+          left: 8px;
+          top: 4px;
+          width: 1.5px;
+          height: 10px;
+          background: var(--on-accent);
         }
-        .s3-legend {
+        .s3-status.is-gap .s3-status-mark::before { transform: rotate(45deg); }
+        .s3-status.is-gap .s3-status-mark::after { transform: rotate(-45deg); }
+        .s3-join {
           display: flex;
-          align-items: flex-start;
-          justify-content: flex-end;
+          flex-direction: row;
+          align-items: center;
           gap: 12px;
-          margin: 4px 0 0 auto;
-          max-width: 46ch;
-          padding-top: 12px;
-          border-top: 1px solid var(--border-default);
-          font-family: var(--font-body);
-          font-size: 15px;
-          font-weight: 600;
-          line-height: 1.35;
-          color: var(--accent-divergence);
+          min-height: 56px;
+          padding: 8px 0 8px 22px;
+          transition: opacity 480ms ease;
         }
-        .s3-legend-dash {
-          flex: 0 0 48px;
-          margin-top: 0.45em;
-          border-top: 2px dashed var(--accent-divergence);
+        .s3-join::before {
+          content: "";
+          width: 0;
+          height: 28px;
+          border-left: 2px dotted var(--text-muted);
         }
-        @media (max-width: 980px) {
-          .s3-grid { grid-template-columns: 1fr; }
-          .s3-copy h2, .s3-close { max-width: 22ch; }
-          .s3-flow { overflow-x: auto; padding-bottom: 12px; }
-          .s3-step { flex: 0 0 104px; width: 104px; min-width: 104px; height: 156px; }
-          .s3-obligation { flex: 0 0 180px; }
-          .s3-obligation-mark { width: 132px; height: 132px; }
+        .s3-join span {
+          display: inline-flex;
+          align-items: center;
+          min-height: 28px;
+          padding: 2px 10px;
+          border: 1px solid var(--border-default);
+          border-radius: 999px;
+          background: var(--surface-base);
+          font-size: 13px;
+          line-height: 1.2;
+          white-space: nowrap;
+          color: var(--text-primary);
+        }
+        .s3-join.is-reached::before { border-color: var(--text-primary); }
+        .s3-terminal {
+          margin-top: 28px;
+          padding: 28px 24px;
+          border: 1px solid var(--border-default);
+          border-radius: 12px;
+          background: var(--surface-raised);
+        }
+        .s3-terminal-note { margin: -8px 0 18px; font-size: 16px; line-height: 1.4; color: var(--text-secondary); }
+        .s3-band {
+          margin: 0 0 18px;
+          font-family: var(--font-display);
+          font-size: 28px;
+          font-weight: 650;
+          letter-spacing: -0.02em;
+          text-transform: none;
+          color: var(--text-primary);
+        }
+        .s3-checks { display: grid; gap: 22px; }
+        .s3-checks p { margin: 0; display: grid; grid-template-columns: 36px minmax(0, 1fr); column-gap: 12px; row-gap: 4px; align-items: center; }
+        .s3-checks svg { grid-row: 1 / span 2; color: var(--text-primary); }
+        .s3-checks span { font-size: 16px; color: var(--text-secondary); }
+        .s3-checks strong {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          justify-self: start;
+          font-family: var(--font-display);
+          font-size: clamp(26px, 2.6vw, 36px);
+          font-weight: 650;
+          letter-spacing: -0.02em;
+          color: var(--text-primary);
+        }
+        .s3-x {
+          width: 22px;
+          height: 22px;
+          border-radius: 50%;
+          background: var(--accent-divergence);
+          position: relative;
+          flex: 0 0 22px;
+        }
+        .s3-x::before, .s3-x::after {
+          content: "";
+          position: absolute;
+          left: 10px;
+          top: 5px;
+          width: 1.5px;
+          height: 12px;
+          background: var(--on-accent);
+        }
+        .s3-x::before { transform: rotate(45deg); }
+        .s3-x::after { transform: rotate(-45deg); }
+        .s3-close {
+          margin: 48px auto 0;
+          max-width: 18em;
+          text-align: center;
+          font-family: var(--font-display);
+          font-style: normal;
+          font-weight: 650;
+          font-size: clamp(28px, 3.2vw, 44px);
+          line-height: 1.15;
+          letter-spacing: -0.02em;
+          color: var(--text-primary);
+        }
+        .s3-diagram[data-playing='true'] .s3-step:not(.is-reached),
+        .s3-diagram[data-playing='true'] .s3-join:not(.is-reached) { opacity: 0.55; }
+        @media (prefers-reduced-motion: reduce) {
+          .s3-diagram[data-playing='true'] .s3-step,
+          .s3-diagram[data-playing='true'] .s3-join { opacity: 1; }
+        }
+        @media (min-width: 1000px) {
+          .s3-terminal { margin-top: 36px; padding: 36px 32px; }
+          .s3-checks { grid-template-columns: 1fr 1fr; align-items: end; }
+          .s3-chain {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 150px minmax(0, 1fr) 150px minmax(0, 1fr);
+            grid-template-rows: auto 56px auto auto auto;
+            align-items: stretch;
+          }
+          .s3-title-slot {
+            grid-column: 1 / 5;
+            grid-row: 2 / 4;
+            align-self: center;
+            margin: 0;
+            padding: 0 28px 0 4px;
+          }
+          .s3-at-0 { grid-column: 1; grid-row: 1; }
+          .s3-at-j0 { grid-column: 2; grid-row: 1; }
+          .s3-at-1 { grid-column: 3; grid-row: 1; }
+          .s3-at-j1 { grid-column: 4; grid-row: 1; }
+          .s3-at-2 { grid-column: 5; grid-row: 1; }
+          .s3-at-j2 { grid-column: 5; grid-row: 2; }
+          .s3-at-3 { grid-column: 5; grid-row: 3; }
+          .s3-at-j3 {
+            grid-column: 1 / -1;
+            grid-row: 4;
+            position: relative;
+            align-items: center;
+            min-height: 36px;
+          }
+          .s3-at-j3 span { margin-top: 10px; }
+          .s3-at-4 { grid-column: 1 / -1; grid-row: 5; justify-self: center; width: min(320px, 100%); height: auto; }
+          .s3-join { flex-direction: column; padding: 0 8px; min-height: 0; align-self: center; }
+          .s3-join::before { width: 100%; height: 0; border-left: 0; border-top: 2px dotted var(--text-muted); }
+          .s3-at-j3::before {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            right: 6%;
+            width: auto;
+            height: 0;
+            border-left: 0;
+            border-top: 2px dotted var(--text-muted);
+          }
+          .s3-at-j2 { flex-direction: row; align-self: stretch; }
+          .s3-at-j2::before { width: 0; height: 100%; border-top: 0; border-left: 2px dotted var(--text-muted); }
+          .s3-step { height: 100%; }
+        }
+        @media (max-width: 700px) {
+          .s3 h2 { font-size: 32px; }
+          .s3-checks strong { font-size: 28px; }
         }
       `}</style>
     </section>

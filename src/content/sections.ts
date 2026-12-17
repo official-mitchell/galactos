@@ -1,4 +1,5 @@
-/* 2026-12-16: MAX-1573 hybrid order. Twelve sections, labels match the page:
+/* 2026-12-17: Diagnostic artifacts sit between Engagement and Approach. Approach id stays section-credibility.
+   2026-12-16: MAX-1573 hybrid order. Twelve sections, labels match the page:
    Hero, Refund case, Local vs terminal success, "Done" has two meanings,
    Recognition, Cross-domain, Deliverables, Failure map, Method, Engagement,
    Approach, Invitation. Header anchors stay Deliverables, Method, Engagement.
@@ -114,6 +115,14 @@ export const sections: SectionEntry[] = [
     component: 'Engagement',
     readerQuestion: 'I can buy the diagnosis alone.',
     seam: 'scope box',
+  },
+  {
+    number: '10b',
+    id: 'section-artifacts',
+    act: 'IV',
+    label: 'Diagnostic artifacts',
+    component: 'DiagnosticArtifacts',
+    readerQuestion: 'What would a diagnostic record actually contain?',
   },
   {
     number: '11',

@@ -1,4 +1,6 @@
-/* 2026-12-16: MAX-1573. Section ids match sections.ts, header links stay put,
+/* 2026-12-17: Approach is intentionally wider than the shared 1200px container, so its
+   left edge is not part of the shared-edge check. Side-line clearance still includes it.
+   2026-12-16: MAX-1573. Section ids match sections.ts, header links stay put,
    editorial left edges agree, section gaps stay within --space-section + 48px,
    and the side line stays 16px from text from 1280 through 1440. */
 import { expect, test, type Page } from '@playwright/test'
@@ -44,7 +46,9 @@ test('section ids, header links, and the hero seam match the hybrid order', asyn
   await expect(page.locator('#section-case')).not.toContainText('Reported completion')
   await expect(page.locator('#section-deliverables')).not.toContainText('Illustrative output specimens')
   await expect(page.locator('#section-deliverables')).toContainText('completion-contract.yaml')
-  await expect(page.locator('#section-case')).toContainText('Every step passed')
+  await expect(page.locator('#section-case')).toContainText('A customer asked to cancel and get a refund')
+  await expect(page.locator('#section-case')).not.toContainText('Replay this case')
+  await expect(page.locator('#section-case table')).toHaveCount(0)
 })
 
 test('desktop edges, gaps, and side-line clearance', async ({ page }, testInfo) => {
@@ -72,7 +76,7 @@ function measure(clearanceOnly: boolean) {
     const rect = (container ?? section).getBoundingClientRect()
     return { id: section.id, left: rect.left, top: rect.top, bottom: rect.bottom }
   })
-  const lefts = boxes.map((box) => box.left)
+  const lefts = boxes.filter((box) => box.id !== 'section-credibility').map((box) => box.left)
   const leftSpread = Math.max(...lefts) - Math.min(...lefts)
   const probe = document.createElement('div')
   probe.style.height = 'var(--space-section)'

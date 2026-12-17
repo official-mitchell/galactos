@@ -1,4 +1,5 @@
-/* 2026-12-16: MAX-1573. Twelve reader questions, in sections.ts order, and the same order in App.tsx.
+/* 2026-12-17: Diagnostic artifacts sit between Engagement and Approach.
+   2026-12-16: MAX-1573. Twelve reader questions, in sections.ts order, and the same order in App.tsx.
    2026-11-04: MAX-1011 §4.1. Named seams and the product-page ban. */
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
@@ -18,6 +19,7 @@ const expected = [
   ['Failure map', 'They check much more than model output.', undefined],
   ['Method', 'Findings rest on evidence, and guesses are labeled as guesses.', undefined],
   ['Engagement', 'I can buy the diagnosis alone.', 'scope box'],
+  ['Diagnostic artifacts', 'What would a diagnostic record actually contain?', undefined],
   ['Approach', 'Why trust this?', undefined],
   ['Invitation', 'I can describe one workflow without handing over data.', 'spine terminal node'],
 ] as const
