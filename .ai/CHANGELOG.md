@@ -30,6 +30,7 @@ Format:
 ---
 
 ## 2026-12-17
+- [cursor] MAX-1570: the cancel-and-refund case is the illustrated workflow and outcome board. The eight supplied drawings stay transparent and keep their proportions.
 - [cursor] MAX-1546: the deliverables contract marks completion in green and non-proof in red, and the file rows enter one at a time under a centered heading.
 - [cursor] MAX-1021 and MAX-1546: the proof cards return to page scale, and the deliverables sample is a plain-language contract with a numbered file table.
 - [cursor] MAX-1575 and MAX-1022: the mechanism no longer auto-cycles, and recognition diagrams no longer loop. Connector labels are pills, System of Record is centered, terminal misses keep their own icons and X marks, and each recognition picture stays on one readable frame.
