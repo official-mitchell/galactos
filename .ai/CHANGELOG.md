@@ -30,6 +30,7 @@ Format:
 ---
 
 ## 2026-12-17
+- [cursor] MAX-1570 and MAX-1021: the refund board fades once and then reveals its five steps in order, with a neutral line from each call to its own outcome. The proof sentence moves under the cards, and both verification rows say they are not verified.
 - [cursor] MAX-1021: the cross-system proof is the Revenue and Knowledge illustration board. Empty canvas around each drawing is framed in CSS. The PNG files are unchanged.
 - [cursor] MAX-1570: the cancel-and-refund case is the illustrated workflow and outcome board. The eight supplied drawings stay transparent and keep their proportions.
 - [cursor] MAX-1546: the deliverables contract marks completion in green and non-proof in red, and the file rows enter one at a time under a centered heading.

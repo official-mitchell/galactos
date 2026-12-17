@@ -1,4 +1,7 @@
-/* 2026-12-17: Proof is the illustrated Revenue and Knowledge composition.
+/* 2026-12-17: The closing sentence sits under both cards, larger and bolder.
+   Both verification rows say they are not verified, with an amber warning.
+   The six illustrations keep a little more vertical room.
+   2026-12-17: Proof is the illustrated Revenue and Knowledge composition.
    Each stage uses its own supplied image. The sentences stay the existing cases.
    2026-12-17: Proof type is back at page scale. The one-shot row sequence stays.
    2026-12-17: MAX-1021. No eyebrow, a larger heading, and cards that fill their space.
@@ -108,9 +111,6 @@ export function CrossDomain({ omitRefund = false }: { omitRefund?: boolean } = {
         <h2 className="s5-headline">
           This problem appears anywhere AI <em>crosses systems.</em>
         </h2>
-        <p className="s5-lede">
-          Work can look complete in one system, while the real business outcome tells a different story.
-        </p>
         <div className="s5-grid s5-grid--pair">
           {PLATES.map((plate) => (
             <article key={plate.id} data-plate={plate.id} className="s5-card">
@@ -118,23 +118,40 @@ export function CrossDomain({ omitRefund = false }: { omitRefund?: boolean } = {
                 <h3>{plate.domain}</h3>
                 <p>{plate.subtitle}</p>
               </header>
-              {plate.stages.map((stage) => (
-                <div key={stage.label} className={stage.label === 'Actual' ? 's5-stage is-actual' : 's5-stage'} data-row={stage.label}>
-                  <img src={stage.src} alt={stage.alt} width={stage.width} height={stage.height} style={{ objectViewBox: stage.view }} />
-                  <div>
-                    <p className="s5-pill">{stage.label}</p>
-                    <p className="s5-line">{stage.text}</p>
+              {plate.stages.map((stage) => {
+                const missing = stage.label === 'Verification requirement'
+                return (
+                  <div key={stage.label} className={stage.label === 'Actual' ? 's5-stage is-actual' : missing ? 's5-stage is-missing' : 's5-stage'} data-row={stage.label}>
+                    <img src={stage.src} alt={stage.alt} width={stage.width} height={stage.height} style={{ objectViewBox: stage.view }} />
+                    <div>
+                      <p className="s5-pill">{stage.label}</p>
+                      {missing ? (
+                        <p className="s5-warn">
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 4.2 21 20H3L12 4.2Z" />
+                            <path d="M12 9.2v5.2" />
+                            <path d="M12 17.2h.01" />
+                          </svg>
+                          Not verified
+                        </p>
+                      ) : null}
+                      <p className="s5-line">{stage.text}</p>
+                      {missing ? <p className="s5-note">This would prove completion. It has not been observed.</p> : null}
+                    </div>
                   </div>
-                </div>
-              ))}
+                )
+              })}
             </article>
           ))}
         </div>
+        <p className="s5-lede">
+          Work can look complete in one system, while the real business outcome tells a different story.
+        </p>
       </div>
       <style>{`
         #section-proof { padding: 88px 0; background: var(--surface-base); }
         .s5-headline {
-          margin: 0 auto 12px;
+          margin: 0 auto 28px;
           max-width: 16em;
           text-align: center;
           color: var(--text-primary);
@@ -146,12 +163,15 @@ export function CrossDomain({ omitRefund = false }: { omitRefund?: boolean } = {
         }
         .s5-headline em { font-style: italic; font-weight: 400; color: var(--text-secondary); }
         .s5-lede {
-          margin: 0 auto 32px;
-          max-width: 40em;
+          margin: 36px auto 0;
+          max-width: 18em;
           text-align: center;
-          font-size: 18px;
-          line-height: 1.45;
-          color: var(--text-secondary);
+          font-family: var(--font-display);
+          font-weight: 650;
+          font-size: clamp(26px, 2.3vw, 34px);
+          line-height: 1.25;
+          letter-spacing: -0.02em;
+          color: var(--text-primary);
         }
         .s5-grid { display: grid; gap: 20px; }
         .s5-card {
@@ -176,8 +196,35 @@ export function CrossDomain({ omitRefund = false }: { omitRefund?: boolean } = {
           gap: 12px;
           align-items: center;
           margin: 0 0 12px;
-          padding: 8px;
+          padding: 18px 8px;
           border-radius: 14px;
+        }
+        .s5-stage.is-missing {
+          background: color-mix(in srgb, hsl(42 90% 48%) 14%, var(--surface-raised));
+        }
+        .s5-warn {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin: 0 0 6px;
+          font-size: 15px;
+          font-weight: 700;
+          color: hsl(42 72% 28%);
+        }
+        .dark .s5-warn { color: hsl(45 90% 74%); }
+        .s5-warn svg { width: 18px; height: 18px; flex: 0 0 auto; }
+        .s5-warn path {
+          fill: none;
+          stroke: currentColor;
+          stroke-width: 1.8;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
+        .s5-note {
+          margin: 6px 0 0;
+          font-size: 15px;
+          line-height: 1.4;
+          color: var(--text-secondary);
         }
         .s5-stage.is-actual { background: var(--tint-divergence); }
         .s5-stage img { width: 100%; height: auto; display: block; }

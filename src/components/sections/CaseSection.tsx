@@ -1,4 +1,8 @@
-/* 2026-12-17: The cancel-and-refund case follows the illustrated mock.
+/* 2026-12-17: The board fades once, then the five workflow rows reveal in order.
+   Neutral gutter lines join Refund Call, Cancel Call, and Help Desk to their own outcomes.
+   A dotted divider and a Business Outcomes heading sit between the columns.
+   Narrow screens keep the same pairs as labels when the lines do not fit.
+   2026-12-17: The cancel-and-refund case follows the illustrated mock.
    Workflow steps stay on the left. The business outcome is the right-hand column.
    Illustrations are the supplied PNGs, not a screenshot of the mock.
    2026-12-17: Workflow execution track and a separate business-outcome band.
@@ -6,8 +10,10 @@
    2026-12-16: Numeral first, icon beside the header, short action then observed outcome.
    The illustrative eyebrow is gone. Divergence lines share the hero tint.
    2026-12-16: MAX-1570 review. Each refund step names the actor and the result. */
+import { useEffect, useRef } from 'react'
 import { homeCopy } from '../../content/copy'
 import { storySectionProps } from '../../content/sections'
+import { prefersReducedMotion } from '../../motion/reduced'
 import { SeamAnchor } from '../shell/SeamAnchor'
 
 const text = homeCopy.case
@@ -65,7 +71,116 @@ const STEPS = [
   },
 ] as const
 
+const LINKS = [
+  { from: 'refund-call', to: 'refund', label: 'From Refund Call', lane: 0.22 },
+  { from: 'cancel-call', to: 'subscription', label: 'From Cancel Call', lane: 0.62 },
+  { from: 'help-desk', to: 'support', label: 'From Help Desk', lane: 0.84 },
+] as const
+
+function rowInView(row: HTMLElement) {
+  const rect = row.getBoundingClientRect()
+  const visible = Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0)
+  return visible > rect.height * 0.55
+}
+
 export function CaseSection() {
+  const boardRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const board = boardRef.current
+    if (!board) return
+    const gutter = board.querySelector<SVGSVGElement>('.refund-links')
+    const rows = [...board.querySelectorAll<HTMLElement>('ol li')]
+    let started = false
+    const pending = new Set(rows)
+
+    const draw = () => {
+      if (!gutter) return
+      const wide = window.innerWidth >= 1000
+      if (!wide) {
+        board.classList.remove('is-linked')
+        gutter.replaceChildren()
+        return
+      }
+      const host = gutter.parentElement
+      if (!host) return
+      const bounds = host.getBoundingClientRect()
+      if (bounds.width < 8 || bounds.height < 8) return
+      gutter.setAttribute('viewBox', `0 0 ${bounds.width} ${bounds.height}`)
+      gutter.replaceChildren()
+      for (const link of LINKS) {
+        const source = board.querySelector<HTMLElement>(`[data-step="${link.from}"]`)
+        const target = board.querySelector<HTMLElement>(`[data-outcome="${link.to}"]`)
+        if (!source || !target) continue
+        const from = source.getBoundingClientRect()
+        const to = target.getBoundingClientRect()
+        const y1 = from.top + from.height / 2 - bounds.top
+        const y2 = to.top + to.height / 2 - bounds.top
+        const lane = bounds.width * link.lane
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+        path.setAttribute('d', `M 0 ${y1} H ${lane} V ${y2} H ${bounds.width}`)
+        path.setAttribute('fill', 'none')
+        gutter.appendChild(path)
+      }
+      board.classList.add('is-linked')
+    }
+
+    const arm = (row: HTMLElement, delay: number) => {
+      if (!pending.has(row)) return
+      pending.delete(row)
+      const inner = row.querySelector<HTMLElement>('.refund-row')
+      if (inner) inner.style.animationDelay = `${delay}ms`
+      row.classList.add('is-sequenced')
+    }
+
+    const open = () => {
+      if (started) return
+      const wide = window.innerWidth >= 1000
+      const fits = rows.every(rowInView)
+      const tallerThanView = board.offsetHeight > window.innerHeight * 0.92
+      if (wide && !fits && !tallerThanView) return
+      started = true
+      window.removeEventListener('scroll', open)
+      if (fits) board.classList.add('is-entered')
+      const opening = fits ? rows : rows.filter(rowInView)
+      opening.forEach((row, index) => arm(row, (fits ? 720 : 40) + index * 640))
+      draw()
+    }
+
+    const onLater = (entries: IntersectionObserverEntry[]) => {
+      if (!started) return
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        const row = entry.target as HTMLElement
+        const index = rows.indexOf(row)
+        const earlierWaiting = rows.slice(0, index).some((item) => pending.has(item) && rowInView(item))
+        if (earlierWaiting || !rowInView(row)) continue
+        arm(row, 40)
+      }
+    }
+
+    draw()
+    const resize = new ResizeObserver(() => draw())
+    resize.observe(board)
+    const reduced = prefersReducedMotion()
+    const boardWatch = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) open()
+    }, { threshold: [0.2, 0.45, 0.7] })
+    const rowWatch = new IntersectionObserver(onLater, { threshold: 0.4 })
+    if (!reduced) {
+      boardWatch.observe(board)
+      rows.forEach((row) => rowWatch.observe(row))
+      window.addEventListener('scroll', open, { passive: true })
+    }
+
+    return () => {
+      resize.disconnect()
+      boardWatch.disconnect()
+      rowWatch.disconnect()
+      window.removeEventListener('scroll', open)
+    }
+  }, [])
+
   return (
     <section
       id="section-case"
@@ -75,33 +190,40 @@ export function CaseSection() {
       <div className="container-editorial refund-wrap">
         <h2>{text.headline}</h2>
         <p className="visually-hidden">{text.caption}</p>
-        <div className="refund-board">
-          <div>
+        <div className="refund-board" ref={boardRef}>
+          <div className="refund-flow">
             <h3>Workflow Execution</h3>
             <ol>
               {STEPS.map((step) => (
-                <li key={step.id}>
-                  <img src={step.src} alt={step.alt} width={step.width} height={step.height} />
-                  <span className={step.settled ? 'refund-mark is-done' : 'refund-mark'} aria-hidden="true" />
-                  <span className="visually-hidden">{step.settled ? 'Confirmed. ' : 'Not settled. '}</span>
-                  <span className="refund-copy">
-                    <strong>{step.title}</strong>
-                    <span>{step.caption}</span>
-                  </span>
+                <li key={step.id} data-step={step.id}>
+                  <div className="refund-row">
+                    <img src={step.src} alt={step.alt} width={step.width} height={step.height} />
+                    <span className={step.settled ? 'refund-mark is-done' : 'refund-mark'} aria-hidden="true" />
+                    <span className="visually-hidden">{step.settled ? 'Confirmed. ' : 'Not settled. '}</span>
+                    <span className="refund-copy">
+                      <strong>{step.title}</strong>
+                      <span>{step.caption}</span>
+                    </span>
+                  </div>
                 </li>
               ))}
             </ol>
           </div>
+          <div className="refund-gutter" aria-hidden="true">
+            <svg className="refund-links" />
+          </div>
           <div className="refund-outcomes">
-            <h3 className="visually-hidden">Business outcome</h3>
-            <article>
+            <h3>Business Outcomes</h3>
+            <article data-outcome="refund">
+              <p className="refund-from">{LINKS[0].label}</p>
               <img src="/art/case/refund.png" alt="A stack of coins, for the refund." width={161} height={134} />
               <div>
                 <strong>Refund</strong>
                 <span>Pending settlement.</span>
               </div>
             </article>
-            <article className="is-open">
+            <article className="is-open" data-outcome="subscription">
+              <p className="refund-from">{LINKS[1].label}</p>
               <img src="/art/case/subscription.png" alt="A browser window, for the subscription record." width={197} height={189} />
               <div>
                 <span className="refund-badge">Subscription</span>
@@ -109,7 +231,8 @@ export function CaseSection() {
                 <span className="refund-next"><b>Next charge</b> Still scheduled.</span>
               </div>
             </article>
-            <article>
+            <article data-outcome="support">
+              <p className="refund-from">{LINKS[2].label}</p>
               <img src="/art/case/support.png" alt="A support headset." width={132} height={125} />
               <div>
                 <strong>Support system</strong>
@@ -148,7 +271,7 @@ export function CaseSection() {
           color: var(--text-primary);
         }
         .refund-board ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
-        .refund-board li {
+        .refund-row {
           display: grid;
           grid-template-columns: 84px 28px minmax(0, 1fr);
           gap: 14px;
@@ -197,6 +320,7 @@ export function CaseSection() {
         .refund-copy span, .refund-outcomes article span { font-size: 16px; line-height: 1.35; color: var(--text-secondary); }
         .refund-outcomes { display: grid; gap: 14px; align-content: start; }
         .refund-outcomes article {
+          position: relative;
           display: grid;
           grid-template-columns: 96px minmax(0, 1fr);
           gap: 16px;
@@ -205,6 +329,27 @@ export function CaseSection() {
           border-radius: 16px;
           background: var(--surface-base);
         }
+        .refund-from {
+          grid-column: 1 / -1;
+          margin: 0;
+          font-size: 14px;
+          font-weight: 700;
+          line-height: 1.3;
+          color: var(--text-secondary);
+        }
+        .refund-board.is-linked .refund-from {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          margin: -1px;
+          padding: 0;
+          overflow: hidden;
+          clip: rect(0, 0, 0, 0);
+          white-space: nowrap;
+          border: 0;
+        }
+        .refund-gutter { border-top: 2px dotted var(--border-strong); }
+        .refund-links { display: none; }
         .refund-outcomes img { width: 96px; height: 84px; }
         .refund-outcomes article div { display: grid; gap: 4px; }
         .refund-outcomes article.is-open {
@@ -220,7 +365,7 @@ export function CaseSection() {
           font-size: 14px;
           font-weight: 700;
         }
-        .refund-outcomes .is-open p {
+        .refund-outcomes .is-open p:not(.refund-from) {
           margin: 0;
           font-family: var(--font-display);
           font-size: clamp(32px, 3vw, 44px);
@@ -234,13 +379,64 @@ export function CaseSection() {
         .refund-outcomes article span .refund-mark { display: inline-block; width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px; }
         .refund-outcomes article span .refund-mark::before { display: none; }
         @media (min-width: 1000px) {
-          .refund-board { grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr); gap: 28px; padding: 32px; }
+          .refund-board {
+            grid-template-columns: minmax(0, 1.08fr) 88px minmax(260px, 0.92fr);
+            column-gap: 0;
+            row-gap: 0;
+            padding: 32px;
+          }
+          .refund-gutter {
+            position: relative;
+            border-top: 0;
+          }
+          .refund-gutter::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            border-left: 2px dotted var(--border-strong);
+          }
+          .refund-links {
+            display: block;
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+          }
+          .refund-links path {
+            stroke: var(--border-strong);
+            stroke-width: 1.5;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+          }
         }
         @media (max-width: 700px) {
-          .refund-board li { grid-template-columns: 64px 24px minmax(0, 1fr); gap: 10px; }
+          .refund-row { grid-template-columns: 64px 24px minmax(0, 1fr); gap: 10px; }
           .refund-board img, .refund-outcomes img { width: 64px; height: 56px; }
           .refund-outcomes article { grid-template-columns: 72px minmax(0, 1fr); }
           .refund-copy strong { font-size: 18px; }
+        }
+        @media (prefers-reduced-motion: no-preference) {
+          html:not([data-motion='reduced']):not([data-motion='final']) .refund-board.is-entered {
+            animation: refund-board-in 680ms cubic-bezier(0.16, 1, 0.3, 1) both;
+          }
+          html:not([data-motion='reduced']):not([data-motion='final']) .refund-board ol li.is-sequenced .refund-row {
+            animation: refund-row-in 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+          }
+        }
+        @media (max-width: 999px) {
+          .refund-board.is-entered { animation: none; }
+        }
+        @keyframes refund-board-in {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+        @keyframes refund-row-in {
+          from { opacity: 0; transform: translateY(8px); }
+          to { opacity: 1; transform: none; }
         }
       `}</style>
     </section>
