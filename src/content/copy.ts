@@ -1,4 +1,5 @@
-/* 2026-12-17: The deliverables sample is plain language. The YAML stays in the handoff folder.
+/* 2026-12-17: Deliverables contract headings are title case, and the pending line names billing.
+   2026-12-17: The deliverables sample is plain language. The YAML stays in the handoff folder.
    2026-12-17: The recognition close is empty because that paragraph was removed from the page.
    2026-12-16: The illustrative eyebrow string is empty so the page no longer shows it.
    2026-12-16: MAX-1574 / MAX-1570 review copy. Hero jargon line is gone.
@@ -69,14 +70,13 @@ export const homeCopy = {
   deliverables: {
     label: 'What Your Engineers Receive',
     headline: 'A definition of done, and the evidence for every gap.',
-    subhead: 'Plain files your engineers can read, compare and keep.',
-    sampleNote: 'Sample. Not a client result.',
-    doneLead: 'Done when both are true',
+    subhead: 'Plain Files Your Engineers Can Read, Compare and Keep.',
+    doneLead: 'Done When Both Are True',
     done: ['Subscription canceled', 'Refund settled'],
     proof: 'Check the billing system.',
-    notProofLead: 'These do not prove it',
+    notProofLead: 'These Do Not Prove It',
     notProof: ['An agent message', 'An accepted refund request', 'A closed ticket'],
-    pending: 'Otherwise keep it pending and route it to billing ops.',
+    pending: 'If billing can’t confirm the cancellation or refund, leave the request pending and send it to Billing Ops.',
     caption: 'What the diagnostic includes, and what the optional sprint adds',
     columns: ['File', 'Answers', 'Diagnostic', 'Sprint'],
     files: [

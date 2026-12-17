@@ -1,4 +1,5 @@
-/* 2026-12-17: The sample is a plain-language contract, not YAML. The handoff link is gone.
+/* 2026-12-17: Contract marks are green or red, the file rows enter one at a time, and the sample line is gone.
+   2026-12-17: The sample is a plain-language contract, not YAML. The handoff link is gone.
    The section title is “What Your Engineers Receive.” File rows reveal once.
    2026-12-16: MAX-1573 removes the original output specimen cards. The sample and file table stay.
    2026-12-14: kept the illustrative handoff link and MAX-1553 deliverables_view.
@@ -18,8 +19,8 @@ const fileIcons = ['contract', 'map', 'findings', 'cases', 'test', 'handoff'] as
 
 function FileGlyph({ name }: { name: (typeof fileIcons)[number] }) {
   const common = {
-    width: 28,
-    height: 28,
+    width: 36,
+    height: 36,
     viewBox: '0 0 24 24',
     fill: 'none',
     stroke: 'currentColor',
@@ -115,18 +116,17 @@ export function Deliverables() {
         <h2>{text.label}</h2>
         <p className="d-sub">{text.headline}</p>
         <figure className="d-contract">
-          <figcaption>{text.sampleNote}</figcaption>
           <div className="d-contract-grid">
-            <div>
+            <div className="d-yes">
               <p className="d-kicker">{text.doneLead}</p>
               <ul>
                 {text.done.map((item) => (
                   <li key={item}><Mark kind="yes" />{item}</li>
                 ))}
               </ul>
-              <p className="d-proof"><Mark kind="yes" />{text.proof}</p>
+              <p className="d-proof"><i className="d-source" aria-hidden="true" />{text.proof}</p>
             </div>
-            <div>
+            <div className="d-no">
               <p className="d-kicker">{text.notProofLead}</p>
               <ul>
                 {text.notProof.map((item) => (
@@ -137,7 +137,7 @@ export function Deliverables() {
           </div>
           <p className="d-pending">{text.pending}</p>
         </figure>
-        <p className="d-keep">{text.subhead}</p>
+        <h3 className="d-keep">{text.subhead}</h3>
         <table className={`file-table${staged ? ' is-staged' : ''}`}>
           <caption>{text.caption}</caption>
           <thead>
@@ -149,7 +149,7 @@ export function Deliverables() {
           </thead>
           <tbody>
             {text.files.map((row, index) => (
-              <tr key={row[0]} style={{ animationDelay: `${index * 70}ms` }}>
+              <tr key={row[0]} style={{ animationDelay: `${index * 320}ms` }}>
                 <th scope="row">
                   <span className="d-num">{String(index + 1).padStart(2, '0')}</span>
                   <span className="d-file">
@@ -165,7 +165,7 @@ export function Deliverables() {
           </tbody>
         </table>
         <div className="d-objection">
-          <h3>{text.objectionTitle}</h3>
+          <h3>“{text.objectionTitle.slice(0, text.objectionTitle.indexOf('already'))}<em>already</em>{text.objectionTitle.slice(text.objectionTitle.indexOf('already') + 'already'.length)}”</h3>
           <p>{text.objectionBody}</p>
         </div>
       </div>
@@ -195,12 +195,6 @@ export function Deliverables() {
           border-radius: 12px;
           background: var(--surface-raised);
         }
-        .d-contract figcaption {
-          margin: 0 0 16px;
-          font-size: 14px;
-          font-weight: 650;
-          color: var(--text-secondary);
-        }
         .d-contract-grid {
           display: grid;
           grid-template-columns: 1fr 1fr;
@@ -222,17 +216,38 @@ export function Deliverables() {
           margin: 0;
           font-size: 17px;
           line-height: 1.35;
-          color: var(--text-primary);
         }
-        .d-proof { margin-top: 12px; }
+        .d-yes { color: color-mix(in srgb, var(--accent-success) 46%, var(--text-primary)); }
+        .d-yes .d-kicker { color: var(--text-primary); }
+        .d-proof { margin-top: 14px; }
+        .d-source {
+          width: 18px;
+          height: 18px;
+          flex: 0 0 18px;
+          border: 1.5px solid currentColor;
+          border-radius: 3px;
+          position: relative;
+        }
+        .d-source::before {
+          content: "";
+          position: absolute;
+          left: 3px;
+          right: 3px;
+          top: 5px;
+          border-top: 1.5px solid currentColor;
+          box-shadow: 0 4px 0 currentColor;
+        }
+        .d-no { color: hsl(0 72% 32%); }
+        .dark .d-no { color: hsl(0 78% 74%); }
+        .d-no .d-kicker { color: var(--text-primary); }
         .d-mark {
           width: 18px;
           height: 18px;
           border-radius: 50%;
           flex: 0 0 18px;
           position: relative;
-          border: 1.5px solid var(--text-primary);
         }
+        .d-mark.is-yes { background: var(--accent-success); }
         .d-mark.is-yes::after {
           content: "";
           position: absolute;
@@ -240,11 +255,12 @@ export function Deliverables() {
           top: 5px;
           width: 7px;
           height: 3px;
-          border-left: 1.5px solid var(--text-primary);
-          border-bottom: 1.5px solid var(--text-primary);
+          border-left: 1.5px solid var(--on-accent);
+          border-bottom: 1.5px solid var(--on-accent);
           transform: rotate(-45deg);
         }
-        .d-mark.is-no { border-color: var(--text-secondary); }
+        .d-mark.is-no { background: hsl(0 72% 42%); }
+        .dark .d-mark.is-no { background: hsl(0 70% 58%); }
         .d-mark.is-no::before, .d-mark.is-no::after {
           content: "";
           position: absolute;
@@ -252,33 +268,37 @@ export function Deliverables() {
           top: 3px;
           width: 1.5px;
           height: 10px;
-          background: var(--text-secondary);
+          background: var(--on-accent);
         }
         .d-mark.is-no::before { transform: rotate(45deg); }
         .d-mark.is-no::after { transform: rotate(-45deg); }
         .d-pending {
-          margin: 16px 0 0;
-          padding-top: 14px;
-          border-top: 1px solid var(--border-default);
+          margin: 18px 0 0;
           font-size: 17px;
-          line-height: 1.4;
+          line-height: 1.45;
           color: var(--text-primary);
         }
         .d-keep {
-          margin: 0 0 22px;
-          font-size: 18px;
-          line-height: 1.45;
+          margin: 32px 0 8px;
+          text-align: center;
+          font-family: var(--font-display);
+          font-weight: 700;
+          font-size: clamp(26px, 2.4vw, 32px);
+          line-height: 1.2;
+          letter-spacing: -0.02em;
           color: var(--text-primary);
         }
         .file-table { width: 100%; border-collapse: collapse; }
         .file-table caption {
-          margin: 0 0 12px;
-          text-align: left;
-          font-family: var(--font-display);
-          font-size: 22px;
-          font-weight: 650;
-          letter-spacing: -0.02em;
-          color: var(--text-primary);
+          margin: 0 auto 18px;
+          max-width: 36em;
+          text-align: center;
+          font-family: var(--font-body);
+          font-size: 18px;
+          font-weight: 400;
+          line-height: 1.4;
+          letter-spacing: 0;
+          color: var(--text-secondary);
         }
         .file-table th, .file-table td {
           padding: 14px 16px 14px 0;
@@ -300,7 +320,7 @@ export function Deliverables() {
         .file-table tbody th {
           display: flex;
           align-items: center;
-          gap: 14px;
+          gap: 28px;
           font-weight: 400;
         }
         .d-num {
@@ -310,10 +330,11 @@ export function Deliverables() {
           font-weight: 650;
           color: var(--text-secondary);
         }
-        .d-file { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; color: var(--text-primary); }
+        .d-file { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; color: var(--text-primary); text-align: center; }
         .d-file code {
           font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
           font-size: 14px;
+          font-weight: 700;
           color: var(--text-primary);
         }
         .d-objection { margin-top: 40px; text-align: center; }
@@ -322,11 +343,13 @@ export function Deliverables() {
           max-width: 16em;
           font-family: var(--font-display);
           font-weight: 650;
-          font-size: clamp(28px, 3vw, 36px);
+          font-size: clamp(32px, 2.85vw, 47px);
+          text-wrap: balance;
           line-height: 1.2;
           letter-spacing: -0.02em;
           color: var(--text-primary);
         }
+        .d-objection em { font-style: italic; font-weight: 400; color: var(--text-secondary); }
         .d-objection p {
           margin: 0 auto;
           max-width: 38em;
@@ -336,7 +359,7 @@ export function Deliverables() {
         }
         @media (prefers-reduced-motion: no-preference) {
           html:not([data-motion='reduced']):not([data-motion='final']) .file-table.is-staged tbody tr {
-            animation: d-row 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: d-row 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
           }
         }
         @keyframes d-row {
