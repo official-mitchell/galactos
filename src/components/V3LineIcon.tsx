@@ -1,4 +1,5 @@
-/* 2026-12-17: MAX-1596 introduces shared drawings, status marks, and the theme-aware gallery. */
+/* 2026-12-18: The waiting mark is a dashed open square so its static frame is not an empty checkbox.
+   2026-12-17: MAX-1596 introduces shared drawings, status marks, and the theme-aware gallery. */
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { isMotionPaused, subscribeMotion } from '../motion/store'
 import './V3LineIcon.css'
@@ -33,7 +34,7 @@ const paths = {
   'payment-ledger': ['M7 4h18v24H7Z', 'M11 10h10m-10 6h10m-10 6h6'],
   'closed-ticket': ['M4 9h24v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4Z', 'm12 16 3 3 5-6'],
   confirmed: ['m7 16 6 6L25 10'],
-  waiting: ['M8 8h16v16H8Z'],
+  waiting: ['M8 8h16v16H8'],
 } as const
 
 export type V3LineIconName = keyof typeof paths
