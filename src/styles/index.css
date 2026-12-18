@@ -1,4 +1,6 @@
-/* 2026-12-18: Contact entry fades the copy only, so the shared footer surface stays solid. Phone hero steps use the 500ms pace, and the ticket stem stays dashed.
+/* 2026-12-18: Phone hero marks sit in their own column, and the dashed stem meets the outcome mark.
+   Section headlines center on a phone.
+   2026-12-18: Contact entry fades the copy only, so the shared footer surface stays solid. Phone hero steps use the 500ms pace, and the ticket stem stays dashed.
    2026-12-17: MAX-1592 adds shared entry timing and removes reduced-motion delays.
    2026-12-17: Refund case is an execution track and an outcome band.
    2026-12-16: Centered hero copy, title-case cards, paired rail motion, larger case numerals.
@@ -752,6 +754,15 @@ body {
 }
 
 @media (max-width: 767px) {
+  .refund-wrap h2,
+  .method-exhibit h2,
+  .d-wrap h2,
+  .art h2,
+  .s4-headline,
+  .divergence__headline {
+    text-align: center;
+    margin-inline: auto;
+  }
   #section-hero h1 {
     font-size: 32px !important;
     line-height: 1.12 !important;
@@ -774,46 +785,18 @@ body {
   .hero-bracket-divergence { order: 2; margin-top: 8px; }
   .hero-card-divergence { order: 3; }
   .hero-bracket-bar { display: none; }
-  .hero-bracket-label { text-align: left; margin: 0 0 8px; }
+  .hero-bracket-label { text-align: center; margin: 0; }
   .hero-card {
     display: grid;
-    grid-template-columns: 28px minmax(0, 1fr);
+    grid-template-columns: 36px minmax(0, 1fr);
     column-gap: 12px;
+    width: min(100%, 420px);
     min-height: 0;
-    padding: 0 0 14px;
+    padding: 0 0 18px;
     background: transparent;
     border: 0;
     box-shadow: none;
     position: relative;
-  }
-  .hero-card::before {
-    content: '';
-    position: absolute;
-    left: 8px;
-    top: 22px;
-    bottom: 0;
-    width: 1.5px;
-    transform-origin: top center;
-    background: var(--accent-success);
-  }
-  .hero-card-ticket::before {
-    background: repeating-linear-gradient(to bottom, var(--text-muted) 0 4px, transparent 4px 8px);
-  }
-  .hero-card-divergence::before { background: var(--accent-divergence); height: 0; }
-  .hero-card-title,
-  .hero-card-body,
-  .hero-card-foot,
-  .hero-card-aside,
-  .hero-card-highlight,
-  .hero-card-pill,
-  .hero-flags--mobile { grid-column: 2; }
-  .hero-card-title {
-    grid-column: 1 / -1;
-    display: grid;
-    grid-template-columns: 28px minmax(0, 1fr);
-    column-gap: 12px;
-    align-items: center;
-    margin-bottom: 4px;
   }
   .hero-card-step {
     display: block;
@@ -1044,12 +1027,18 @@ html.js .method-marker { animation-name: method-run; animation-duration: 2.4s; }
   #section-hero .hero-diagram-grid { align-items: stretch; }
   #section-hero .hero-card {
     height: 100%;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: stretch;
     text-align: left;
   }
-  #section-hero .hero-card-title { justify-content: flex-start; text-align: left; }
+  #section-hero .hero-card-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  #section-hero .hero-card-mark { align-self: start; margin-top: 2px; }
+  #section-hero .hero-card-title { display: block; justify-content: flex-start; text-align: left; }
   #section-hero .hero-rail { position: relative; }
   #section-hero .hero-rail-track {
     display: block;
@@ -1091,14 +1080,82 @@ html.js .method-marker { animation-name: method-run; animation-duration: 2.4s; }
   #section-hero .hero-diagram-grid {
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: 0;
   }
-  #section-hero .hero-bracket-success { order: 0; }
+  #section-hero .hero-bracket { width: min(100%, 420px); }
+  #section-hero .hero-bracket-success { order: 0; margin-bottom: 10px; }
   #section-hero .hero-card-success { order: 1; }
-  #section-hero .hero-bracket-divergence { order: 2; margin-top: 8px; }
+  #section-hero .hero-bracket-divergence { order: 2; margin: 4px 0 12px; }
   #section-hero .hero-card-divergence { order: 3; }
   #section-hero .hero-bracket-bar { display: none; }
-  #section-hero .hero-bracket-label { text-align: left; margin: 0 0 8px; }
+  #section-hero .hero-bracket-label {
+    text-align: center;
+    margin: 0;
+    position: relative;
+    z-index: 1;
+  }
+  #section-hero .hero-card {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    column-gap: 12px;
+    align-items: start;
+    width: min(100%, 420px);
+    min-height: 0;
+    padding: 0 0 18px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    position: relative;
+  }
+  #section-hero .hero-card-mark {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: center;
+    position: relative;
+    z-index: 1;
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+    font-size: 16px;
+  }
+  #section-hero .hero-card-copy {
+    grid-column: 2;
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    padding: 10px 12px 12px;
+    border: 1px solid var(--border-default);
+    border-radius: 12px;
+    background: var(--surface-raised);
+  }
+  #section-hero .hero-card-divergence .hero-card-copy {
+    border-color: color-mix(in srgb, var(--accent-divergence) 55%, var(--border-default));
+  }
+  #section-hero .hero-card-title,
+  #section-hero .hero-card-body,
+  #section-hero .hero-card-foot,
+  #section-hero .hero-card-aside,
+  #section-hero .hero-card-highlight {
+    grid-column: auto;
+    margin: 0;
+  }
+  #section-hero .hero-card-title { display: block; margin-bottom: 0; }
+  #section-hero .hero-card:not(.hero-card-divergence)::before {
+    content: '';
+    position: absolute;
+    left: 18px;
+    top: 36px;
+    bottom: -36px;
+    width: 2px;
+    transform: translateX(-50%);
+    background: var(--accent-success);
+    z-index: 0;
+  }
+  #section-hero .hero-card.hero-card-ticket:not(.hero-card-divergence)::before {
+    bottom: -54px;
+    background: repeating-linear-gradient(to bottom, var(--text-secondary) 0 4px, transparent 4px 8px);
+  }
   #section-hero .hero-card-step {
     display: block;
     margin-top: 2px;
@@ -1109,19 +1166,6 @@ html.js .method-marker { animation-name: method-run; animation-duration: 2.4s; }
     color: var(--text-muted);
   }
   #section-hero .hero-steps { display: none; }
-  #section-hero .hero-card-mark {
-    width: 36px;
-    height: 36px;
-    flex-basis: 36px;
-    font-size: 16px;
-  }
-  #section-hero .hero-card {
-    grid-template-columns: 36px minmax(0, 1fr);
-  }
-  #section-hero .hero-card-title {
-    grid-template-columns: 36px minmax(0, 1fr);
-  }
-  #section-hero .hero-card::before { left: 17px; }
 }
 
 .case-board {

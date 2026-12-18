@@ -1,4 +1,5 @@
-/* 2026-12-16: Title-case titles sit with the check or X. Divergence lines are their own tinted rows.
+/* 2026-12-18: On narrow screens the check or X is its own column and the copy sits in one container.
+   2026-12-16: Title-case titles sit with the check or X. Divergence lines are their own tinted rows.
    Cards and rail nodes share one in-view pass. Reduced motion and no JS stay fully readable.
    2026-12-16: MAX-1574 review. Cards are centered on the rail and say who did what.
    Each rail step has its own glyph. The check or X is a separate mark.
@@ -90,16 +91,18 @@ export function HeroDiagram() {
           const failed = node.mark === 'bad'
           return (
             <article key={node.id} className={`hero-card hero-beat-${i} hero-card-${node.id} hero-card-${failed ? 'divergence' : 'success'}`}>
-              <div className="hero-card-title">
-                <span className={`hero-card-mark${failed ? ' is-fail' : ''}`} aria-hidden="true">{failed ? '×' : '✓'}</span>
-                <span>
-                  {card.title}
-                  <span className="hero-card-step">{node.label}</span>
-                </span>
+              <span className={`hero-card-mark${failed ? ' is-fail' : ''}`} aria-hidden="true">{failed ? '×' : '✓'}</span>
+              <div className="hero-card-copy">
+                <div className="hero-card-title">
+                  <span>
+                    {card.title}
+                    <span className="hero-card-step">{node.label}</span>
+                  </span>
+                </div>
+                <p className={failed ? 'hero-card-body hero-card-highlight' : 'hero-card-body'}>{card.detail}</p>
+                {card.aside ? <p className="hero-card-aside">{card.aside}</p> : null}
+                {card.foot ? <p className="hero-card-foot">{card.foot}</p> : null}
               </div>
-              <p className={failed ? 'hero-card-body hero-card-highlight' : 'hero-card-body'}>{card.detail}</p>
-              {card.aside ? <p className="hero-card-aside">{card.aside}</p> : null}
-              {card.foot ? <p className="hero-card-foot">{card.foot}</p> : null}
             </article>
           )
         })}

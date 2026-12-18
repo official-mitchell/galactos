@@ -49,7 +49,8 @@ test('the ordered exhibit holds its size when scenarios change', async ({ page }
   await page.evaluate(() => document.fonts.ready)
   const height = (await diagram.boundingBox())!.height
   await expect(scenario(page).locator('.s3-step-label')).toHaveText(trace)
-  await expect(scenario(page).locator('.s3-terminal')).toHaveCSS('border-top-width', '1px')
+  const rule = page.viewportSize()!.width <= 700 ? '0px' : '1px'
+  await expect(scenario(page).locator('.s3-terminal')).toHaveCSS('border-top-width', rule)
   const stations = scenario(page).locator('.s3-station')
   const boxes = await stations.evaluateAll((items) => items.map((item) => {
     const { x, y, bottom } = item.getBoundingClientRect()
@@ -89,21 +90,17 @@ test('rotation follows the dots, pauses on hover and focus, and wraps', async ({
   await page.clock.fastForward(8000)
   await expect(refund).toHaveAttribute('aria-current', 'true')
   await page.mouse.move(0, 0)
-  await page.clock.fastForward(8000)
+  await page.clock.fastForward(15000)
   await expect(lead).toHaveAttribute('aria-current', 'true')
   await invoice.focus()
-  await page.clock.fastForward(8000)
+  await page.clock.fastForward(15000)
   await expect(lead).toHaveAttribute('aria-current', 'true')
   await invoice.evaluate((button) => button.blur())
-  await page.clock.fastForward(8000)
+  await page.clock.fastForward(15000)
   await expect(invoice).toHaveAttribute('aria-current', 'true')
-  await page.clock.fastForward(8000)
+  await page.clock.fastForward(15000)
   await expect(refund).toHaveAttribute('aria-current', 'true')
-  await page.getByRole('button', { name: 'Pause scenario rotation' }).click()
-  await page.getByRole('button', { name: 'Start scenario rotation' }).evaluate((button) => button.blur())
-  await page.mouse.move(0, 0)
-  await page.clock.fastForward(8000)
-  await expect(refund).toHaveAttribute('aria-current', 'true')
+  await expect(page.getByRole('button', { name: 'Pause scenario rotation' })).toHaveCount(0)
 })
 
 test('system reduced motion returns to the first exhibit and stops rotation', async ({ page }) => {

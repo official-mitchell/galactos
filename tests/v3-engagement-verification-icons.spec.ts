@@ -1,4 +1,5 @@
-/* 2026-12-18: Check desktop Verification row alignment with the keyboard pause control visible. */
+/* 2026-12-18: The waiting-indicator pause control is removed. Rows still share a baseline.
+   2026-12-18: Check desktop Verification row alignment with the keyboard pause control visible. */
 import { expect, test } from '@playwright/test'
 
 const offers = '#section-engagement'
@@ -67,10 +68,9 @@ test('desktop Verification rows share heading baselines with motion enabled', as
     await page.goto('/?motion=live')
     await page.evaluate(() => document.fonts.ready)
     const map = page.locator(concepts)
-    const toggle = map.getByRole('button', { name: 'Pause waiting indicator' })
-    await expect(toggle).toBeVisible()
+    await expect(map.getByRole('button', { name: /waiting indicator/ })).toHaveCount(0)
     const waiting = map.locator('[data-v3-icon="waiting"]').first().locator('path')
-    await toggle.scrollIntoViewIfNeeded()
+    await waiting.scrollIntoViewIfNeeded()
     await expect(waiting).toHaveCSS('animation-iteration-count', 'infinite')
     for (const item of ['first', 'last']) {
       const positions = await map.locator(`.fail-group li:${item}-child h5`).evaluateAll((headings) =>
@@ -78,13 +78,6 @@ test('desktop Verification rows share heading baselines with motion enabled', as
       expect(positions).toHaveLength(3)
       expect(Math.max(...positions) - Math.min(...positions), `${width}px ${item} row`).toBeLessThan(1)
     }
-    await toggle.press('Enter')
-    const resume = map.getByRole('button', { name: 'Resume waiting indicator' })
-    await expect(resume).toBeFocused()
-    await expect(waiting).toHaveCSS('animation-name', 'none')
-    await resume.press('Space')
-    await expect(toggle).toBeFocused()
-    await expect(waiting).toHaveCSS('animation-iteration-count', 'infinite')
   }
 })
 
@@ -110,10 +103,7 @@ test('icons enter once on scroll; the single waiting loop stops offscreen or on 
   await waiting.scrollIntoViewIfNeeded()
   await expect(loopingPath).toHaveCSS('animation-iteration-count', 'infinite')
   await expect(page.locator(`${concepts} [data-v3-icon-in-view]`)).toHaveCount(1)
-  await page.getByRole('button', { name: 'Pause waiting indicator' }).click()
-  await expect(loopingPath).toHaveCSS('animation-name', 'none')
-  await page.getByRole('button', { name: 'Resume waiting indicator' }).click()
-  await expect(loopingPath).toHaveCSS('animation-iteration-count', 'infinite')
+  await expect(page.getByRole('button', { name: /waiting indicator/ })).toHaveCount(0)
 
   await offer.scrollIntoViewIfNeeded()
   await expect(loopingPath).toHaveCSS('animation-name', 'none')
@@ -126,7 +116,7 @@ test('reduced motion settles icon and waiting frames without an animation', asyn
   await expect(page.locator('html')).toHaveAttribute('data-galactos-ready', 'true')
   const waiting = page.locator(`${concepts} [data-v3-icon="waiting"]`).first()
   await waiting.scrollIntoViewIfNeeded()
-  await expect(page.getByRole('button', { name: 'Pause waiting indicator' })).toBeHidden()
+  await expect(page.getByRole('button', { name: /waiting indicator/ })).toHaveCount(0)
   await expect(waiting.locator('path')).toHaveCSS('animation-name', 'none')
   const offerIcon = page.locator(`${offers} [data-v3-icon]`).first()
   await offerIcon.scrollIntoViewIfNeeded()

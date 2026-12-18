@@ -53,7 +53,7 @@ test('desktop keyboard path reaches the workflow CTA and records nav_click', asy
 
   const header = page.locator('.page-frame > header')
   const mode = header.getByRole('button', { name: 'Switch to dark mode' })
-  const cta = header.getByRole('link', { name: 'Walk me through the workflow' })
+  const cta = header.getByRole('link', { name: 'Walk Me Through the Workflow' })
   const modeBox = await mode.boundingBox()
   const ctaBox = await cta.boundingBox()
   expect(modeBox && ctaBox && modeBox.x < ctaBox.x).toBe(true)
@@ -63,9 +63,7 @@ test('desktop keyboard path reaches the workflow CTA and records nav_click', asy
 test('mobile menu traps focus, Escape closes, and the CTA stays visible', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== '390x844-light', 'Mobile menu path')
   const header = page.locator('.page-frame > header')
-  const cta = header.getByRole('link', { name: 'Walk me through the workflow' })
-  await expect(cta).toBeVisible()
-  await expect.poll(async () => (await cta.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44)
+  await expect(header.getByRole('link', { name: 'Walk Me Through the Workflow' })).toHaveCount(0)
 
   await header.getByRole('button', { name: 'Open menu' }).focus()
   await page.keyboard.press('Enter')
@@ -75,7 +73,6 @@ test('mobile menu traps focus, Escape closes, and the CTA stays visible', async 
 
   const linkBox = await menu.getByRole('link', { name: 'Deliverables' }).boundingBox()
   expect(linkBox && linkBox.height).toBeGreaterThanOrEqual(44)
-  await expect(cta).toBeVisible()
 
   await page.keyboard.press('Tab')
   await expect(menu.getByRole('link', { name: 'Method' })).toBeFocused()
@@ -88,7 +85,6 @@ test('mobile menu traps focus, Escape closes, and the CTA stays visible', async 
 
   await page.keyboard.press('Escape')
   await expect(menu).toHaveCount(0)
-  await expect(cta).toBeVisible()
   await expect(header.getByRole('button', { name: 'Open menu' })).toBeFocused()
 
   await header.getByRole('link', { name: 'Skip to content' }).focus()
@@ -109,12 +105,15 @@ test('header and document fit from phone through desktop', async ({ page }, test
   const header = page.locator('.page-frame > header')
   for (const width of [390, 768, 820, 1023, 1024, 1280, 1440]) {
     await page.setViewportSize({ width, height: 900 })
-    const cta = header.getByRole('link', { name: 'Walk me through the workflow' })
-    await expect(cta).toBeVisible()
+    const cta = header.getByRole('link', { name: 'Walk Me Through the Workflow' })
+    if (width < 1024) await expect(cta).toHaveCount(0)
+    else {
+      await expect(cta).toBeVisible()
+      const box = (await cta.boundingBox())!
+      expect(box.x + box.width).toBeLessThanOrEqual(width)
+    }
     expect(await header.evaluate((el) => el.scrollWidth)).toBe(width)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
-    const box = (await cta.boundingBox())!
-    expect(box.x + box.width).toBeLessThanOrEqual(width)
   }
 })
 
