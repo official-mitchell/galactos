@@ -30,6 +30,7 @@ Format:
 ---
 
 ## 2026-12-18
+- [cursor] Phone recognition diagrams show the failure, the corner replay mark is gone, and the phone header is one row with a real menu mark.
 - [cursor] The mechanism diagram keeps horizontal swipes for scenario changes and still allows vertical scrolling.
 - [cursor] Phone verification: the terminal arrow draws into the open question, Verified sits above that evidence, and the six concepts use two columns with failure and fix marks.
 - [cursor] Mobile story pass: centered hero rail, cancel-only case outcome, typed mechanism slides, and a centered verification column. Updated the 390px hero final-state baseline.

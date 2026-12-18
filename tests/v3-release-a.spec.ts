@@ -53,6 +53,6 @@ test('phone hero starts near the compact header without removing either CTA', as
     eyebrow.boundingBox(),
   ])
   expect(eyebrowBox!.y - (headerBox!.y + headerBox!.height)).toBeLessThan(96)
-  await expect(header.getByRole('link', { name: 'Walk me through the workflow' })).toBeVisible()
+  await expect(header.getByRole('link', { name: 'Walk Me Through the Workflow' })).toHaveCount(0)
   await expect(hero.getByRole('link', { name: 'Walk me through the workflow' })).toBeVisible()
 })
