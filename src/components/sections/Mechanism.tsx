@@ -1,4 +1,5 @@
-/* 2026-12-18: The case header types the request, then the done line, then fades each station in.
+/* 2026-12-18: Horizontal swipes stay on the diagram. The page still scrolls vertically.
+   2026-12-18: The case header types the request, then the done line, then fades each station in.
    Scenarios swipe, and the wait between them is twice as long. There is no pause control.
    On a phone the stations, title, and terminal checks are centered, and the terminal note is hidden.
    2026-12-17: MAX-1588/MAX-1598 order the trace and rotate scenarios; static readers retain all three cases.
@@ -462,6 +463,7 @@ export function Mechanism() {
           border: 1px solid var(--border-default);
           border-radius: 12px;
           background: var(--surface-raised);
+          touch-action: pan-y;
         }
         .s3-diagram-title {
           margin: 0 0 16px;
