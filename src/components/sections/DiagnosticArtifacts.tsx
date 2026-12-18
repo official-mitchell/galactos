@@ -1,4 +1,5 @@
-/* 2026-12-17: MAX-1602 animates the workflow steps on entry; records stay static.
+/* 2026-12-18: Strengthen the contrast of the observed divergence text.
+   2026-12-17: MAX-1602 animates the workflow steps on entry; records stay static.
    2026-12-17: MAX-1581 keeps the desktop gap to the invitation within the shared spacing limit. */
 import { homeCopy } from '../../content/copy'
 import { storySectionProps } from '../../content/sections'
@@ -279,7 +280,7 @@ export function DiagnosticArtifacts() {
         .art dl div { display: grid; grid-template-columns: minmax(108px, 38%) 1fr; gap: 6px 10px; padding: 8px 0; border-top: 1px solid var(--border-default); }
         .art dt { font-size: 14px; font-weight: 650; }
         .art dd { grid-column: 2; margin: 0; font-size: 14px; line-height: 1.35; }
-        .art-observed { color: color-mix(in srgb, var(--accent-divergence) 72%, var(--text-primary)); font-weight: 650; }
+        .art-observed { color: color-mix(in srgb, var(--accent-divergence) 62%, var(--text-primary)); font-weight: 650; }
         .art-note { margin: 18px 0 0; max-width: 68ch; color: var(--text-secondary); font-size: 15px; line-height: 1.45; }
         @media (max-width: 359px) {
           .art article { padding-inline: 14px; }

@@ -1,4 +1,5 @@
-/* 2026-12-17: Use compact navigation on tablets and keep keyboard focus on visible controls.
+/* 2026-12-18: Publish the sticky header's height to its landing-page anchors; improve brand text contrast.
+   2026-12-17: Use compact navigation on tablets and keep keyboard focus on visible controls.
    2026-12-09: off the homepage, nav links go to the matching /#section instead of a missing id.
    2026-12-09: nav is Deliverables, Method, Engagement. CTA matches the hero button.
    2026-11-03: MAX-998 raised font sizes under 12px to 12px.
@@ -41,6 +42,20 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
     handler();
     window.addEventListener('scroll', handler, { passive: true });
     return () => window.removeEventListener('scroll', handler);
+  }, []);
+
+  useEffect(() => {
+    const header = headerRef.current;
+    const frame = header?.closest<HTMLElement>('.page-frame');
+    if (!header || !frame) return;
+    const update = () => frame.style.setProperty('--sticky-header-height', `${header.offsetHeight}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(header);
+    return () => {
+      observer.disconnect();
+      frame.style.removeProperty('--sticky-header-height');
+    };
   }, []);
 
   useEffect(() => {
@@ -318,7 +333,7 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
           white-space: nowrap;
         }
         .brand-tag {
-          color: var(--accent-info);
+          color: color-mix(in srgb, var(--accent-info-text) 76%, var(--text-primary));
           font-weight: 500;
         }
         @media (max-width: 767px) {

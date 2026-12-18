@@ -1,4 +1,5 @@
-/* 2026-12-17: Verify v3 hero line breaks, evidence geometry, sequence and fallback. */
+/* 2026-12-18: Verify that delaying the client entry never replaces the typing headline.
+   2026-12-17: Verify v3 hero line breaks, evidence geometry, sequence and fallback. */
 import { expect, test } from '@playwright/test'
 
 const headline = 'Your AI workflow can say “done” before the real work is done.'
@@ -78,7 +79,7 @@ test('desktop sequence reveals the heading, pill and paced trace in order with o
   test.skip(testInfo.project.name !== '1440x900-light', 'One viewport is enough for the timing')
   await page.goto('/?shot=1', { waitUntil: 'domcontentloaded' })
   await expect(page.getByRole('heading', { name: headline, exact: true })).toHaveCount(1)
-  await expect(page.locator('html')).toHaveAttribute('data-galactos-ready', 'true')
+  await page.locator('.s3-diagram[data-mode]').waitFor()
   await expect(page.locator(`${hero} .hero-eyebrow`)).toHaveCSS('animation-name', 'hero-v3-pill')
   const sample = await page.locator(hero).evaluate((section) => {
     const timing = (selector: string, name: string, pseudo?: string) => {
@@ -122,6 +123,42 @@ test('desktop reduced motion shows the complete static hero', async ({ page }, t
   await expect(section.getByText('For teams already running AI agents')).toHaveCSS('opacity', '1')
   await expect(section.getByText('Waiting for confirmation', { exact: true })).toHaveCount(1)
   expect(await section.evaluate((element) => element.getAnimations({ subtree: true }).length)).toBe(0)
+})
+
+test('slow client entry does not restart the prerendered headline', async ({ page }, testInfo) => {
+  test.skip(!testInfo.project.name.startsWith('1440x'), 'Desktop hero types the headline')
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  let releaseEntry!: () => void
+  const entryAllowed = new Promise<void>((resolve) => { releaseEntry = resolve })
+  await page.route(/\/(?:src\/main\.tsx|assets\/index-[^/]+\.js)(?:\?.*)?$/, async (route) => {
+    await entryAllowed
+    await route.continue()
+  })
+  await page.goto('/', { waitUntil: 'commit' })
+  const firstLine = page.locator(`${hero} .hero-heading-line`).first()
+  try {
+    await firstLine.waitFor()
+    // Vite dev normally imports the CSS from the blocked entry; production links it in the document.
+    if (await page.locator('script[src="/src/main.tsx"]').count()) {
+      await page.addStyleTag({ url: '/src/components/sections/Hero.css' })
+    }
+    await expect.poll(() => firstLine.evaluate((node) => {
+      const cover = getComputedStyle(node, '::after').transform
+      return cover !== 'none' && new DOMMatrix(cover).a === 0
+    })).toBe(true)
+    const original = await firstLine.elementHandle()
+    releaseEntry()
+    await page.locator('.s3-diagram[data-mode]').waitFor()
+    expect(await original!.evaluate((node) => node.isConnected)).toBe(true)
+    const coverScale = await firstLine.evaluate((node) =>
+      new DOMMatrix(getComputedStyle(node, '::after').transform).a,
+    )
+    expect(coverScale).toBe(0)
+    expect(errors).toEqual([])
+  } finally {
+    releaseEntry()
+  }
 })
 
 test.describe('no JavaScript', () => {

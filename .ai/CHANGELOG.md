@@ -30,6 +30,7 @@ Format:
 ---
 
 ## 2026-12-18
+- [cursor] Fixed sticky-header anchor landings, kept the prerendered hero through hydration, and improved three text contrast pairs.
 - [cursor] Visual re-audit: reduced the phone hero’s top gap and paired Deliverables diagnostic marks with visible Yes/No labels (MAX-1582).
 
 ## 2026-12-17

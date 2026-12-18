@@ -1,4 +1,5 @@
-/* 2026-12-17: MAX-1587 widens the headline and aligns the workflow marks and copy.
+/* 2026-12-18: Use dark ink on the orange Subscription badge.
+   2026-12-17: MAX-1587 widens the headline and aligns the workflow marks and copy.
    2026-12-17: The divider and Business Outcomes heading arrive with the left heading.
    Refund, Subscription, and Support appear with their own calls, connectors included.
    The workflow blocks sit toward the divider. Text inside each row stays left-aligned.
@@ -391,12 +392,12 @@ export function CaseSection() {
           background: var(--tint-divergence);
           align-items: center;
         }
-        .refund-badge {
+        .refund-outcomes article .refund-badge {
           justify-self: start;
           padding: 4px 10px;
           border-radius: 8px;
           background: var(--accent-divergence);
-          color: var(--on-accent);
+          color: var(--surface-emphasis);
           font-size: 14px;
           font-weight: 700;
         }
