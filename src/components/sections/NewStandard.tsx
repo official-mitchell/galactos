@@ -1,4 +1,5 @@
-/* 2026-12-18: Phone evidence is a centered column. Joins draw in green as each check appears.
+/* 2026-12-18: The terminal arrow draws from the blue check into the question. Verified sits above that evidence on a phone.
+   2026-12-18: Phone evidence is a centered column. Joins draw in green as each check appears.
    Self-report is a loading ring. The terminal mark is an open question.
    2026-12-17: MAX-1594 places the six concepts below the evidence exhibit.
    2026-12-17: MAX-1589 gives the evidence diagram its own frame and routes connectors between labels.
@@ -216,7 +217,7 @@ function DoneDiagram({
             </div>
             <div className="s4-terminal">
               <NodeUnit label="Independent verification" resolved={cobaltResolved} type="cobalt" size={44} maxW={132} />
-              <div className="s4-join s4-join-terminal">
+              <div className="s4-join s4-join-terminal" data-drawn={cobaltResolved ? 'true' : 'false'}>
                 <SmArrow visible={cobaltResolved} width={52} tone="terminal" />
               </div>
               <div className="s4-terminal-node">
@@ -437,6 +438,14 @@ export function NewStandard({ staticReview = false }: { staticReview?: boolean }
           gap: 7px;
         }
         .s4-join-terminal { margin-top: 12px; }
+        .s4-join-terminal svg {
+          transform: scaleX(0);
+          transform-origin: left center;
+          transition: transform 640ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .s4-join-terminal[data-drawn='true'] svg { transform: scaleX(1); }
+        .s4-join-terminal svg line, .s4-join-terminal svg polygon { stroke: var(--accent-info); }
+        .s4-join-terminal svg polygon { fill: var(--accent-info); }
         .s4-terminal-node span {
           font-family: var(--font-body);
           font-size: 16px;
@@ -465,12 +474,16 @@ export function NewStandard({ staticReview = false }: { staticReview?: boolean }
         }
         @media (max-width: 900px) {
           .s4-board { grid-template-columns: 1fr; grid-template-rows: auto; }
-          .s4-def, .s4-local-col, .s4-bridge, .s4-terminal-block {
+          .s4-def, .s4-def-reported, .s4-def-verified, .s4-local-col, .s4-bridge, .s4-terminal-block {
             grid-column: 1;
             grid-row: auto;
           }
           .s4-def { border-right: 0; padding: 0; }
-          .s4-def-verified { border-top: 1px solid var(--border-default); padding-top: var(--space-3); }
+          .s4-def-reported { order: 1; }
+          .s4-local-col { order: 2; }
+          .s4-def-verified { order: 3; border-top: 0; padding-top: var(--space-4); }
+          .s4-bridge { order: 4; }
+          .s4-terminal-block { order: 5; }
         }
         @media (max-width: 600px) {
           .s4-local {
@@ -536,15 +549,22 @@ export function NewStandard({ staticReview = false }: { staticReview?: boolean }
           .s4-rail-terminal { grid-column: 1; justify-content: center; }
           .s4-terminal-block { margin-block: 28px; }
           .s4-terminal {
-            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+            grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+            column-gap: 0;
             justify-items: center;
+            align-items: start;
             padding-block: 18px;
           }
+          .s4-terminal .s4-node-unit { justify-self: end; align-items: flex-end; }
+          .s4-terminal .s4-node-unit .s4-node-label { text-align: right; }
+          .s4-terminal-node { justify-self: start; align-items: flex-start; }
+          .s4-terminal-node span { text-align: left; }
+          .s4-join-terminal { margin: 11px 0 0; width: 44px; }
           .s4-terminal .s4-node-unit, .s4-join-terminal, .s4-terminal-node { grid-column: auto; }
         }
         @media (prefers-reduced-motion: reduce) {
           .s4-buffer-arc { animation: none; }
-          .s4-local .s4-join svg { transform: scaleX(1); }
+          .s4-local .s4-join svg, .s4-join-terminal svg { transform: scaleX(1); }
         }
         @media (prefers-reduced-motion: reduce) and (max-width: 600px) {
           .s4-local .s4-join svg, .s4-dashed { transform: rotate(90deg) scaleX(1); }

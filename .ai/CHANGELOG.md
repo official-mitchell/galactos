@@ -30,6 +30,7 @@ Format:
 ---
 
 ## 2026-12-18
+- [cursor] Phone verification: the terminal arrow draws into the open question, Verified sits above that evidence, and the six concepts use two columns with failure and fix marks.
 - [cursor] Mobile story pass: centered hero rail, cancel-only case outcome, typed mechanism slides, and a centered verification column. Updated the 390px hero final-state baseline.
 
 - [cursor] Updated the project Impeccable skill from v4.8.0 to v4.13.16.

@@ -8,7 +8,7 @@ test('six concepts follow the evidence exhibit inside the verification section',
   const section = page.locator('#section-verification')
   const concepts = section.locator('.s4-evidence + .fail-map')
   await expect(concepts.getByRole('heading', { level: 5 })).toHaveText([
-    'Definition', 'Authority', 'Judgment', 'Execution', 'Follow-through', 'Change and visibility',
+    'Definition', 'Authority', 'Judgment', 'Execution', 'Follow-Through', 'Change and Visibility',
   ])
   await expect(concepts.locator('h5')).toHaveCount(6)
   await expect(concepts.locator('li:has(h5) > svg[data-v3-icon]')).toHaveCount(6)

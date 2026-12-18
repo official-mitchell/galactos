@@ -1,4 +1,5 @@
-/* 2026-12-18: The waiting mark is a dashed open square so its static frame is not an empty checkbox.
+/* 2026-12-18: Follow-through is a clock. Execution is one box reached by a single arrow.
+   2026-12-18: The waiting mark is a dashed open square so its static frame is not an empty checkbox.
    2026-12-17: MAX-1596 introduces shared drawings, status marks, and the theme-aware gallery. */
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { isMotionPaused, subscribeMotion } from '../motion/store'
@@ -25,8 +26,8 @@ const paths = {
   definition: ['M5 9V5h5m12 0h5v4m0 14v4h-5m-12 0H5v-4', 'M11 9h10v14H11Zm3 5h4m-4 4h4'],
   authority: ['M4 7h24M4 25h24M17 7v18', 'M5 16h8m-3-3 3 3-3 3m11-6 6 6m0-6-6 6'],
   judgment: ['M16 4v23m-6 0h12M6 10l20-4', 'm7 10-4 9h8Zm18-3-4 9h8Z'],
-  execution: ['M4 12h8v8H4Zm16 0h8v8h-8Z', 'M12 16h8m-3-3 3 3-3 3m5-12h5m-2.5 0v5'],
-  'follow-through': ['M16 5a10 10 0 1 0 10 10m0-6v6h-6', 'M16 10v6l4 2m3 6h5v5h-5Z'],
+  execution: ['M4 10h8m-3-3 3 3-3 3', 'M14 8h12v16H14Z'],
+  'follow-through': ['M6 16a10 10 0 1 0 20 0 10 10 0 0 0-20 0', 'M16 16V9', 'M16 16l5 3'],
   'change-visibility': ['M4 22h5l4-11 5 13 4-7h6', 'M5 14V6h22v7m0 9v5H5v-2'],
   'system-record': ['M25 8a9 4 0 1 1-18 0 9 4 0 0 1 18 0ZM7 8v16a9 4 0 0 0 18 0V8M7 16a9 4 0 0 0 18 0'],
   'billing-schedule': ['M5 7h22v20H5Zm0 6h22M10 4v6m12-6v6', 'M10 18h3m5 0h3m-11 5h3'],
