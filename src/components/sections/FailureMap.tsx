@@ -1,4 +1,5 @@
-/* 2026-12-17: MAX-1601 gives the six concepts line graphics and enforcement or waiting marks.
+/* 2026-12-18: Share desktop concept rows without moving the waiting indicator control.
+   2026-12-17: MAX-1601 gives the six concepts line graphics and enforcement or waiting marks.
    2026-12-17: MAX-1594 nests the six concepts in Verification with ink examples and no standalone close.
    2026-12-17: MAX-1547 three groups, two entries each. The six diagrams stay separate from the question and the control.
    2026-12-09: MAX-1542 text comes from homeCopy.failures.
@@ -121,6 +122,11 @@ export function FailureMap() {
         }
         @media (min-width: 1000px) {
           .fail-groups { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+          @supports (grid-template-rows: subgrid) {
+            .fail-groups { row-gap: 0; align-items: stretch; }
+            .fail-group { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+            .fail-group ul { grid-row: span 2; grid-template-rows: subgrid; }
+          }
         }
       `}</style>
     </section>

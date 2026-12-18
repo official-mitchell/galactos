@@ -1,3 +1,4 @@
+/* 2026-12-18: Check desktop Verification row alignment with the keyboard pause control visible. */
 import { expect, test } from '@playwright/test'
 
 const offers = '#section-engagement'
@@ -58,6 +59,35 @@ test('each Verification composition and control status matches the owner decisio
   }
 })
 
+test('desktop Verification rows share heading baselines with motion enabled', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== '390x844-light', 'This test sets both desktop viewports explicitly')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  for (const [width, height] of [[1440, 900], [1280, 720]]) {
+    await page.setViewportSize({ width, height })
+    await page.goto('/?motion=live')
+    await page.evaluate(() => document.fonts.ready)
+    const map = page.locator(concepts)
+    const toggle = map.getByRole('button', { name: 'Pause waiting indicator' })
+    await expect(toggle).toBeVisible()
+    const waiting = map.locator('[data-v3-icon="waiting"]').first().locator('path')
+    await toggle.scrollIntoViewIfNeeded()
+    await expect(waiting).toHaveCSS('animation-iteration-count', 'infinite')
+    for (const item of ['first', 'last']) {
+      const positions = await map.locator(`.fail-group li:${item}-child h5`).evaluateAll((headings) =>
+        headings.map((heading) => heading.getBoundingClientRect().top))
+      expect(positions).toHaveLength(3)
+      expect(Math.max(...positions) - Math.min(...positions), `${width}px ${item} row`).toBeLessThan(1)
+    }
+    await toggle.press('Enter')
+    const resume = map.getByRole('button', { name: 'Resume waiting indicator' })
+    await expect(resume).toBeFocused()
+    await expect(waiting).toHaveCSS('animation-name', 'none')
+    await resume.press('Space')
+    await expect(toggle).toBeFocused()
+    await expect(waiting).toHaveCSS('animation-iteration-count', 'infinite')
+  }
+})
+
 test('icons enter once on scroll; the single waiting loop stops offscreen or on pause', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/?motion=live')
@@ -96,6 +126,7 @@ test('reduced motion settles icon and waiting frames without an animation', asyn
   await expect(page.locator('html')).toHaveAttribute('data-galactos-ready', 'true')
   const waiting = page.locator(`${concepts} [data-v3-icon="waiting"]`).first()
   await waiting.scrollIntoViewIfNeeded()
+  await expect(page.getByRole('button', { name: 'Pause waiting indicator' })).toBeHidden()
   await expect(waiting.locator('path')).toHaveCSS('animation-name', 'none')
   const offerIcon = page.locator(`${offers} [data-v3-icon]`).first()
   await offerIcon.scrollIntoViewIfNeeded()
