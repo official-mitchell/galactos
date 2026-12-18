@@ -29,6 +29,9 @@ Format:
 
 ---
 
+## 2026-12-18
+- [cursor] Visual re-audit: reduced the phone hero’s top gap and paired Deliverables diagnostic marks with visible Yes/No labels (MAX-1582).
+
 ## 2026-12-17
 - [cursor] Fixed the inherited tablet header overflow with the compact navigation and added width, keyboard, and touch regression checks.
 - [cursor] MAX-1579: integrated the v3 desktop layout, shared icons and motion, preserved the earlier verification and archive checkpoints, and documented the review evidence and gaps.

@@ -1,4 +1,5 @@
-/* 2026-12-17: MAX-1582 keeps one headline, captions the file table below its rows, and archives the contract.
+/* 2026-12-18: Pair diagnostic checks and crosses with visible Yes and No labels.
+   2026-12-17: MAX-1582 keeps one headline, captions the file table below its rows, and archives the contract.
    2026-12-17: Check and X glyphs sit in the center of their circles.
    2026-12-17: The section is a midnight band. File icons share one column axis.
    Diagnostic Yes cells are checks. One word in each answer is strong.
@@ -150,15 +151,25 @@ export function Deliverables() {
                     <code>{row[0]}</code>
                   </span>
                 </th>
-                {row.slice(1).map((cell, cellIndex) => (
-                  <td key={`${row[0]}-${cellIndex}`} data-label={text.columns[cellIndex + 1]}>
-                    {cellIndex === 0 ? <AnswerLine text={cell} /> : null}
-                    {cellIndex === 1 && cell === 'Yes' ? (
-                      <span className="d-check"><i className="d-mark" aria-hidden="true" /><span className="visually-hidden">Yes</span></span>
-                    ) : null}
-                    {cellIndex === 0 || (cellIndex === 1 && cell === 'Yes') ? null : cell}
-                  </td>
-                ))}
+                {row.slice(1).map((cell, cellIndex) => {
+                  const binaryDiagnostic = cellIndex === 1 && (cell === 'Yes' || cell === 'No')
+                  return (
+                    <td key={`${row[0]}-${cellIndex}`} data-label={text.columns[cellIndex + 1]}>
+                      {cellIndex === 0 ? <AnswerLine text={cell} /> : binaryDiagnostic ? (
+                        <span className="d-status">
+                          <svg
+                            className={cell === 'Yes' ? 'd-mark is-included' : 'd-mark'}
+                            viewBox="0 0 18 18"
+                            aria-hidden="true"
+                          >
+                            <path d={cell === 'Yes' ? 'M5 9l2.5 2.5L13 6' : 'M6 6l6 6m0-6-6 6'} />
+                          </svg>
+                          <span>{cell}</span>
+                        </span>
+                      ) : cell}
+                    </td>
+                  )
+                })}
               </tr>
             ))}
           </tbody>
@@ -206,19 +217,19 @@ export function Deliverables() {
           height: 18px;
           border-radius: 50%;
           flex: 0 0 18px;
-          position: relative;
-          background: hsl(142 64% 46%);
+          box-sizing: border-box;
+          border: 1px solid currentColor;
+          color: hsl(36 16% 80%);
+          fill: none;
+          stroke: currentColor;
+          stroke-width: 1.8;
+          stroke-linecap: round;
+          stroke-linejoin: round;
         }
-        #section-deliverables .d-mark::after {
-          content: "";
-          position: absolute;
-          left: 50%;
-          top: 50%;
-          width: 8px;
-          height: 4px;
-          border-left: 2px solid hsl(40 24% 96%);
-          border-bottom: 2px solid hsl(40 24% 96%);
-          transform: translate(-58%, -78%) rotate(-45deg);
+        #section-deliverables .d-mark.is-included {
+          background: hsl(142 64% 46%);
+          border-color: transparent;
+          color: hsl(207 46% 8%);
         }
         .file-table { width: 100%; border-collapse: collapse; }
         .file-table caption {
@@ -286,7 +297,7 @@ export function Deliverables() {
           overflow-wrap: anywhere;
           color: var(--text-primary);
         }
-        .d-check { display: inline-flex; align-items: center; }
+        .d-status { display: inline-flex; align-items: center; gap: var(--space-2); }
         .d-objection { margin-top: 40px; text-align: center; }
         .d-objection h3 {
           margin: 0 auto 10px;

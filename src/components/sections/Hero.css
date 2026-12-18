@@ -1,4 +1,11 @@
-/* 2026-12-17: v3 hero typography, request/trace layout, and compositor-only sequence. */
+/* 2026-12-18: Tighten the gap below the in-flow phone header.
+   2026-12-17: v3 hero typography, request/trace layout, and compositor-only sequence. */
+@media (max-width: 767px) {
+  #section-hero.seam-host {
+    padding-top: var(--space-6);
+  }
+}
+
 #section-hero .hero-heading {
   font-size: clamp(42px, 4.8vw, 64px);
   line-height: 1.05;
