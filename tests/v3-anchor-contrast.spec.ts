@@ -47,7 +47,7 @@ test('brand tag, Case badge and Artifacts note meet AA text contrast', async ({ 
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/?motion=final')
   await page.locator('.s3-diagram[data-mode]').waitFor()
-  for (const selector of ['.brand-tag', '.refund-badge', '.art-observed']) {
+  for (const selector of ['.brand-tag', '.refund-record', '.art-observed']) {
     const node = page.locator(selector)
     await expect(node).toBeVisible()
     const ratio = await node.evaluate((el) => {
