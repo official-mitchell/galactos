@@ -1,4 +1,5 @@
-/* 2026-12-17: Apply the approved Recognition, Method, Engagement and six-ways copy edits.
+/* 2026-12-18: Follow-Through and Change and Visibility use title case so the page matches the source phrases.
+   2026-12-17: Apply the approved Recognition, Method, Engagement and six-ways copy edits.
    2026-12-17: MAX-1594 removes only the retired closing line from the six-concept copy.
    2026-12-17: MAX-1582 uses the approved Deliverables headline and archives the contract copy.
    2026-12-17: Diagnostic artifacts are an illustrative sample record, not a customer result.
@@ -133,8 +134,8 @@ export const homeCopy = {
       ['Authority', 'Who may act?', 'An injected message triggers a refund', 'Limits outside the model'],
       ['Judgment', 'What did it rest on?', 'An old policy is applied', 'Versioned policy and sources'],
       ['Execution', 'Did it happen, once?', 'A retry refunds twice', 'Enforced idempotency keys'],
-      ['Follow-through', 'Did it hold? Who owns exceptions?', 'The subscription renews anyway', 'Later recheck, owned queue'],
-      ['Change and visibility', 'Would you see it break again?', 'A prompt change skips a check', 'Trace and regression tests'],
+      ['Follow-Through', 'Did it hold? Who owns exceptions?', 'The subscription renews anyway', 'Later recheck, owned queue'],
+      ['Change and Visibility', 'Would you see it break again?', 'A prompt change skips a check', 'Trace and regression tests'],
     ],
     examplePrefix: 'Example:',
   },

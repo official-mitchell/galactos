@@ -17,14 +17,14 @@ const graphic: Record<Concept, { icon: V3LineIconName; enforcement?: true }> = {
   Authority: { icon: 'authority', enforcement: true },
   Judgment: { icon: 'judgment' },
   Execution: { icon: 'execution', enforcement: true },
-  'Follow-through': { icon: 'follow-through' },
-  'Change and visibility': { icon: 'change-visibility' },
+  'Follow-Through': { icon: 'follow-through' },
+  'Change and Visibility': { icon: 'change-visibility' },
 }
 
 const groups = [
   ['Intent and authority', 'Definition', 'Authority'],
   ['Decision and action', 'Judgment', 'Execution'],
-  ['Durability and assurance', 'Follow-through', 'Change and visibility'],
+  ['Durability and assurance', 'Follow-Through', 'Change and Visibility'],
 ] as const
 
 function titleCase(value: string) {
