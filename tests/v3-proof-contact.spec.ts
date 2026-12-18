@@ -1,4 +1,5 @@
-/* 2026-12-17: Exercise the v3 cross-domain exhibit, contact band, and progressive entry motion. */
+/* 2026-12-18: The contact entrance fades the copy and leaves the shared footer surface opaque.
+   2026-12-17: Exercise the v3 cross-domain exhibit, contact band, and progressive entry motion. */
 import { expect, test } from '@playwright/test'
 
 test('cross-domain evidence uses compact illustrations and the approved language', async ({ page }) => {
@@ -43,6 +44,19 @@ test('four contact cells keep the original verbs; contact and legal links share 
   }
   await contact.getByRole('button', { name: 'Cancel' }).click()
   await expect(contact.getByRole('button', { name: 'Walk me through the workflow' })).toBeVisible()
+})
+
+test('contact entrance keeps the joined surface opaque', async ({ page }) => {
+  await page.goto('/')
+  await page.waitForFunction(() => document.documentElement.dataset.galactosReady === 'true')
+  const contact = page.locator('#section-cta')
+  const footer = page.locator('footer').last()
+  await contact.scrollIntoViewIfNeeded()
+  await expect(contact).toHaveClass(/v3-section-entered/)
+  await expect(contact).toHaveCSS('opacity', '1')
+  await expect(contact.locator('.container-editorial')).toHaveCSS('animation-name', 'v3-section-enter')
+  expect(await contact.evaluate((el) => getComputedStyle(el).backgroundColor))
+    .toBe(await footer.evaluate((el) => getComputedStyle(el).backgroundColor))
 })
 
 test('section entry triggers on scroll and stays in its final state', async ({ page }) => {

@@ -1,4 +1,5 @@
-/* 2026-12-18: Verify that delaying the client entry never replaces the typing headline.
+/* 2026-12-18: The success track is still short of the next step at 2.15s, and reaches Ticket with that step.
+   2026-12-18: Verify that delaying the client entry never replaces the typing headline.
    2026-12-17: Verify v3 hero line breaks, evidence geometry, sequence and fallback. */
 import { expect, test } from '@playwright/test'
 
@@ -112,6 +113,18 @@ test('desktop sequence reveals the heading, pill and paced trace in order with o
   expect(sample.cards.map(({ start }, index) => start - (sample.cards[index - 1]?.start ?? sample.request.start)))
     .toEqual([500, 500, 500, 500, 500])
   expect(sample.infinite).toEqual(['hero-v3-shimmer'])
+
+  const track = await page.locator(`${hero} .hero-progress`).evaluate((bar) => {
+    const grow = bar.getAnimations().find((animation) => animation.animationName === 'hero-v3-progress')
+    if (!grow) return null
+    const scaleAt = (ms: number) => {
+      grow.currentTime = ms
+      return new DOMMatrix(getComputedStyle(bar).transform).a
+    }
+    return { early: scaleAt(2150), atTicket: scaleAt(1800 + 1500) }
+  })
+  expect(track?.early).toBeLessThan(0.3)
+  expect(track?.atTicket).toBeGreaterThan(0.98)
 })
 
 test('desktop reduced motion shows the complete static hero', async ({ page }, testInfo) => {

@@ -30,6 +30,7 @@ Format:
 ---
 
 ## 2026-12-18
+- [cursor] MAX-1600, MAX-1585, MAX-1599, MAX-1601, MAX-1591: the hero success track grows with the visible steps, the contact entrance keeps the shared footer surface solid, waiting marks are dashed open squares, and Method draws a route from each execution step to its divergence.
 - [cursor] Aligned the desktop Verification concept rows while retaining the keyboard-operable waiting control and compact layout.
 - [cursor] Fixed sticky-header anchor landings, kept the prerendered hero through hydration, and improved three text contrast pairs.
 - [cursor] Visual re-audit: reduced the phone hero’s top gap and paired Deliverables diagnostic marks with visible Yes/No labels (MAX-1582).

@@ -1,5 +1,7 @@
-/* 2026-12-17: MAX-1596 defines one-shot icon entry and the optional waiting loop. */
+/* 2026-12-18: The static waiting frame is a dashed open square, not a closed checkbox.
+   2026-12-17: MAX-1596 defines one-shot icon entry and the optional waiting loop. */
 .v3-line-icon { display: block; flex: none; }
+.v3-line-icon[data-v3-icon='waiting'] { stroke-dasharray: 3 2.2; }
 .v3-status-mark { display: inline-flex; flex: none; }
 .v3-line-icon-gallery {
   display: grid;

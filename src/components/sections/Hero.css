@@ -1,4 +1,5 @@
-/* 2026-12-18: Tighten the gap below the in-flow phone header.
+/* 2026-12-18: The success track grows with the visible steps and reaches Ticket only when Ticket appears.
+   2026-12-18: Tighten the gap below the in-flow phone header.
    2026-12-17: v3 hero typography, request/trace layout, and compositor-only sequence. */
 @media (max-width: 767px) {
   #section-hero.seam-host {
@@ -158,6 +159,7 @@
     margin-inline: calc((100% - 3 * var(--hero-column-gap)) / 8);
     position: relative;
     overflow: hidden;
+    transform-origin: left center;
     background: color-mix(in srgb, var(--accent-success) 58%, var(--border-default));
   }
 
@@ -239,6 +241,11 @@
   to { transform: translateX(100%); }
 }
 
+@keyframes hero-v3-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
 @keyframes hero-v3-tick {
   from { transform: translateX(-100%); }
   to { transform: translateX(0); }
@@ -274,9 +281,15 @@
   #section-hero .hero-beat-2 { --hero-beat-time: calc(var(--hero-model-start) + 2 * var(--hero-step-interval)); }
   #section-hero .hero-beat-3 { --hero-beat-time: var(--hero-ticket-start); }
   #section-hero .hero-beat-4 { --hero-beat-time: calc(var(--hero-ticket-start) + var(--hero-step-interval)); }
+  /* The success cap is the other green span. It arrives with Ticket, not ahead of it. */
+  #section-hero .hero-bracket-success { --hero-beat-time: var(--hero-ticket-start); }
+  #section-hero .hero-bracket-divergence { --hero-beat-time: calc(var(--hero-ticket-start) + var(--hero-step-interval)); }
 
   html.js:not([data-motion='final']):not([data-motion='reduced']) #section-hero .hero-progress {
-    animation: hero-v3-fade var(--hero-entry-time) var(--hero-ease) var(--hero-model-start) both;
+    /* Three equal spans: the edge meets API, Job, and Ticket as each of those steps starts. */
+    animation:
+      hero-v3-fade var(--hero-entry-time) var(--hero-ease) var(--hero-model-start) both,
+      hero-v3-progress calc(3 * var(--hero-step-interval)) linear var(--hero-model-start) both;
   }
 
   html.js:not([data-motion='final']):not([data-motion='reduced']) #section-hero .hero-progress::after {

@@ -1,4 +1,5 @@
-/* 2026-12-17: Verify the Recognition faces and the static Method evidence panel. */
+/* 2026-12-18: The Method evidence routes are long enough to join each step to its divergence.
+   2026-12-17: Verify the Recognition faces and the static Method evidence panel. */
 import { expect, test } from '@playwright/test'
 import { homeCopy } from '../src/content/copy'
 
@@ -112,6 +113,15 @@ test('Method shows the static reading, pending marks, and their source evidence'
     await expect(marker).toHaveCount(2)
     await expect(marker.nth(0)).toBeVisible()
     await expect(marker.nth(1)).toBeVisible()
+  }
+  for (const trace of ['subscription', 'refund']) {
+    const route = section.locator(`[data-method-route="${trace}"]`)
+    const length = await route.evaluate((path) => {
+      const drawn = path.getAttribute('d') ?? ''
+      if (!drawn.trim()) return 0
+      return (path as SVGPathElement).getTotalLength()
+    })
+    expect(length).toBeGreaterThan(80)
   }
   await expect(section.getByText('Still active.', { exact: true })).toHaveAccessibleDescription(/Cancellation job accepted/)
   await expect(section.getByText('Pending settlement.', { exact: true })).toHaveAccessibleDescription(/API returned 200/)

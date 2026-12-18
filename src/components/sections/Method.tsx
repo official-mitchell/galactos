@@ -1,9 +1,11 @@
-/* 2026-12-17: Static steps and evidence panel, with paired divergence traces and waiting marks.
+/* 2026-12-18: Larger trace marks and a dashed route from each execution step to its divergence.
+   2026-12-17: Static steps and evidence panel, with paired divergence traces and waiting marks.
    2026-12-17: MAX-1548 midnight exhibit. Seven station images, HTML for the outcome words.
    The execution-chain PNG is not rendered, because it repeats those stations and their labels.
    2026-12-09: MAX-1542 text comes from homeCopy.method.
    2026-12-09: v2 section 6. Six steps visible at rest. One citation, the τ-bench note.
    2026-11-05: MAX-1025 replay control, s9_view, method_replay. */
+import { useEffect, useRef } from 'react'
 import { V3StatusMark } from '../V3LineIcon'
 import { homeCopy } from '../../content/copy'
 import { storySectionProps } from '../../content/sections'
@@ -22,9 +24,56 @@ const traceId = (trace: 'subscription' | 'refund') => `method-evidence-${trace}`
 
 function TraceMark({ trace }: { trace: 'subscription' | 'refund' }) {
   return (
-    <svg className="method-trace" data-method-trace={trace} width="24" height="16" viewBox="0 0 24 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-      {trace === 'subscription' ? <path d="M7 2.5 12.5 8 7 13.5 1.5 8Z" /> : <circle cx="7" cy="8" r="4.5" />}
-      <path d="M14 8h9" strokeDasharray="2 2" />
+    <svg className="method-trace" data-method-trace={trace} width="36" height="28" viewBox="0 0 36 28" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+      {trace === 'subscription' ? <path d="M11 3 19 14 11 25 3 14Z" /> : <circle cx="11" cy="14" r="8" />}
+    </svg>
+  )
+}
+
+function EvidenceRoutes() {
+  const ref = useRef<SVGSVGElement>(null)
+  useEffect(() => {
+    const svg = ref.current
+    const root = svg?.closest<HTMLElement>('.method-visual')
+    if (!svg || !root) return
+    const draw = () => {
+      const box = root.getBoundingClientRect()
+      const chain = root.querySelector('.method-chain')?.getBoundingClientRect()
+      if (!chain || box.width < 1 || box.height < 1) return
+      svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`)
+      const channel = chain.bottom - box.top + 8
+      const narrow = box.width < 700
+      for (const trace of ['subscription', 'refund'] as const) {
+        const [from, to] = root.querySelectorAll<SVGSVGElement>(`[data-method-trace="${trace}"]`)
+        const route = svg.querySelector(`[data-method-route="${trace}"]`)
+        if (!from || !to || !route) continue
+        const start = from.getBoundingClientRect()
+        const end = to.getBoundingClientRect()
+        const x1 = (start.left + start.right) / 2 - box.left
+        const y1 = (start.top + start.bottom) / 2 - box.top
+        const x2 = end.left - box.left
+        const y2 = (end.top + end.bottom) / 2 - box.top
+        const lane = narrow
+          ? (trace === 'subscription' ? 10 : 18)
+          : end.left - box.left - (trace === 'subscription' ? 14 : 24)
+        route.setAttribute('d', narrow
+          ? `M ${x1} ${y1} H ${lane} V ${y2} H ${x2}`
+          : `M ${x1} ${y1} V ${channel} H ${lane} V ${y2} H ${x2}`)
+      }
+    }
+    draw()
+    const observer = new ResizeObserver(draw)
+    observer.observe(root)
+    window.addEventListener('resize', draw)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', draw)
+    }
+  }, [])
+  return (
+    <svg ref={ref} className="method-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path data-method-route="subscription" d="" vectorEffect="non-scaling-stroke" />
+      <path data-method-route="refund" d="" vectorEffect="non-scaling-stroke" />
     </svg>
   )
 }
@@ -46,6 +95,7 @@ export function Method() {
             </ol>
           </div>
           <div className="method-visual" aria-label="Illustrative refund reading">
+            <EvidenceRoutes />
             <div className="method-requirement">
               <img src="/art/method/contract.png" alt="" width={254} height={164} />
               <div>
@@ -139,10 +189,22 @@ export function Method() {
           color: hsl(40 14% 78%);
         }
         .method-visual {
+          position: relative;
           border: 1px solid color-mix(in srgb, hsl(40 24% 96%) 18%, transparent);
           border-radius: 18px;
           background: hsl(207 52% 10%);
           padding: 22px 18px 16px;
+        }
+        .method-routes {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          pointer-events: none;
+          stroke: hsl(214 90% 78%);
+          stroke-width: 1.5;
+          stroke-dasharray: 5 4;
+          fill: none;
         }
         .method-visual h3 {
           margin: 0 0 12px;
@@ -184,7 +246,13 @@ export function Method() {
           position: relative;
         }
         .method-requirement .v3-status-mark { flex: none; color: inherit; }
-        .method-trace { flex: none; color: hsl(214 90% 78%); }
+        .method-trace {
+          position: relative;
+          z-index: 1;
+          flex: none;
+          color: hsl(214 90% 78%);
+          background: hsl(207 52% 10%);
+        }
         .method-mark.is-yes { background: hsl(142 58% 42%); }
         .method-mark.is-yes::after {
           content: "";
@@ -228,7 +296,7 @@ export function Method() {
         }
         .method-observed dl { margin: 0; display: grid; gap: 12px; }
         .method-observed div { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 10px; align-items: baseline; }
-        .method-observed dt { position: relative; margin: 0; padding-left: 30px; color: hsl(40 14% 78%); font-size: 15px; }
+        .method-observed dt { position: relative; margin: 0; padding-left: 44px; color: hsl(40 14% 78%); font-size: 15px; }
         .method-observed dt .method-trace { position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
         .method-observed dd { margin: 0; font-size: 18px; font-weight: 650; }
         .method-observed dd.is-active {
@@ -260,7 +328,7 @@ export function Method() {
           .method-requirement, .method-observed { grid-template-columns: 1fr; }
           .method-requirement img, .method-observed img { max-width: 200px; }
           .method-observed div { grid-template-columns: 1fr; gap: 2px; }
-          .method-observed dd { padding-left: 30px; }
+          .method-observed dd { padding-left: 44px; }
         }
       `}</style>
     </section>
