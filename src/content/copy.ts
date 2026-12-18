@@ -1,4 +1,7 @@
-/* 2026-12-17: Diagnostic artifacts are an illustrative sample record, not a customer result.
+/* 2026-12-17: Apply the approved Recognition, Method, Engagement and six-ways copy edits.
+   2026-12-17: MAX-1594 removes only the retired closing line from the six-concept copy.
+   2026-12-17: MAX-1582 uses the approved Deliverables headline and archives the contract copy.
+   2026-12-17: Diagnostic artifacts are an illustrative sample record, not a customer result.
    2026-12-17: Engagement names the diagnostic and the optional sprint in the visitor’s words.
    2026-12-17: Recognition signals carry a headline, an explanation, and a closed example.
    The method close is no longer on the page.
@@ -60,7 +63,6 @@ export const homeCopy = {
   },
   recognition: {
     label: 'When This Becomes a Galactos Problem',
-    headline: 'Any one of these is reason to check.',
     intro: '',
     signals: [
       {
@@ -109,15 +111,7 @@ export const homeCopy = {
     notForYou: '',
   },
   deliverables: {
-    label: 'What Your Engineers Receive',
-    headline: 'A definition of done, and the evidence for every gap.',
-    subhead: 'Plain Files Your Engineers Can Read, Compare and Keep.',
-    doneLead: 'Done When Both Are True',
-    done: ['Subscription canceled', 'Refund settled'],
-    proof: 'Check the billing system.',
-    notProofLead: 'These Do Not Prove It',
-    notProof: ['An agent message', 'An accepted refund request', 'A closed ticket'],
-    pending: 'If billing can’t confirm the cancellation or refund, leave the request pending and send it to Billing Ops.',
+    headline: 'Plain files your engineers can read, compare, and keep.',
     caption: 'What the diagnostic includes, and what the optional sprint adds',
     columns: ['File', 'Answers', 'Diagnostic', 'Sprint'],
     files: [
@@ -143,11 +137,9 @@ export const homeCopy = {
       ['Change and visibility', 'Would you see it break again?', 'A prompt change skips a check', 'Trace and regression tests'],
     ],
     examplePrefix: 'Example:',
-    controlPrefix: 'Control:',
-    closing: 'The case above illustrates why Definition and Execution matter. Not every workflow needs all six controls.',
   },
   method: {
-    headline: 'Follow the business outcome, not the green checks.',
+    headline: 'Follow the outcome.',
     steps: [
       ['Define completion.', 'What must be true for the obligation to be met.'],
       ['Trace execution.', 'How real cases moved across models, systems and people.'],
@@ -159,15 +151,14 @@ export const homeCopy = {
     closing: '',
   },
   engagement: {
-    headline: 'We’ll audit one workflow and fix it if you choose.',
+    headlineLead: 'We’ll audit one workflow',
+    headlineClose: 'and fix it if you choose.',
     diagnosticTitle: 'Reliability Diagnostic',
     diagnosticAsk: 'Where does reported success differ from the outcome, and why?',
     diagnosticFoot: 'No production code changes.',
     sprintTitle: 'Fix-It Sprint',
     sprintAsk: 'Can we close the biggest gap and show it stays closed?',
     sprintFoot: 'Your team controls review and merge.',
-    decide: 'You decide what happens next.',
-    takeFindings: 'You can take the findings and make the fixes yourselves.',
     diagnostic: [
       ['Completion Contract', 'Defines the conditions required for successful completion.'],
       ['Evidence Map', 'Connects execution events with authoritative business records.'],

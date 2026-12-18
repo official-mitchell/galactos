@@ -1,4 +1,5 @@
-/* 2026-12-17: Approach is intentionally wider than the shared 1200px container, so its
+/* 2026-12-17: MAX-1581 checks every live section after archiving the wider Approach.
+   2026-12-17: Approach was intentionally wider than the shared 1200px container, so its
    left edge is not part of the shared-edge check. Side-line clearance still includes it.
    2026-12-16: MAX-1573. Section ids match sections.ts, header links stay put,
    editorial left edges agree, section gaps stay within --space-section + 48px,
@@ -10,7 +11,7 @@ async function ready(page: Page) {
   await page.goto('/?motion=final&shot=1')
   await page.waitForFunction(() => document.documentElement.dataset.galactosReady === 'true')
   await page.locator('[data-spine]').waitFor({ state: 'attached' })
-  await page.waitForFunction(() => document.querySelectorAll('main > section .container-editorial').length >= 12)
+  await expect(page.locator('main > section .container-editorial')).toHaveCount(sections.length)
 }
 
 test('section ids, header links, and the hero seam match the hybrid order', async ({ page }, testInfo) => {
@@ -76,7 +77,7 @@ function measure(clearanceOnly: boolean) {
     const rect = (container ?? section).getBoundingClientRect()
     return { id: section.id, left: rect.left, top: rect.top, bottom: rect.bottom }
   })
-  const lefts = boxes.filter((box) => box.id !== 'section-credibility').map((box) => box.left)
+  const lefts = boxes.map((box) => box.left)
   const leftSpread = Math.max(...lefts) - Math.min(...lefts)
   const probe = document.createElement('div')
   probe.style.height = 'var(--space-section)'

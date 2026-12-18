@@ -1,4 +1,5 @@
-/* 2026-11-03: decomposed from the Figma Make landing export into the root app (MAX-993).
+/* 2026-12-17: MAX-1596 shows the shared line-icon family in the current theme.
+   2026-11-03: decomposed from the Figma Make landing export into the root app (MAX-993).
    2026-11-03: MAX-998 raised font sizes under 12px to 12px.
    2026-11-03: MAX-999 layout fixture and MAX-1000 diagram kit samples.
    2026-11-04: MAX-1015 shows one OK Evidence footnote. REFRESH and NEEDS RESEARCH stay off the page. */
@@ -19,6 +20,7 @@ import { TraceStep } from './diagram/TraceStep';
 import { LayoutFixture } from './layout/LayoutFixture';
 import { evidenceById } from '../content/evidence';
 import { Evidence } from './Evidence';
+import { V3LineIconGallery } from './V3LineIcon';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -392,6 +394,10 @@ export function StyleGuide() {
             ))}
           </ul>
         </div>
+      </Section>
+
+      <Section title="V3 LINE ICONS">
+        <V3LineIconGallery />
       </Section>
 
       {/* Motion rules */}

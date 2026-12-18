@@ -1,4 +1,5 @@
-/* 2026-12-11: MAX-1553 form_open on first focus, form_sent and form_failed after the Worker answers.
+/* 2026-12-17: MAX-1585/1603 clear the form band, join the footer, and show four shared line-icon cells.
+   2026-12-11: MAX-1553 form_open on first focus, form_sent and form_failed after the Worker answers.
    2026-12-09: MAX-1542 the lede reads homeCopy.cta. Form labels and states are not part of the v2 rewrite and stay here.
    2026-12-08: MAX-1279 hidden spam-trap field. A filled trap is not submitted as a real message.
    2026-12-07: form posts to the form Worker and shows success only after it confirms. Footer uses hello@galactos.io.
@@ -11,6 +12,7 @@ import React, { useRef, useState } from 'react';
 import { trackContact } from '../../analytics/track';
 import { CANONICAL_DEFINITION, homeCopy } from '../../content/copy';
 import { storySectionProps } from '../../content/sections';
+import { V3LineIcon } from '../V3LineIcon';
 
 const CONTACT_EMAIL = 'hello@galactos.io';
 const FORM_ENDPOINT =
@@ -60,26 +62,18 @@ function BackgroundTexture() {
         );
       })}
 
-      {/* Trajectory line */}
-      <path
-        d="M 40,380 C 200,340 380,320 540,290 C 700,260 860,300 1060,260"
-        stroke={P} strokeWidth="0.65" fill="none" opacity="0.08"
-      />
-
-      {/* Signal Orange evidence point along trajectory */}
-      <circle cx="420" cy="306" r="3.5" fill="var(--accent-divergence)" opacity="0.72" />
-      <circle cx="420" cy="306" r="7" stroke="var(--accent-divergence)" strokeWidth="0.7" fill="none" opacity="0.24" />
     </svg>
   );
 }
 
 /* ── Form field ── */
 function Field({
-  id, label, type = 'text', value, onChange, placeholder, multiline, rows = 3, error,
+  id, label, type = 'text', value, onChange, placeholder, multiline, rows = 3, error, autoComplete,
 }: {
   id: string; label: string; type?: string;
   value: string; onChange: (v: string) => void;
   placeholder?: string; multiline?: boolean; rows?: number; error?: string;
+  autoComplete?: string;
 }) {
   const inputStyle: React.CSSProperties = {
     display: 'block', width: '100%', boxSizing: 'border-box',
@@ -109,7 +103,7 @@ function Field({
           className="s11-field"
         />
       ) : (
-        <input id={id} type={type} value={value}
+        <input id={id} type={type} value={value} autoComplete={autoComplete}
           onChange={e => onChange(e.target.value)}
           placeholder={placeholder}
           style={inputStyle}
@@ -126,26 +120,15 @@ function Field({
   );
 }
 
-/* ── Four-word stack ── */
-const WORDS = ['Observe', 'Verify', 'Clarify', 'Repair'];
+const VERBS = [['Observe', 'observe'], ['Verify', 'verify'], ['Clarify', 'clarify'], ['Repair', 'repair']] as const;
 
-function FourWordStack() {
+function ContactVerbs() {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-      {WORDS.map((word, i) => (
-        <div key={word} style={{ width: '100%', textAlign: 'center' }}>
-          {i > 0 && <div style={{ height: 1, backgroundColor: P18, margin: '0 auto', maxWidth: 120 }} />}
-          <div style={{
-            padding: '22px 0',
-            fontFamily: 'var(--font-display)', fontWeight: 600,
-            fontSize: 'clamp(22px, 2.4vw, 32px)', letterSpacing: '-0.015em',
-            color: P55,
-          }}>
-            {word}
-          </div>
-        </div>
+    <ul className="s11-verbs" role="list">
+      {VERBS.map(([word, icon]) => (
+        <li key={word}><V3LineIcon name={icon} /><span>{word}</span></li>
       ))}
-    </div>
+    </ul>
   );
 }
 
@@ -266,7 +249,7 @@ export function FinalCta() {
                 marginTop: 14,
                 fontFamily: 'var(--font-body)', fontWeight: 500,
                 fontSize: 12, letterSpacing: '0.12em',
-                textTransform: 'uppercase', color: P30,
+                textTransform: 'uppercase', color: P55,
               }}>
                 One workflow is enough.
               </div>
@@ -304,11 +287,11 @@ export function FinalCta() {
                       />
                     </div>
                     <div className="s11-form-grid">
-                      <Field id="f-name" label="Name" value={name} onChange={setName} />
-                      <Field id="f-company" label="Company" value={company} onChange={setCompany} />
+                      <Field id="f-name" label="Name" value={name} onChange={setName} autoComplete="name" />
+                      <Field id="f-company" label="Company" value={company} onChange={setCompany} autoComplete="organization" />
                     </div>
                     <Field
-                      id="f-email" label="Email" type="email"
+                      id="f-email" label="Email" type="email" autoComplete="email"
                       value={email} onChange={v => { setEmail(v); if (emailErr) setEmailErr(''); }}
                       error={emailErr}
                     />
@@ -355,10 +338,10 @@ export function FinalCta() {
                         style={{
                           fontFamily: 'var(--font-body)', fontWeight: 400,
                           fontSize: 12, letterSpacing: '0.06em',
-                          color: P30, backgroundColor: 'transparent',
+                          color: P85, backgroundColor: 'transparent',
                           border: 'none', cursor: 'pointer', padding: 0,
                           textDecoration: 'underline',
-                          textDecorationColor: P18,
+                          textDecorationColor: 'currentColor',
                           textUnderlineOffset: 2,
                         }}
                       >
@@ -371,9 +354,8 @@ export function FinalCta() {
             </div>
           </div>
 
-          {/* ── Right: four-word stack ── */}
           <div className="s11-right">
-            <FourWordStack />
+            <ContactVerbs />
           </div>
 
         </div>
@@ -396,6 +378,27 @@ export function FinalCta() {
           background-color: ${P10} !important;
         }
         .s11-field::placeholder { color: ${P30}; }
+        .s11-verbs {
+          list-style: none;
+          margin: 0;
+          padding: 0;
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          border-block-start: 1px solid ${P30};
+          border-inline-start: 1px solid ${P30};
+        }
+        .s11-verbs li {
+          display: grid;
+          justify-items: center;
+          align-content: center;
+          gap: var(--space-3);
+          min-height: 120px;
+          padding: var(--space-3);
+          border-inline-end: 1px solid ${P30};
+          border-block-end: 1px solid ${P30};
+          color: ${P85};
+          font: 600 clamp(20px, 2.1vw, 30px) / 1.15 var(--font-display);
+        }
 
         @media (max-width: 760px) {
           .s11-grid { grid-template-columns: 1fr; gap: 48px 0; }
@@ -412,10 +415,7 @@ export function FinalCta() {
 ───────────────────────────────────────────────────────────── */
 export function SiteFooter() {
   return (
-    <footer style={{ backgroundColor: DARK, paddingBottom: 0 }}>
-      {/* Stone-tinted top rule */}
-      <div style={{ height: 1, backgroundColor: P18 }} />
-
+    <footer style={{ backgroundColor: 'var(--surface-emphasis)', paddingBottom: 0 }}>
       <div className="container-editorial">
         {/* Main footer row */}
         <div className="footer-main">
@@ -439,7 +439,7 @@ export function SiteFooter() {
             </div>
             <div style={{
               fontFamily: 'var(--font-body)', fontWeight: 500, fontSize: 12,
-              letterSpacing: '0.14em', textTransform: 'uppercase', color: P30,
+              letterSpacing: '0.14em', textTransform: 'uppercase', color: P85,
             }}>
               AI Workflow Reliability
             </div>
@@ -449,12 +449,12 @@ export function SiteFooter() {
           <div className="footer-links">
             <a href={`mailto:${CONTACT_EMAIL}`} style={{
               display: 'block', fontFamily: 'var(--font-body)', fontWeight: 400,
-              fontSize: 13, color: P55,
+              fontSize: 13, color: P85,
               textDecoration: 'none', marginBottom: 14,
               transition: 'color 140ms ease',
             }}
-              onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = P85; }}
-              onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = P55; }}
+              onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = P; }}
+              onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = P85; }}
             >
               {CONTACT_EMAIL}
             </a>
@@ -462,11 +462,11 @@ export function SiteFooter() {
               {([['Privacy', '/privacy'], ['Terms', '/terms']] as const).map(([label, href]) => (
                 <a key={label} href={href} style={{
                   fontFamily: 'var(--font-body)', fontWeight: 400,
-                  fontSize: 12, letterSpacing: '0.06em', color: P30,
+                  fontSize: 12, letterSpacing: '0.06em', color: P85,
                   textDecoration: 'none', transition: 'color 140ms ease',
                 }}
-                  onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = P55; }}
-                  onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = P30; }}
+                  onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = P; }}
+                  onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = P85; }}
                 >
                   {label}
                 </a>
@@ -486,13 +486,13 @@ export function SiteFooter() {
         }}>
           <div style={{
             fontFamily: 'var(--font-body)', fontWeight: 400,
-            fontSize: 12, color: P30, letterSpacing: '0.03em',
+            fontSize: 12, color: P85, letterSpacing: '0.03em',
           }}>
             © {new Date().getFullYear()} Galactos. All rights reserved.
           </div>
           <div style={{
             fontFamily: 'var(--font-body)', fontWeight: 400, fontSize: 12,
-            color: P30, lineHeight: 1.5, maxWidth: 560, fontStyle: 'italic',
+            color: P85, lineHeight: 1.5, maxWidth: 560, fontStyle: 'italic',
           }}>
             {CANONICAL_DEFINITION}
           </div>
