@@ -30,7 +30,7 @@ Format:
 ---
 
 ## 2026-12-18
-- [cursor] Mobile story pass: centered hero rail, cancel-only case outcome, typed mechanism slides, and a centered verification column.
+- [cursor] Mobile story pass: centered hero rail, cancel-only case outcome, typed mechanism slides, and a centered verification column. Updated the 390px hero final-state baseline.
 
 - [cursor] Updated the project Impeccable skill from v4.8.0 to v4.13.16.
 - [cursor] MAX-1600, MAX-1585, MAX-1599, MAX-1601, MAX-1591: the hero success track grows with the visible steps, the contact entrance keeps the shared footer surface solid, waiting marks are dashed open squares, and Method draws a route from each execution step to its divergence.
