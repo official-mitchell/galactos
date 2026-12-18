@@ -1,4 +1,5 @@
-/* 2026-12-17: MAX-1581 removes the archived Approach section from the live section order.
+/* 2026-12-17: MAX-1594 retires the standalone Failure map anchor; its content lives in Verification.
+   2026-12-17: MAX-1581 removes the archived Approach section from the live section order.
    2026-12-17: Diagnostic artifacts sit between Engagement and Approach. Approach id stays section-credibility.
    2026-12-16: MAX-1573 hybrid order. Twelve sections, labels match the page:
    Hero, Refund case, Local vs terminal success, "Done" has two meanings,
@@ -91,14 +92,6 @@ export const sections: SectionEntry[] = [
     label: 'Deliverables',
     component: 'Deliverables',
     readerQuestion: 'I know what we would get, and why we would not just write it ourselves.',
-  },
-  {
-    number: '08',
-    id: 'section-failures',
-    act: 'III',
-    label: 'Failure map',
-    component: 'FailureMap',
-    readerQuestion: 'They check much more than model output.',
   },
   {
     number: '09',

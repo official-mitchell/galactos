@@ -1,4 +1,5 @@
-/* 2026-12-17: MAX-1581 archives Approach; Diagnostic Artifacts now leads directly to the invitation.
+/* 2026-12-17: MAX-1594 moves the failure concepts inside Verification.
+   2026-12-17: MAX-1581 archives Approach; Diagnostic Artifacts now leads directly to the invitation.
    2026-12-16: MAX-1573 landing order matches sections.ts:
    Hero, CaseSection, Mechanism, NewStandard, Recognition, CrossDomain,
    Deliverables, FailureMap, Method, Engagement, DiagnosticArtifacts, Credibility, FinalCta.
@@ -23,7 +24,6 @@ import { CrossDomain } from './components/sections/CrossDomain';
 import { DiagnosticArtifacts } from './components/sections/DiagnosticArtifacts';
 import { Recognition } from './components/sections/Recognition';
 import { Deliverables } from './components/sections/Deliverables';
-import { FailureMap } from './components/sections/FailureMap';
 import { Method } from './components/sections/Method';
 import { Engagement } from './components/sections/Engagement';
 import { FinalCta } from './components/sections/FinalCta';
@@ -186,7 +186,6 @@ export default function App({ initialPath = '/' }: { initialPath?: string }) {
             <Recognition />
             <CrossDomain omitRefund />
             <Deliverables />
-            <FailureMap />
             <Method />
             <Engagement />
             <DiagnosticArtifacts />

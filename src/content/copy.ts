@@ -1,4 +1,5 @@
-/* 2026-12-17: MAX-1582 uses the approved Deliverables headline and archives the contract copy.
+/* 2026-12-17: MAX-1594 removes only the retired closing line from the six-concept copy.
+   2026-12-17: MAX-1582 uses the approved Deliverables headline and archives the contract copy.
    2026-12-17: Diagnostic artifacts are an illustrative sample record, not a customer result.
    2026-12-17: Engagement names the diagnostic and the optional sprint in the visitor’s words.
    2026-12-17: Recognition signals carry a headline, an explanation, and a closed example.
@@ -137,7 +138,6 @@ export const homeCopy = {
     ],
     examplePrefix: 'Example:',
     controlPrefix: 'Control:',
-    closing: 'The case above illustrates why Definition and Execution matter. Not every workflow needs all six controls.',
   },
   method: {
     headline: 'Follow the business outcome, not the green checks.',

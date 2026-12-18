@@ -30,6 +30,7 @@ Format:
 ---
 
 ## 2026-12-17
+- [cursor] MAX-1589 and MAX-1594: separated the evidence routes, framed the diagram, and folded the six existing failure concepts into Verification without adding motion.
 - [cursor] MAX-1581 and MAX-1582: archived Approach and the Deliverables contract, removed the live Approach anchor, and simplified Deliverables to one headline and a bottom table caption.
 - [cursor] MAX-1549, MAX-1026, MAX-1573: added the sample diagnostic-artifact exhibit under Engagement and restored the wide Approach diagram without its eyebrow rule. Approach keeps section-credibility.
 - [cursor] MAX-1549: the engagement section is the diagnostic and the optional sprint, with the seven illustrations and no production-code promise.

@@ -1,11 +1,11 @@
-/* 2026-12-17: Groups fade once in reading order. The two entries inside a group follow a short beat later.
+/* 2026-12-17: MAX-1594 nests the six concepts in Verification with ink examples and no standalone close.
+   2026-12-17: Groups fade once in reading order. The two entries inside a group follow a short beat later.
    2026-12-17: MAX-1547 three groups, two entries each. The six diagrams stay separate from the question and the control.
    2026-12-09: MAX-1542 text comes from homeCopy.failures.
    2026-12-09: v2 section 5. Six families, no mini diagrams. */
 import { useEffect, useRef } from 'react'
 import { homeCopy } from '../../content/copy'
 import { prefersReducedMotion } from '../../motion/reduced'
-import { storySectionProps } from '../../content/sections'
 
 const text = homeCopy.failures
 
@@ -83,13 +83,12 @@ export function FailureMap() {
   }, [])
 
   return (
-    <section ref={sectionRef} id="section-failures" className="fail-map" {...storySectionProps('section-failures')}>
-      <div className="container-editorial">
-        <h2>{text.headline}</h2>
+    <section ref={sectionRef} className="fail-map" aria-labelledby="verification-concepts-title">
+        <h3 id="verification-concepts-title">{text.headline}</h3>
         <div className="fail-groups">
           {groups.map(([group, left, right]) => (
             <section key={group} className="fail-group" aria-label={group}>
-              <h3>{group}</h3>
+              <h4>{group}</h4>
               <ul>
                 {[left, right].map((name) => {
                   const family = byName.get(name)
@@ -98,7 +97,7 @@ export function FailureMap() {
                   const [, ask, example, control] = family
                   return (
                     <li key={name}>
-                      <h4>{name}</h4>
+                      <h5>{name}</h5>
                       <p className="fail-ask">{ask}</p>
                       <p className="fail-example"><span className="visually-hidden">{text.examplePrefix} </span>{example}</p>
                       <img src={plate.src} alt={plate.alt} width={plate.width} height={plate.height} />
@@ -110,11 +109,9 @@ export function FailureMap() {
             </section>
           ))}
         </div>
-        <p className="fail-close">{text.closing}</p>
-      </div>
       <style>{`
-        .fail-map { padding: 88px 0; }
-        .fail-map h2 {
+        .fail-map { padding-top: var(--space-6); }
+        .fail-map > h3 {
           max-width: 18ch;
           margin: 0 0 28px;
           font-family: var(--font-display);
@@ -133,7 +130,7 @@ export function FailureMap() {
           background: var(--surface-raised);
           padding: 18px 16px 16px;
         }
-        .fail-group h3 {
+        .fail-group h4 {
           margin: 0 0 14px;
           font-family: var(--font-display);
           font-size: 26px;
@@ -141,15 +138,13 @@ export function FailureMap() {
           letter-spacing: -0.02em;
         }
         .fail-group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
-        .fail-group h4 { margin: 0 0 4px; font-size: 20px; font-weight: 700; }
+        .fail-group h5 { margin: 0 0 4px; font-size: 20px; font-weight: 700; }
         .fail-ask { margin: 0 0 4px; color: var(--text-secondary); }
         .fail-example {
           margin: 0 0 12px;
-          color: hsl(16 72% 32%);
-          font-style: italic;
+          color: var(--text-primary);
           font-weight: 600;
         }
-        .dark .fail-example { color: hsl(24 90% 74%); }
         .fail-group img {
           width: 100%;
           height: auto;
@@ -165,7 +160,6 @@ export function FailureMap() {
           font-size: 15px;
         }
         .fail-control span { font-weight: 700; }
-        .fail-close { max-width: 68ch; margin: 22px 0 0; color: var(--text-secondary); }
         @media (prefers-reduced-motion: no-preference) {
           html.js:not([data-motion='reduced']):not([data-motion='final']) .fail-group.is-in,
           html.js:not([data-motion='reduced']):not([data-motion='final']) .fail-group.is-in li {
