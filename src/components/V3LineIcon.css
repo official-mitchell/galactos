@@ -1,0 +1,42 @@
+/* 2026-12-17: MAX-1596 defines one-shot icon entry and the optional waiting loop. */
+.v3-line-icon { display: block; flex: none; }
+.v3-status-mark { display: inline-flex; flex: none; }
+.v3-line-icon-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.v3-line-icon-gallery li {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--border-default);
+  color: var(--text-primary);
+  background: var(--surface-raised);
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.js:not([data-motion='reduced']):not([data-motion='final']) [data-v3-icon-entered] {
+    animation: v3-icon-resolve var(--v3-entry-duration, 480ms) var(--v3-ease, ease-out);
+  }
+  html.js:not([data-motion='reduced']):not([data-motion='final']) [data-v3-icon-in-view] path {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: v3-icon-wait calc(var(--v3-entry-duration, 480ms) * 4) var(--v3-ease, ease-out) infinite;
+  }
+}
+
+@keyframes v3-icon-resolve {
+  from { opacity: 0.3; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes v3-icon-wait {
+  0%, 62%, 100% { transform: rotate(0deg); }
+  32% { transform: rotate(90deg); }
+}

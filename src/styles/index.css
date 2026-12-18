@@ -1,4 +1,5 @@
-/* 2026-12-17: Refund case is an execution track and an outcome band.
+/* 2026-12-17: MAX-1592 adds shared entry timing and removes reduced-motion delays.
+   2026-12-17: Refund case is an execution track and an outcome band.
    2026-12-16: Centered hero copy, title-case cards, paired rail motion, larger case numerals.
    2026-12-16: MAX-1574 hero rail and MAX-1570 refund sequence.
    2026-12-16: MAX-1573 keeps .container-editorial at 1200px, including from 1280px up.
@@ -74,14 +75,35 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   body {
     transition: none;
   }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
   }
+}
+
+:root {
+  --v3-entry-duration: 460ms;
+  --v3-ease: cubic-bezier(.16, 1, .3, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='final']):not([data-motion='reduced']) .v3-section-entered {
+    animation: v3-section-enter var(--v3-entry-duration) var(--v3-ease);
+  }
+}
+
+@keyframes v3-section-enter {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
 }
 
 /* ── Focus styles ── */

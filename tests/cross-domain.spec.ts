@@ -1,4 +1,4 @@
-/* 2026-12-17: MAX-1594 verifies the nested six concepts, old anchor removal, and image preservation. */
+/* 2026-12-17: MAX-1601 verifies shared line illustrations inside the preserved MAX-1594 structure. */
 import { expect, test } from '@playwright/test'
 
 test('six concepts follow the evidence exhibit inside the verification section', async ({ page }) => {
@@ -10,10 +10,9 @@ test('six concepts follow the evidence exhibit inside the verification section',
   await expect(concepts.getByRole('heading', { level: 5 })).toHaveText([
     'Definition', 'Authority', 'Judgment', 'Execution', 'Follow-through', 'Change and visibility',
   ])
-  await expect(concepts.locator('img')).toHaveCount(6)
-  expect(await concepts.locator('img').evaluateAll((images) =>
-    images.every((image) => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0),
-  )).toBe(true)
+  await expect(concepts.locator('h5')).toHaveCount(6)
+  await expect(concepts.locator('li:has(h5) > svg[data-v3-icon]')).toHaveCount(6)
+  await expect(concepts.locator('img')).toHaveCount(0)
   await expect(section).not.toContainText('The case above illustrates why Definition and Execution matter.')
   await expect(page.locator('#section-failures, [href="#section-failures"], [data-spine-section="section-failures"]')).toHaveCount(0)
   await expect(page.locator('header a[href="#section-method"]').first()).toHaveAttribute('href', '#section-method')

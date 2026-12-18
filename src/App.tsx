@@ -1,4 +1,6 @@
-/* 2026-12-17: MAX-1594 moves the failure concepts inside Verification.
+/* 2026-12-18: Match the prerender's initial theme controls during homepage hydration.
+   2026-12-17: MAX-1592 observes landing sections for progressive one-shot entry.
+   2026-12-17: MAX-1594 moves the failure concepts inside Verification.
    2026-12-17: MAX-1581 archives Approach; Diagnostic Artifacts now leads directly to the invitation.
    2026-12-16: MAX-1573 landing order matches sections.ts:
    Hero, CaseSection, Mechanism, NewStandard, Recognition, CrossDomain,
@@ -14,7 +16,7 @@
    2026-11-03: MAX-996 honors ?mode= and hides the preview bar when ?shot=1. setMode events stay in dev.
    2026-11-04: MAX-1006 marks main with data-anim so final and reduced captures share one settled state.
    2026-11-04: MAX-1013. Main is the skip-to-content target. */
-import React, { lazy, Suspense, useEffect, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { SiteHeader } from './components/shell/SiteHeader';
 import { Hero } from './components/sections/Hero';
 import { CaseSection } from './components/sections/CaseSection';
@@ -66,17 +68,40 @@ function getInitialPage(): Page {
   return 'landing';
 }
 
-export default function App({ initialPath = '/' }: { initialPath?: string }) {
+export default function App({ initialPath = '/', hydrateLanding = false }: {
+  initialPath?: string;
+  hydrateLanding?: boolean;
+}) {
   const pathname = typeof window !== 'undefined' ? window.location.pathname.replace(/\/$/, '') || '/' : initialPath
-  const [isDark, setIsDark] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? getInitialDark() : false
+  const [theme, setTheme] = useState<boolean | null>(() =>
+    hydrateLanding || typeof window === 'undefined' ? null : getInitialDark()
   );
+  const isDark = theme ?? false;
+  const toggleMode = () => setTheme((current) => !(current ?? getInitialDark()));
   const [page, setPage] = useState<Page>(() =>
     typeof window !== 'undefined' ? getInitialPage() : 'landing'
   );
   const [showLab, setShowLab] = useState(false);
   const [trace, setTrace] = useState(false);
   const [Lab, setLab] = useState<React.ComponentType | null>(null);
+  const landingRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const landing = landingRef.current;
+    if (!landing || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        target.classList.add('v3-section-entered');
+        observer.unobserve(target);
+      }
+    }, { threshold: 0.06 });
+    for (const section of landing.querySelectorAll(':scope > section[id]')) {
+      // Initial viewport content has already painted; don't dim it on hydration.
+      if (section.getBoundingClientRect().top >= window.innerHeight) observer.observe(section);
+    }
+    return () => observer.disconnect();
+  }, [page]);
   useEffect(() => {
     const on = new URLSearchParams(window.location.search).get('fixture') === 'motion';
     setShowLab(on);
@@ -84,10 +109,15 @@ export default function App({ initialPath = '/' }: { initialPath?: string }) {
 
   /* Apply dark class + persist */
   useEffect(() => {
+    if (theme === null) {
+      // The inline bootstrap already painted the right colors; now sync the controls.
+      setTheme(getInitialDark());
+      return;
+    }
     const root = document.documentElement;
-    root.classList.toggle('dark', isDark);
-    try { localStorage.setItem('galactos-theme', isDark ? 'dark' : 'light'); } catch {}
-  }, [isDark]);
+    root.classList.toggle('dark', theme);
+    try { localStorage.setItem('galactos-theme', theme ? 'dark' : 'light'); } catch {}
+  }, [theme]);
 
   /* Sync hash (dev style guide only; production stays on the landing page) */
   useEffect(() => {
@@ -100,7 +130,7 @@ export default function App({ initialPath = '/' }: { initialPath?: string }) {
     if (!import.meta.env.DEV) return;
     const onMode = (event: Event) => {
       const mode = (event as CustomEvent<string>).detail;
-      if (mode === 'dark' || mode === 'light') setIsDark(mode === 'dark');
+      if (mode === 'dark' || mode === 'light') setTheme(mode === 'dark');
     };
     window.addEventListener('galactos:set-mode', onMode);
     return () => window.removeEventListener('galactos:set-mode', onMode);
@@ -130,8 +160,8 @@ export default function App({ initialPath = '/' }: { initialPath?: string }) {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const handler = (e: MediaQueryListEvent) => {
       try {
-        if (!localStorage.getItem('galactos-theme')) setIsDark(e.matches);
-      } catch { setIsDark(e.matches); }
+        if (!localStorage.getItem('galactos-theme')) setTheme(e.matches);
+      } catch { setTheme(e.matches); }
     };
     mq.addEventListener('change', handler);
     return () => mq.removeEventListener('change', handler);
@@ -171,13 +201,13 @@ export default function App({ initialPath = '/' }: { initialPath?: string }) {
       ) : pathname === '/privacy' || pathname === '/terms' ? (
         <LegalPage kind={pathname === '/privacy' ? 'privacy' : 'terms'} />
       ) : pathname === '/method' ? (
-        <MethodPage isDark={isDark} onToggleMode={() => setIsDark((d) => !d)} />
+        <MethodPage isDark={isDark} onToggleMode={toggleMode} />
       ) : (
         /* Landing page with real site header */
         <div className="page-frame">
           {trace ? <Suspense fallback={null}><PageTrace /></Suspense> : null}
-          <SiteHeader isDark={isDark} onToggleMode={() => setIsDark(d => !d)} />
-          <main id="content" data-anim="page">
+          <SiteHeader isDark={isDark} onToggleMode={toggleMode} />
+          <main ref={landingRef} id="content" data-anim="page">
             {Lab ? <Lab /> : null}
             <Hero />
             <CaseSection />

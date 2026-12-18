@@ -1,76 +1,44 @@
-/* 2026-12-17: MAX-1581 keeps the desktop gap to the invitation within the shared spacing limit.
-   2026-12-17: Sample diagnostic record under Engagement. Live text, not a screenshot.
-   The three new plates are refund record, closed ticket, and repair plan.
-   Request, policy, refund call, cancel call, and help desk reuse the case drawings.
-   The still-active subscription reuses the method drawing. */
+/* 2026-12-18: Strengthen the contrast of the observed divergence text.
+   2026-12-17: MAX-1602 animates the workflow steps on entry; records stay static.
+   2026-12-17: MAX-1581 keeps the desktop gap to the invitation within the shared spacing limit. */
 import { homeCopy } from '../../content/copy'
 import { storySectionProps } from '../../content/sections'
+import { V3LineIcon } from '../V3LineIcon'
 
 const text = homeCopy.artifacts
 
-const quietArt = [
-  { src: '/art/case/request-read.png', width: 143, height: 149 },
-  { src: '/art/case/policy-check.png', width: 126, height: 149 },
-] as const
-
-const reportedArt = [
-  { src: '/art/case/refund-call.png', width: 167, height: 132 },
-  { src: '/art/case/cancel-call.png', width: 142, height: 138 },
-  { src: '/art/case/help-desk.png', width: 187, height: 122 },
-] as const
+const quietIcons = ['request-read', 'policy-check'] as const
+const reportedIcons = ['refund-call', 'cancel-call', 'help-desk'] as const
 
 const recordArt = [
-  { src: '/art/artifacts/01-refund-record.png', width: 128, height: 81, tone: 'pending' },
-  { src: '/art/method/subscription-active.png', width: 272, height: 209, tone: 'active' },
-  { src: '/art/artifacts/02-closed-support-ticket.png', width: 137, height: 85, tone: 'closed' },
+  { icon: 'payment-ledger', tone: 'pending' },
+  { icon: 'subscription-record', tone: 'active' },
+  { icon: 'closed-ticket', tone: 'closed' },
 ] as const
 
-const evidenceIcon = ['record', 'ledger', 'schedule'] as const
+const evidenceIcons = ['system-record', 'payment-ledger', 'billing-schedule'] as const
 
 function AudienceList({ names }: { names: readonly string[] }) {
   return (
-    <ul className="art-chips">
-      {names.map((name) => (
-        <li key={name} data-audience={name}>{name}</li>
-      ))}
-    </ul>
-  )
-}
-
-function EvidenceMark({ kind }: { kind: (typeof evidenceIcon)[number] }) {
-  if (kind === 'record') {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <ellipse cx="12" cy="7" rx="6" ry="2.4" />
-        <path d="M6 7v8c0 1.3 2.7 2.4 6 2.4s6-1.1 6-2.4V7" />
-        <path d="M6 11c0 1.3 2.7 2.4 6 2.4s6-1.1 6-2.4" />
-      </svg>
-    )
-  }
-  if (kind === 'ledger') {
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <rect x="5" y="4" width="14" height="16" rx="2" />
-        <path d="M8 9h8M8 13h8M8 17h5" />
-      </svg>
-    )
-  }
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="4" y="6" width="16" height="14" rx="2" />
-      <path d="M8 4v4M16 4v4M4 11h16" />
-    </svg>
+    <div className="art-audience">
+      <span aria-hidden="true">Audience</span>
+      <ul className="art-chips" aria-label="Audience">
+        {names.map((name) => (
+          <li key={name} data-audience={name}>{name}</li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
 export function DiagnosticArtifacts() {
   const chain = [
-    ...text.mapQuiet.map((title, index) => ({ kind: 'step' as const, title, detail: '', art: quietArt[index] })),
+    ...text.mapQuiet.map((title, index) => ({ kind: 'step' as const, title, icon: quietIcons[index] })),
     ...text.mapReported.map(([title, detail], index) => ({
       kind: 'pair' as const,
       title,
       detail,
-      art: reportedArt[index],
+      icon: reportedIcons[index],
       record: text.mapRecords[index],
       recordArt: recordArt[index],
     })),
@@ -100,7 +68,7 @@ export function DiagnosticArtifacts() {
                       <td>{postcondition}</td>
                       <td>
                         <span className="art-evidence">
-                          <EvidenceMark kind={evidenceIcon[index]} />
+                          <V3LineIcon name={evidenceIcons[index]} size={22} animate={false} />
                           {evidence}
                         </span>
                       </td>
@@ -111,7 +79,9 @@ export function DiagnosticArtifacts() {
               <div className="art-verify">
                 <strong>{text.verifyTitle}</strong>
                 <ul>
-                  {text.verify.map((item) => <li key={item}>{item}</li>)}
+                  {text.verify.map((item) => (
+                    <li key={item}><V3LineIcon name="confirmed" size={16} animate={false} />{item}</li>
+                  ))}
                 </ul>
               </div>
             </div>
@@ -126,21 +96,21 @@ export function DiagnosticArtifacts() {
                 {chain.map((item) => item.kind === 'step' ? (
                   <li key={item.title} className="art-step" data-step={item.title}>
                     <figure>
-                      <img src={item.art.src} alt="" width={item.art.width} height={item.art.height} />
+                      <V3LineIcon name={item.icon} size={38} />
                       <figcaption><strong>{item.title}</strong></figcaption>
                     </figure>
                   </li>
                 ) : (
                   <li key={item.title} className="art-pair" data-step={item.title}>
                     <figure>
-                      <img src={item.art.src} alt="" width={item.art.width} height={item.art.height} />
+                      <V3LineIcon name={item.icon} size={38} />
                       <figcaption>
                         <strong>{item.title}</strong>
                         <span>{item.detail}</span>
                       </figcaption>
                     </figure>
                     <figure className={`art-record art-record--${item.recordArt.tone}`}>
-                      <img src={item.recordArt.src} alt="" width={item.recordArt.width} height={item.recordArt.height} />
+                      <V3LineIcon name={item.recordArt.icon} size={30} animate={false} />
                       <figcaption>{item.record}</figcaption>
                     </figure>
                   </li>
@@ -158,7 +128,7 @@ export function DiagnosticArtifacts() {
               <p className="art-kicker">{text.registerLabel}</p>
               <h4>{text.registerName}</h4>
               <div className="art-split">
-                <img src="/art/method/subscription-active.png" alt="" width={272} height={209} />
+                <V3LineIcon name="subscription-record" size={56} animate={false} />
                 <dl>
                   <div>
                     <dt>State</dt>
@@ -184,7 +154,7 @@ export function DiagnosticArtifacts() {
               <p className="art-kicker">{text.planLabel}</p>
               <h4>{text.planName}</h4>
               <div className="art-split">
-                <img src="/art/artifacts/03-repair-regression-plan.png" alt="" width={204} height={193} />
+                <V3LineIcon name="test-plan" size={56} animate={false} />
                 <dl>
                   {text.planRows.map(([label, value]) => (
                     <div key={label}>
@@ -212,6 +182,7 @@ export function DiagnosticArtifacts() {
           font-weight: 650;
           letter-spacing: -0.03em;
           line-height: 1.05;
+          text-wrap: balance;
         }
         .art-grid { display: grid; gap: 18px; }
         .art article {
@@ -230,7 +201,9 @@ export function DiagnosticArtifacts() {
           line-height: 1.15;
         }
         .art article > p { margin: 0 0 12px; color: var(--text-secondary); font-size: 15px; line-height: 1.45; }
-        .art-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; padding: 0; list-style: none; }
+        .art-audience { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; margin-bottom: 14px; }
+        .art-audience > span { color: var(--text-secondary); font-size: 13px; }
+        .art-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
         .art-chips li {
           padding: 4px 10px;
           border-radius: 999px;
@@ -267,7 +240,6 @@ export function DiagnosticArtifacts() {
         .art th, .art td { padding: 8px 10px; border: 1px solid var(--border-default); text-align: left; vertical-align: middle; overflow-wrap: anywhere; }
         .art th { background: color-mix(in srgb, var(--accent-info) 12%, var(--surface-raised)); font-weight: 650; }
         .art-evidence { display: flex; align-items: center; gap: 8px; }
-        .art-evidence svg { width: 22px; height: 22px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 1.6; }
         .art-verify {
           display: grid;
           grid-template-columns: minmax(120px, 34%) 1fr;
@@ -279,30 +251,12 @@ export function DiagnosticArtifacts() {
         }
         .art-verify strong { font-size: 14px; }
         .art-verify ul { margin: 0; padding: 0; list-style: none; }
-        .art-verify li { position: relative; padding-left: 18px; font-size: 14px; line-height: 1.4; }
+        .art-verify li { display: flex; align-items: baseline; gap: 4px; font-size: 14px; line-height: 1.4; }
+        .art-verify li svg { align-self: flex-start; color: var(--accent-success); }
         .art-verify li + li { margin-top: 4px; }
-        .art-verify li::before {
-          content: "";
-          position: absolute;
-          left: 0;
-          top: 0.45em;
-          width: 8px;
-          height: 5px;
-          border-left: 1.6px solid var(--accent-success);
-          border-bottom: 1.6px solid var(--accent-success);
-          transform: rotate(-45deg);
-        }
         .art-chain { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
         .art-step figure, .art-pair > figure:first-child { margin: 0; text-align: center; }
-        .art-chain img {
-          width: auto;
-          max-width: 92px;
-          height: auto;
-          max-height: 78px;
-          margin: 0 auto;
-          display: block;
-          object-fit: contain;
-        }
+        .art-chain svg { margin-inline: auto; }
         .art-chain figcaption { display: grid; gap: 2px; margin-top: 6px; font-size: 13px; line-height: 1.3; }
         .art-chain figcaption span { color: var(--text-secondary); }
         .art-record {
@@ -312,8 +266,7 @@ export function DiagnosticArtifacts() {
           text-align: center;
           border: 1px solid var(--border-default);
         }
-        .art-record img { max-width: 120px; max-height: 88px; }
-        .art-record figcaption { font-weight: 650; }
+        .art-record figcaption { font-weight: 650; overflow-wrap: anywhere; }
         .art-record--pending { background: color-mix(in srgb, var(--accent-divergence) 10%, var(--surface-raised)); }
         .art-record--active {
           background: color-mix(in srgb, var(--accent-divergence) 22%, var(--surface-raised));
@@ -322,29 +275,28 @@ export function DiagnosticArtifacts() {
         .art-record--closed { background: color-mix(in srgb, var(--accent-success) 16%, var(--surface-raised)); }
         .art-caveat { margin: 12px 0 0; font-size: 14px; line-height: 1.4; color: var(--text-secondary); }
         .art-split { display: grid; gap: 12px; align-items: center; }
-        .art-split > img {
-          width: min(100%, 220px);
-          height: auto;
-          margin: 0 auto;
-          display: block;
-          border-radius: 12px;
-          background: hsl(30 33% 95%);
-        }
-        .dark .art-split > img { background: hsl(210 24% 16%); }
+        .art-split > svg { margin-inline: auto; }
         .art dl { margin: 0; }
         .art dl div { display: grid; grid-template-columns: minmax(108px, 38%) 1fr; gap: 6px 10px; padding: 8px 0; border-top: 1px solid var(--border-default); }
         .art dt { font-size: 14px; font-weight: 650; }
-        .art dd { margin: 0; font-size: 14px; line-height: 1.35; }
-        .art-observed { color: color-mix(in srgb, var(--accent-divergence) 72%, var(--text-primary)); font-weight: 650; }
+        .art dd { grid-column: 2; margin: 0; font-size: 14px; line-height: 1.35; }
+        .art-observed { color: color-mix(in srgb, var(--accent-divergence) 62%, var(--text-primary)); font-weight: 650; }
         .art-note { margin: 18px 0 0; max-width: 68ch; color: var(--text-secondary); font-size: 15px; line-height: 1.45; }
+        @media (max-width: 359px) {
+          .art article { padding-inline: 14px; }
+          .art-sheet { padding: 10px; }
+          .art th, .art td { padding-inline: 6px; }
+          .art-evidence { gap: 4px; }
+          .art-evidence svg { width: 16px; height: 16px; }
+          .art-verify { grid-template-columns: minmax(0, 1fr); }
+        }
         @media (min-width: 720px) {
-          .art-split { grid-template-columns: 180px minmax(0, 1fr); }
-          .art-split > img { margin: 0; }
+          .art-split { grid-template-columns: 72px minmax(0, 1fr); }
         }
         @media (min-width: 1100px) {
           .art-grid { grid-template-columns: 1fr 1fr; }
           .art-chain {
-            grid-template-columns: repeat(5, minmax(0, 1fr));
+            grid-template-columns: repeat(2, minmax(0, 0.85fr)) repeat(3, minmax(0, 1.1fr));
             grid-template-areas:
               "request policy refund cancel help"
               ". . refundR cancelR helpR";
@@ -366,14 +318,14 @@ export function DiagnosticArtifacts() {
           .art-step figure::after, .art-pair > figure:first-child::after {
             content: "";
             position: absolute;
-            top: 28px;
+            top: 15px;
             right: -8px;
             border-top: 5px solid transparent;
             border-bottom: 5px solid transparent;
             border-left: 7px solid var(--text-primary);
           }
           .art-pair[data-step='Help Desk'] > figure:first-child::after { display: none; }
-          .art-record { position: relative; }
+          .art-record { position: relative; padding-inline: 4px; }
           .art-record::before {
             content: "";
             position: absolute;
