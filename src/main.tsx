@@ -1,4 +1,5 @@
-/* 2026-12-09: GSAP registers from PageTrace, after the first paint.
+/* 2026-12-18: Hydrate the prerendered homepage without replacing the live hero animation.
+   2026-12-09: GSAP registers from PageTrace, after the first paint.
    2026-11-03: app entry. Styles live in src/styles (MAX-993).
    2026-11-03: MAX-996 installs the dev-only capture bridge before first render.
    2026-11-03: MAX-1003 logs theme source (stored|system) in dev only.
@@ -18,11 +19,16 @@ async function boot() {
     installGalactosHarness()
   }
   captureWebVitals()
-  ReactDOM.createRoot(document.getElementById('root')!).render(
+  const root = document.getElementById('root')!
+  const hydrateLanding = window.location.pathname === '/' && root.querySelector('#section-hero') !== null &&
+    !(import.meta.env.DEV && window.location.hash === '#styleguide')
+  const app = (
     <React.StrictMode>
-      <App />
-    </React.StrictMode>,
+      <App hydrateLanding={hydrateLanding} />
+    </React.StrictMode>
   )
+  if (hydrateLanding) ReactDOM.hydrateRoot(root, app)
+  else ReactDOM.createRoot(root).render(app)
 }
 
 void boot()

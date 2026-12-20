@@ -1,4 +1,8 @@
-/* 2026-12-16: MAX-1573 hybrid order. Twelve sections, labels match the page:
+/* 2026-12-18: Respect reduced motion when navigating between section anchors.
+   2026-12-17: MAX-1594 retires the standalone Failure map anchor; its content lives in Verification.
+   2026-12-17: MAX-1581 removes the archived Approach section from the live section order.
+   2026-12-17: Diagnostic artifacts sit between Engagement and Approach. Approach id stays section-credibility.
+   2026-12-16: MAX-1573 hybrid order. Twelve sections, labels match the page:
    Hero, Refund case, Local vs terminal success, "Done" has two meanings,
    Recognition, Cross-domain, Deliverables, Failure map, Method, Engagement,
    Approach, Invitation. Header anchors stay Deliverables, Method, Engagement.
@@ -7,6 +11,7 @@
    2026-11-03: single source of section anchors.
    2026-11-04: MAX-1011 readerQuestion and seam on each section. Owner read-through stays unsigned.
    2026-11-04: MAX-1013 nav labels resolve through navAnchors. */
+import { prefersReducedMotion } from '../motion/reduced'
 
 export type SectionEntry = {
   number: string
@@ -91,14 +96,6 @@ export const sections: SectionEntry[] = [
     readerQuestion: 'I know what we would get, and why we would not just write it ourselves.',
   },
   {
-    number: '08',
-    id: 'section-failures',
-    act: 'III',
-    label: 'Failure map',
-    component: 'FailureMap',
-    readerQuestion: 'They check much more than model output.',
-  },
-  {
     number: '09',
     id: 'section-method',
     act: 'III',
@@ -116,12 +113,12 @@ export const sections: SectionEntry[] = [
     seam: 'scope box',
   },
   {
-    number: '11',
-    id: 'section-credibility',
-    act: 'V',
-    label: 'Approach',
-    component: 'Credibility',
-    readerQuestion: 'Why trust this?',
+    number: '10b',
+    id: 'section-artifacts',
+    act: 'IV',
+    label: 'Diagnostic artifacts',
+    component: 'DiagnosticArtifacts',
+    readerQuestion: 'What would a diagnostic record actually contain?',
   },
   {
     number: '12',
@@ -182,5 +179,8 @@ export function sectionHref(key: NavAnchorKey): string {
 
 export function scrollTo(href: string): void {
   const id = href.startsWith('#') ? href.slice(1) : href
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+  document.getElementById(id)?.scrollIntoView({
+    block: 'start',
+    behavior: prefersReducedMotion() ? 'instant' : 'smooth',
+  })
 }

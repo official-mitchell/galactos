@@ -1,11 +1,17 @@
-import React from 'react'
+/* 2026-12-16: Hero copy is centered above the diagram. CTAs and wording stay.
+   2026-12-16: MAX-1574 review. Larger headline and eyebrow. Side arrow stays. Jargon line stays off. */
 import { trackContact, trackEvent } from '../../analytics/track'
 import { homeCopy } from '../../content/copy'
 import { scrollTo, sectionHref, storySectionProps } from '../../content/sections'
 import { HeroDiagram } from '../diagram/HeroDiagram'
 import { SeamAnchor } from '../shell/SeamAnchor'
+import './Hero.css'
 
 const text = homeCopy.hero
+const headlineBreak = text.headline.indexOf(' before ')
+const headlineLines = headlineBreak === -1
+  ? [text.headline]
+  : [text.headline.slice(0, headlineBreak), text.headline.slice(headlineBreak + 1)]
 
 
 export function Hero() {
@@ -17,27 +23,19 @@ export function Hero() {
       style={{ position: 'relative', display: 'flex', overflow: 'visible', paddingBottom: 64 }}
     >
       <div className="container-editorial hero-grid">
-        <div className="hero-left" style={{ position: 'relative', zIndex: 1 }}>
+        <div className="hero-left">
           <p className="text-label hero-eyebrow" style={{ marginBottom: 16 }}>
             {text.eyebrow}
           </p>
-          <h1
-            className="text-display-xl"
-            style={{
-              fontSize: 'clamp(34px, 3.1vw, 46px)',
-              lineHeight: 1.08,
-              letterSpacing: '-0.03em',
-              color: 'var(--text-primary)',
-              marginBottom: 22,
-              maxWidth: 520,
-            }}
-          >
-            {text.headline}
+          <h1 className="text-display-xl hero-heading">
+            {headlineLines.map((line, index) => (
+              <span className="hero-heading-line" key={line}>{index === 0 ? line : ` ${line}`}</span>
+            ))}
           </h1>
-          <p className="text-lede" style={{ marginBottom: 28, maxWidth: 460, fontSize: 17 }}>
+          <p className="text-lede hero-intro">
             {text.lede}
           </p>
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16 }}>
+          <div className="hero-actions">
             <a
               href={sectionHref('workflow')}
               data-scroll-target={sectionHref('workflow').slice(1)}
@@ -62,7 +60,10 @@ export function Hero() {
               }}
               style={{ fontSize: 15, paddingLeft: 2, minHeight: 44 }}
             >
-              {text.secondaryCta} <span aria-hidden="true">→</span>
+              {text.secondaryCta}
+              <svg className="hero-arrow" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+                <path d="M3 9h11M10 5l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </a>
           </div>
         </div>

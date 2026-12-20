@@ -1,4 +1,7 @@
-/* 2026-12-16: MAX-1573. Section ids match sections.ts, header links stay put,
+/* 2026-12-17: MAX-1581 checks every live section after archiving the wider Approach.
+   2026-12-17: Approach was intentionally wider than the shared 1200px container, so its
+   left edge is not part of the shared-edge check. Side-line clearance still includes it.
+   2026-12-16: MAX-1573. Section ids match sections.ts, header links stay put,
    editorial left edges agree, section gaps stay within --space-section + 48px,
    and the side line stays 16px from text from 1280 through 1440. */
 import { expect, test, type Page } from '@playwright/test'
@@ -8,7 +11,7 @@ async function ready(page: Page) {
   await page.goto('/?motion=final&shot=1')
   await page.waitForFunction(() => document.documentElement.dataset.galactosReady === 'true')
   await page.locator('[data-spine]').waitFor({ state: 'attached' })
-  await page.waitForFunction(() => document.querySelectorAll('main > section .container-editorial').length >= 12)
+  await expect(page.locator('main > section .container-editorial')).toHaveCount(sections.length)
 }
 
 test('section ids, header links, and the hero seam match the hybrid order', async ({ page }, testInfo) => {
@@ -44,7 +47,9 @@ test('section ids, header links, and the hero seam match the hybrid order', asyn
   await expect(page.locator('#section-case')).not.toContainText('Reported completion')
   await expect(page.locator('#section-deliverables')).not.toContainText('Illustrative output specimens')
   await expect(page.locator('#section-deliverables')).toContainText('completion-contract.yaml')
-  await expect(page.locator('#section-case')).toContainText('Every step passed')
+  await expect(page.locator('#section-case')).toContainText('A customer asked to cancel and get a refund')
+  await expect(page.locator('#section-case')).not.toContainText('Replay this case')
+  await expect(page.locator('#section-case table')).toHaveCount(0)
 })
 
 test('desktop edges, gaps, and side-line clearance', async ({ page }, testInfo) => {

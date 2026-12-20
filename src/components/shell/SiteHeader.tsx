@@ -1,4 +1,7 @@
-/* 2026-12-09: off the homepage, nav links go to the matching /#section instead of a missing id.
+/* 2026-12-18: The phone bar is one row. The workflow link stays on desktop. The menu mark turns into an X.
+   2026-12-18: Publish the sticky header's height to its landing-page anchors; improve brand text contrast.
+   2026-12-17: Use compact navigation on tablets and keep keyboard focus on visible controls.
+   2026-12-09: off the homepage, nav links go to the matching /#section instead of a missing id.
    2026-12-09: nav is Deliverables, Method, Engagement. CTA matches the hero button.
    2026-11-03: MAX-998 raised font sizes under 12px to 12px.
    2026-11-03: decomposed from the Figma Make landing export into the root app (MAX-993).
@@ -20,11 +23,12 @@ const NAV_LINKS: { label: string; key: NavAnchorKey }[] = [
   { label: 'Method', key: 'method' },
   { label: 'Engagement', key: 'engagement' },
 ];
+const DESKTOP_NAV = '(min-width: 1024px)';
 
 function focusableIn(root: HTMLElement): HTMLElement[] {
   return Array.from(
     root.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'),
-  ).filter((el) => el.getAttribute('aria-hidden') !== 'true');
+  ).filter((el) => el.getAttribute('aria-hidden') !== 'true' && el.getClientRects().length > 0);
 }
 
 export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
@@ -42,6 +46,20 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
   }, []);
 
   useEffect(() => {
+    const header = headerRef.current;
+    const frame = header?.closest<HTMLElement>('.page-frame');
+    if (!header || !frame) return;
+    const update = () => frame.style.setProperty('--sticky-header-height', `${header.offsetHeight}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(header);
+    return () => {
+      observer.disconnect();
+      frame.style.removeProperty('--sticky-header-height');
+    };
+  }, []);
+
+  useEffect(() => {
     if (!menuOpen) return;
     const root = headerRef.current;
     if (!root) return;
@@ -49,6 +67,10 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
     const menu = root.querySelector<HTMLElement>('#site-menu');
     const firstLink = menu?.querySelector<HTMLElement>('a[href]');
     firstLink?.focus();
+    const desktop = window.matchMedia(DESKTOP_NAV);
+    const closeOnDesktop = (event: MediaQueryListEvent) => {
+      if (event.matches) setMenuOpen(false);
+    };
 
     function onKey(event: KeyboardEvent) {
       if (event.key === 'Escape') {
@@ -71,9 +93,11 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
     }
 
     document.addEventListener('keydown', onKey);
+    desktop.addEventListener('change', closeOnDesktop);
     return () => {
       document.removeEventListener('keydown', onKey);
-      previously?.focus();
+      desktop.removeEventListener('change', closeOnDesktop);
+      if (!desktop.matches) previously?.focus();
     };
   }, [menuOpen]);
 
@@ -114,7 +138,7 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
           minHeight: 44,
           display: block ? 'flex' : 'inline-flex',
           alignItems: 'center',
-          borderBottom: block ? '1px solid var(--border-default)' : undefined,
+          justifyContent: block ? 'space-between' : undefined,
         }}
         onMouseEnter={(event) => (event.currentTarget.style.color = 'var(--text-primary)')}
         onMouseLeave={(event) => (event.currentTarget.style.color = 'var(--text-secondary)')}
@@ -140,7 +164,7 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
         justifyContent: 'center',
       }}
     >
-      Walk me through the workflow
+      Walk Me Through the Workflow
     </a>
   );
 
@@ -160,12 +184,11 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
         Skip to content
       </a>
       <div
-        className="container-editorial"
+        className="container-editorial header-bar"
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          minHeight: 64,
           gap: 12,
         }}
       >
@@ -174,7 +197,7 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
           data-scroll-target={heroHref.slice(1)}
           onClick={(event) => go(event, heroHref)}
           onKeyDown={(event) => onAnchorKey(event, heroHref)}
-          style={{ textDecoration: 'none', display: 'flex', alignItems: 'baseline', gap: 0, minHeight: 44 }}
+          style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 0, minHeight: 44 }}
           aria-label="Galactos — home"
         >
           <span className="brand-lockup">
@@ -199,64 +222,22 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
           {cta(false)}
         </nav>
 
-        <div className="mobile-nav" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div className="mobile-nav" style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
           <ModeToggle isDark={isDark} onToggle={onToggleMode} />
           <button
             type="button"
+            className="menu-toggle"
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
             aria-controls="site-menu"
+            data-open={menuOpen ? 'true' : 'false'}
             onClick={() => setMenuOpen((open) => !open)}
-            style={{
-              background: 'transparent',
-              border: '1px solid var(--border-default)',
-              borderRadius: 4,
-              width: 44,
-              height: 44,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 5,
-              cursor: 'pointer',
-            }}
           >
-            <span
-              style={{
-                display: 'block',
-                width: 18,
-                height: 1.5,
-                backgroundColor: 'var(--text-primary)',
-                transition: 'transform 200ms ease, opacity 200ms ease',
-                transform: menuOpen ? 'translateY(3.5px) rotate(45deg)' : 'none',
-              }}
-            />
-            <span
-              style={{
-                display: 'block',
-                width: 18,
-                height: 1.5,
-                backgroundColor: 'var(--text-primary)',
-                transition: 'opacity 200ms ease',
-                opacity: menuOpen ? 0 : 1,
-              }}
-            />
-            <span
-              style={{
-                display: 'block',
-                width: 18,
-                height: 1.5,
-                backgroundColor: 'var(--text-primary)',
-                transition: 'transform 200ms ease, opacity 200ms ease',
-                transform: menuOpen ? 'translateY(-3.5px) rotate(-45deg)' : 'none',
-              }}
-            />
+            <span />
+            <span />
+            <span />
           </button>
         </div>
-      </div>
-
-      <div className="mobile-cta container-editorial" style={{ paddingBottom: 12 }}>
-        {cta(true)}
       </div>
 
       {menuOpen && (
@@ -300,6 +281,49 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
         .skip-link:focus {
           transform: none;
         }
+        .header-bar { min-height: 64px; }
+        .menu-toggle {
+          position: relative;
+          width: 44px;
+          height: 44px;
+          padding: 0;
+          border: 0;
+          background: transparent;
+          color: var(--text-secondary);
+          cursor: pointer;
+        }
+        .menu-toggle span {
+          position: absolute;
+          left: 13px;
+          width: 18px;
+          height: 1.5px;
+          background: currentColor;
+          border-radius: 1px;
+          transition: transform 180ms ease, opacity 180ms ease, top 180ms ease;
+        }
+        .menu-toggle span:nth-child(1) { top: 15px; }
+        .menu-toggle span:nth-child(2) { top: 21px; }
+        .menu-toggle span:nth-child(3) { top: 27px; }
+        .menu-toggle[data-open='true'] span:nth-child(1) { top: 21px; transform: rotate(45deg); }
+        .menu-toggle[data-open='true'] span:nth-child(2) { opacity: 0; }
+        .menu-toggle[data-open='true'] span:nth-child(3) { top: 21px; transform: rotate(-45deg); }
+        #site-menu a {
+          border-radius: 8px;
+          color: var(--text-primary);
+          font-size: 16px;
+          font-weight: 600;
+        }
+        #site-menu a::after {
+          content: "";
+          width: 7px;
+          height: 7px;
+          border-top: 1.5px solid currentColor;
+          border-right: 1.5px solid currentColor;
+          transform: rotate(45deg);
+        }
+        #site-menu a:hover, #site-menu a:focus-visible {
+          background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+        }
         .brand-lockup {
           font-family: var(--font-display);
           font-weight: 700;
@@ -310,20 +334,25 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
           white-space: nowrap;
         }
         .brand-tag {
-          color: var(--accent-info);
+          color: color-mix(in srgb, var(--accent-info-text) 76%, var(--text-primary));
           font-weight: 500;
         }
         @media (max-width: 767px) {
           .brand-tag { display: none; }
         }
-        @media (min-width: 768px) {
+        @media ${DESKTOP_NAV} {
           .desktop-nav { display: flex !important; }
-          .mobile-nav, .mobile-cta { display: none !important; }
+          .mobile-nav, .mobile-cta, #site-menu { display: none !important; }
         }
-        @media (max-width: 767px) {
+        @media not all and ${DESKTOP_NAV} {
           .desktop-nav { display: none !important; }
           .mobile-nav { display: flex !important; }
-          .mobile-cta { display: block !important; }
+          .header-bar { min-height: 56px; }
+        }
+        @media (768px <= width < 1024px) {
+          html.no-js .brand-lockup { white-space: normal; }
+          html.no-js .desktop-nav { display: flex !important; flex-wrap: wrap; justify-content: flex-end; }
+          html.no-js .mobile-nav, html.no-js .mobile-cta { display: none !important; }
         }
       `}</style>
     </header>

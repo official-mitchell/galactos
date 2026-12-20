@@ -29,7 +29,52 @@ Format:
 
 ---
 
+## 2026-12-20
+- [cursor] Phone method steps move one by one, the method reading names each station, engagement captions are shorter, artifact rows animate, and the footer wordmark drops the mark.
+- [cursor] Phone hero reveals each step with a thicker rail, warning marks on the failure lines, proof stages use line drawings, and the phone deliverables list stays one table.
+
+## 2026-12-18
+- [cursor] Follow-Through and Change and Visibility stay title case in the source copy so reduced-motion and no-JS checks still find them.
+- [cursor] Phone recognition diagrams show the failure, the corner replay mark is gone, and the phone header is one row with a real menu mark.
+- [cursor] The mechanism diagram keeps horizontal swipes for scenario changes and still allows vertical scrolling.
+- [cursor] Phone verification: the terminal arrow draws into the open question, Verified sits above that evidence, and the six concepts use two columns with failure and fix marks.
+- [cursor] Mobile story pass: centered hero rail, cancel-only case outcome, typed mechanism slides, and a centered verification column. Updated the 390px hero final-state baseline.
+
+- [cursor] Updated the project Impeccable skill from v4.8.0 to v4.13.16.
+- [cursor] MAX-1600, MAX-1585, MAX-1599, MAX-1601, MAX-1591: the hero success track grows with the visible steps, the contact entrance keeps the shared footer surface solid, waiting marks are dashed open squares, and Method draws a route from each execution step to its divergence.
+- [cursor] Aligned the desktop Verification concept rows while retaining the keyboard-operable waiting control and compact layout.
+- [cursor] Fixed sticky-header anchor landings, kept the prerendered hero through hydration, and improved three text contrast pairs.
+- [cursor] Visual re-audit: reduced the phone hero’s top gap and paired Deliverables diagnostic marks with visible Yes/No labels (MAX-1582).
+
+## 2026-12-17
+- [cursor] Fixed the inherited tablet header overflow with the compact navigation and added width, keyboard, and touch regression checks.
+- [cursor] MAX-1579: integrated the v3 desktop layout, shared icons and motion, preserved the earlier verification and archive checkpoints, and documented the review evidence and gaps.
+- [cursor] MAX-1589 and MAX-1594: separated the evidence routes, framed the diagram, and folded the six existing failure concepts into Verification without adding motion.
+- [cursor] MAX-1581 and MAX-1582: archived Approach and the Deliverables contract, removed the live Approach anchor, and simplified Deliverables to one headline and a bottom table caption.
+- [cursor] MAX-1549, MAX-1026, MAX-1573: added the sample diagnostic-artifact exhibit under Engagement and restored the wide Approach diagram without its eyebrow rule. Approach keeps section-credibility.
+- [cursor] MAX-1549: the engagement section is the diagnostic and the optional sprint, with the seven illustrations and no production-code promise.
+- [cursor] MAX-1548, MAX-1547, and MAX-1545: the method steps play while in view, the failure groups enter once, and each recognition signal keeps a closed example.
+- [cursor] MAX-1548: the method section is a midnight exhibit with the seven station images and a manual step choice.
+- [cursor] MAX-1547: the failure map is three groups of two, each with its diagram, question, example, and control.
+- [cursor] MAX-1570, MAX-1575, MAX-1021, and MAX-1546: outcomes reveal with their calls, the mechanism title and tabs move into the diagram, the proof warning stays on the label, and the contract marks are centered.
+- [cursor] MAX-1546: the deliverables section is a midnight band. File icons share one column axis, one word in each answer is bold, and Diagnostic Yes cells are checks.
+- [cursor] MAX-1570 and MAX-1021: the refund board fades once and then reveals its five steps in order, with a neutral line from each call to its own outcome. The proof sentence moves under the cards, and both verification rows say they are not verified.
+- [cursor] MAX-1021: the cross-system proof is the Revenue and Knowledge illustration board. Empty canvas around each drawing is framed in CSS. The PNG files are unchanged.
+- [cursor] MAX-1570: the cancel-and-refund case is the illustrated workflow and outcome board. The eight supplied drawings stay transparent and keep their proportions.
+- [cursor] MAX-1546: the deliverables contract marks completion in green and non-proof in red, and the file rows enter one at a time under a centered heading.
+- [cursor] MAX-1021 and MAX-1546: the proof cards return to page scale, and the deliverables sample is a plain-language contract with a numbered file table.
+- [cursor] MAX-1575 and MAX-1022: the mechanism no longer auto-cycles, and recognition diagrams no longer loop. Connector labels are pills, System of Record is centered, terminal misses keep their own icons and X marks, and each recognition picture stays on one readable frame.
+- [cursor] MAX-1022 and MAX-1021: the recognition close is gone, and the cross-domain cards grow, drop their corner numbers, and reveal one row at a time.
+- [cursor] MAX-1020 and MAX-1022: verification labels and the blue route are tightened, and the six recognition diagrams scale up and move one story at a time.
+- [cursor] MAX-1575: the mechanism trail is a two-row sequence with a quiet auto-cycle control, room for the connector labels, and a separate terminal assessment.
+- [cursor] MAX-1570, MAX-1575, and recognition: the refund case is an execution track plus a business-outcome band, the mechanism cycles three distinct workflows on a dotted sequence, and recognition is a six-signal diagram grid. The left spine and seam dots are no longer painted.
+
 ## 2026-12-16
+- [cursor] MAX-1574, MAX-1570, and MAX-1575: hero copy is centered over a paired rail reveal, the refund sequence leads with numerals, and the mechanism diagram is a full-width local-versus-terminal stage with three illustrative workflows.
+- [cursor] MAX-1574 and MAX-1570: hero cards are centered sentences, the stray seam is hidden from 768px to 1279px, and the refund sequence names each actor without repeated column labels.
+- [cursor] MAX-1574: the hero diagram stays grouped from the phone through 959px, so the outcome heading is not above the first card.
+- [cursor] MAX-1574: updated the 390 light hero screenshot baseline after the review rail.
+- [cursor] MAX-1574 and MAX-1570 review: hero rail uses step glyphs with a separate check or X, and the refund case is a readable sequence instead of the table. Mechanism notes stay out of this pass.
 - [cursor] MAX-1573: hybrid landing uses the twelve-section order, the shared 1200px container (Approach included), and spine/seam ids from that order. Removed the refund strip under the case table and the old output cards in Deliverables. The shot id check now expects twelve sections.
 
 ## 2026-12-15

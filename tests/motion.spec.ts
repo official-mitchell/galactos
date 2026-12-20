@@ -56,5 +56,5 @@ test('hover does not gate copy', async ({ page }) => {
   await page.goto('/')
   const gated = await page.locator('[data-reveal-on-hover]').count()
   expect(gated).toBe(0)
-  await expect(page.locator('main')).toContainText('Every step passed. The subscription is still active.')
+  await expect(page.locator('main')).toContainText('A customer asked to cancel and get a refund. The subscription is still active.')
 })
