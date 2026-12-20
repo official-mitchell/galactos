@@ -1,4 +1,8 @@
-/* 2026-12-17: The divider and Business Outcomes heading arrive with the left heading.
+/* 2026-12-18: Narrow screens keep the cancel outcome only, centered, without the charge line.
+   The subscription label is plain text: User Subscription.
+   2026-12-18: Use dark ink on the orange Subscription badge.
+   2026-12-17: MAX-1587 widens the headline and aligns the workflow marks and copy.
+   2026-12-17: The divider and Business Outcomes heading arrive with the left heading.
    Refund, Subscription, and Support appear with their own calls, connectors included.
    The workflow blocks sit toward the divider. Text inside each row stays left-aligned.
    2026-12-17: The board fades once, then the five workflow rows reveal in order.
@@ -255,9 +259,8 @@ export function CaseSection() {
               <p className="refund-from">{LINKS[1].label}</p>
               <img src="/art/case/subscription.png" alt="A browser window, for the subscription record." width={197} height={189} />
               <div>
-                <span className="refund-badge">Subscription</span>
+                <strong className="refund-record">User Subscription</strong>
                 <p>Still active.</p>
-                <span className="refund-next"><b>Next charge</b> Still scheduled.</span>
               </div>
             </article>
             <article data-outcome="support">
@@ -275,7 +278,7 @@ export function CaseSection() {
       <style>{`
         #section-case { padding: 88px 0; position: relative; }
         .refund-wrap h2 {
-          max-width: 16em;
+          max-width: 20em;
           margin: 0 0 28px;
           font-family: var(--font-display);
           font-weight: 700;
@@ -283,6 +286,7 @@ export function CaseSection() {
           line-height: 1.08;
           letter-spacing: -0.02em;
           color: var(--text-primary);
+          text-wrap: balance;
         }
         .refund-board {
           display: grid;
@@ -306,6 +310,9 @@ export function CaseSection() {
           gap: 14px;
           align-items: center;
         }
+        .refund-row img { grid-column: 1; grid-row: 1; }
+        .refund-row .refund-mark { grid-column: 2; grid-row: 1; }
+        .refund-row .refund-copy { grid-column: 3; grid-row: 1; }
         .refund-board img { width: 84px; height: 72px; object-fit: contain; }
         .refund-mark {
           width: 22px;
@@ -320,18 +327,19 @@ export function CaseSection() {
         .refund-board li:not(:last-child) .refund-mark::before {
           content: "";
           position: absolute;
-          left: 9px;
-          top: 22px;
+          left: 50%;
+          translate: -50% 0;
+          top: 20px;
           width: 2px;
           height: 46px;
           background: var(--border-strong);
         }
-        .refund-mark.is-done { border: 0; background: var(--accent-success); }
+        .refund-mark.is-done { border-color: transparent; background: var(--accent-success); }
         .refund-mark.is-done::after {
           content: "";
           position: absolute;
-          left: 6px;
-          top: 7px;
+          left: calc(50% - 4px);
+          top: calc(50% - 3px);
           width: 8px;
           height: 4px;
           border-left: 2px solid var(--on-accent);
@@ -385,13 +393,10 @@ export function CaseSection() {
           background: var(--tint-divergence);
           align-items: center;
         }
-        .refund-badge {
+        .refund-record {
           justify-self: start;
-          padding: 4px 10px;
-          border-radius: 8px;
-          background: var(--accent-divergence);
-          color: var(--on-accent);
-          font-size: 14px;
+          color: var(--text-primary);
+          font-size: 16px;
           font-weight: 700;
         }
         .refund-outcomes .is-open p:not(.refund-from) {
@@ -403,8 +408,6 @@ export function CaseSection() {
           line-height: 1.05;
           color: color-mix(in srgb, var(--accent-divergence) 78%, var(--text-primary));
         }
-        .refund-next { color: var(--text-primary) !important; font-size: 16px; }
-        .refund-next b { display: block; font-size: 18px; }
         .refund-outcomes article span .refund-mark { display: inline-block; width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px; }
         .refund-outcomes article span .refund-mark::before { display: none; }
         @media (min-width: 1000px) {
@@ -441,25 +444,33 @@ export function CaseSection() {
             stroke-linecap: round;
             stroke-linejoin: round;
           }
-          .refund-flow ol { justify-items: end; }
-          .refund-row { width: min(100%, 440px); margin-left: auto; padding-right: 18px; }
+          .refund-flow ol { grid-template-columns: minmax(0, 440px); justify-content: end; }
+          .refund-row { padding-right: 18px; }
         }
         @media (max-width: 700px) {
           .refund-row { grid-template-columns: 64px 24px minmax(0, 1fr); gap: 10px; }
           .refund-board img, .refund-outcomes img { width: 64px; height: 56px; }
-          .refund-outcomes article { grid-template-columns: 72px minmax(0, 1fr); }
+          .refund-outcomes article:not([data-outcome='subscription']) { display: none; }
+          .refund-outcomes .refund-from { display: none; }
+          .refund-outcomes article.is-open {
+            grid-template-columns: 1fr;
+            justify-items: center;
+            text-align: center;
+          }
+          .refund-outcomes article.is-open div { justify-items: center; text-align: center; }
+          .refund-record { justify-self: center; }
           .refund-copy strong { font-size: 18px; }
         }
         @media (prefers-reduced-motion: no-preference) {
           html:not([data-motion='reduced']):not([data-motion='final']) .refund-board.is-entered {
-            animation: refund-board-in 680ms cubic-bezier(0.16, 1, 0.3, 1) both;
+            animation: refund-board-in var(--v3-entry-duration, 460ms) var(--v3-ease, cubic-bezier(0.16, 1, 0.3, 1)) both;
           }
           html:not([data-motion='reduced']):not([data-motion='final']) .refund-board ol li.is-sequenced .refund-row {
-            animation: refund-row-in 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+            animation: refund-row-in var(--v3-entry-duration, 460ms) var(--v3-ease, cubic-bezier(0.16, 1, 0.3, 1)) both;
           }
           html:not([data-motion='reduced']):not([data-motion='final']) .refund-board.is-playing article.is-sequenced,
           html:not([data-motion='reduced']):not([data-motion='final']) .refund-board.is-playing .refund-links path.is-sequenced {
-            animation: refund-pair-in 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+            animation: refund-pair-in var(--v3-entry-duration, 460ms) var(--v3-ease, cubic-bezier(0.16, 1, 0.3, 1)) both;
           }
         }
         @media (max-width: 999px) {

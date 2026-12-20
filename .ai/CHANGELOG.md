@@ -29,7 +29,28 @@ Format:
 
 ---
 
+## 2026-12-20
+- [cursor] Phone method steps move one by one, the method reading names each station, engagement captions are shorter, artifact rows animate, and the footer wordmark drops the mark.
+- [cursor] Phone hero reveals each step with a thicker rail, warning marks on the failure lines, proof stages use line drawings, and the phone deliverables list stays one table.
+
+## 2026-12-18
+- [cursor] Follow-Through and Change and Visibility stay title case in the source copy so reduced-motion and no-JS checks still find them.
+- [cursor] Phone recognition diagrams show the failure, the corner replay mark is gone, and the phone header is one row with a real menu mark.
+- [cursor] The mechanism diagram keeps horizontal swipes for scenario changes and still allows vertical scrolling.
+- [cursor] Phone verification: the terminal arrow draws into the open question, Verified sits above that evidence, and the six concepts use two columns with failure and fix marks.
+- [cursor] Mobile story pass: centered hero rail, cancel-only case outcome, typed mechanism slides, and a centered verification column. Updated the 390px hero final-state baseline.
+
+- [cursor] Updated the project Impeccable skill from v4.8.0 to v4.13.16.
+- [cursor] MAX-1600, MAX-1585, MAX-1599, MAX-1601, MAX-1591: the hero success track grows with the visible steps, the contact entrance keeps the shared footer surface solid, waiting marks are dashed open squares, and Method draws a route from each execution step to its divergence.
+- [cursor] Aligned the desktop Verification concept rows while retaining the keyboard-operable waiting control and compact layout.
+- [cursor] Fixed sticky-header anchor landings, kept the prerendered hero through hydration, and improved three text contrast pairs.
+- [cursor] Visual re-audit: reduced the phone hero’s top gap and paired Deliverables diagnostic marks with visible Yes/No labels (MAX-1582).
+
 ## 2026-12-17
+- [cursor] Fixed the inherited tablet header overflow with the compact navigation and added width, keyboard, and touch regression checks.
+- [cursor] MAX-1579: integrated the v3 desktop layout, shared icons and motion, preserved the earlier verification and archive checkpoints, and documented the review evidence and gaps.
+- [cursor] MAX-1589 and MAX-1594: separated the evidence routes, framed the diagram, and folded the six existing failure concepts into Verification without adding motion.
+- [cursor] MAX-1581 and MAX-1582: archived Approach and the Deliverables contract, removed the live Approach anchor, and simplified Deliverables to one headline and a bottom table caption.
 - [cursor] MAX-1549, MAX-1026, MAX-1573: added the sample diagnostic-artifact exhibit under Engagement and restored the wide Approach diagram without its eyebrow rule. Approach keeps section-credibility.
 - [cursor] MAX-1549: the engagement section is the diagnostic and the optional sprint, with the seven illustrations and no production-code promise.
 - [cursor] MAX-1548, MAX-1547, and MAX-1545: the method steps play while in view, the failure groups enter once, and each recognition signal keeps a closed example.

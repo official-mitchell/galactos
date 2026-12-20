@@ -1,4 +1,7 @@
-/* 2026-12-17: Check and X glyphs sit in the center of their circles.
+/* 2026-12-20: On a phone the file table keeps three columns and hides the Answers label.
+   2026-12-18: Pair diagnostic checks and crosses with visible Yes and No labels.
+   2026-12-17: MAX-1582 keeps one headline, captions the file table below its rows, and archives the contract.
+   2026-12-17: Check and X glyphs sit in the center of their circles.
    2026-12-17: The section is a midnight band. File icons share one column axis.
    Diagnostic Yes cells are checks. One word in each answer is strong.
    2026-12-17: Contract marks are green or red, the file rows enter one at a time, and the sample line is gone.
@@ -84,10 +87,6 @@ function FileGlyph({ name }: { name: (typeof fileIcons)[number] }) {
   )
 }
 
-function Mark({ kind }: { kind: 'yes' | 'no' }) {
-  return <i className={kind === 'yes' ? 'd-mark is-yes' : 'd-mark is-no'} aria-hidden="true" />
-}
-
 const ANSWER_WORD = ['done', 'proves', 'breaks', 'must', 'rerun', 'changed']
 
 function AnswerLine({ text }: { text: string }) {
@@ -131,37 +130,17 @@ export function Deliverables() {
       style={{ padding: '88px 0' }}
     >
       <div className="container-editorial d-wrap">
-        <h2>{text.label}</h2>
-        <p className="d-sub">{text.headline}</p>
-        <figure className="d-contract">
-          <div className="d-contract-grid">
-            <div className="d-yes">
-              <p className="d-kicker">{text.doneLead}</p>
-              <ul>
-                {text.done.map((item) => (
-                  <li key={item}><Mark kind="yes" />{item}</li>
-                ))}
-              </ul>
-              <p className="d-proof"><i className="d-source" aria-hidden="true" />{text.proof}</p>
-            </div>
-            <div className="d-no">
-              <p className="d-kicker">{text.notProofLead}</p>
-              <ul>
-                {text.notProof.map((item) => (
-                  <li key={item}><Mark kind="no" />{item}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-          <p className="d-pending">{text.pending}</p>
-        </figure>
-        <h3 className="d-keep">{text.subhead}</h3>
-        <table className={`file-table${staged ? ' is-staged' : ''}`}>
+        <h2>{text.headline}</h2>
+        <table role="table" className={`file-table${staged ? ' is-staged' : ''}`}>
           <caption>{text.caption}</caption>
           <thead>
             <tr>
               {text.columns.map((heading, headingIndex) => (
-                <th key={heading} scope="col" className={headingIndex === 0 ? 'd-file-col' : undefined}>
+                <th
+                  key={heading}
+                  scope="col"
+                  className={headingIndex === 0 ? 'd-file-col' : headingIndex === 1 ? 'd-answers-col' : undefined}
+                >
                   {headingIndex === 0 ? <span>{heading}</span> : heading}
                 </th>
               ))}
@@ -171,21 +150,38 @@ export function Deliverables() {
             {text.files.map((row, index) => (
               <tr key={row[0]} style={{ animationDelay: `${index * 320}ms` }}>
                 <th scope="row">
-                  <span className="d-num">{String(index + 1).padStart(2, '0')}</span>
-                  <span className="d-file">
-                    <FileGlyph name={fileIcons[index]} />
-                    <code>{row[0]}</code>
+                  <span className="d-rowhead">
+                    <span className="d-num">{String(index + 1).padStart(2, '0')}</span>
+                    <span className="d-file">
+                      <FileGlyph name={fileIcons[index]} />
+                      <code>{row[0]}</code>
+                    </span>
+                    <span className="d-answer"><AnswerLine text={row[1]} /></span>
                   </span>
                 </th>
-                {row.slice(1).map((cell, cellIndex) => (
-                  <td key={`${row[0]}-${cellIndex}`} data-label={text.columns[cellIndex + 1]}>
-                    {cellIndex === 0 ? <AnswerLine text={cell} /> : null}
-                    {cellIndex === 1 && cell === 'Yes' ? (
-                      <span className="d-check"><Mark kind="yes" /><span className="visually-hidden">Yes</span></span>
-                    ) : null}
-                    {cellIndex === 0 || (cellIndex === 1 && cell === 'Yes') ? null : cell}
-                  </td>
-                ))}
+                {row.slice(1).map((cell, cellIndex) => {
+                  const binaryDiagnostic = cellIndex === 1 && (cell === 'Yes' || cell === 'No')
+                  return (
+                    <td
+                      key={`${row[0]}-${cellIndex}`}
+                      className={cellIndex === 0 ? 'd-answers' : undefined}
+                      data-label={text.columns[cellIndex + 1]}
+                    >
+                      {cellIndex === 0 ? <AnswerLine text={cell} /> : binaryDiagnostic ? (
+                        <span className="d-status">
+                          <svg
+                            className={cell === 'Yes' ? 'd-mark is-included' : 'd-mark'}
+                            viewBox="0 0 18 18"
+                            aria-hidden="true"
+                          >
+                            <path d={cell === 'Yes' ? 'M5 9l2.5 2.5L13 6' : 'M6 6l6 6m0-6-6 6'} />
+                          </svg>
+                          <span>{cell}</span>
+                        </span>
+                      ) : cell}
+                    </td>
+                  )
+                })}
               </tr>
             ))}
           </tbody>
@@ -197,7 +193,7 @@ export function Deliverables() {
       </div>
       <style>{`
         .d-wrap h2 {
-          margin: 0 0 12px;
+          margin: 0 0 24px;
           max-width: 16em;
           font-family: var(--font-display);
           font-weight: 700;
@@ -206,52 +202,12 @@ export function Deliverables() {
           letter-spacing: -0.02em;
           color: var(--text-primary);
         }
-        .d-sub {
-          margin: 0 0 28px;
-          max-width: 36em;
-          font-size: 20px;
-          line-height: 1.4;
-          color: var(--text-secondary);
-        }
-        .d-contract {
-          margin: 0 0 18px;
-          max-width: 760px;
-          padding: 22px 22px 18px;
-          border: 1px solid var(--border-default);
-          border-radius: 12px;
-          background: var(--surface-raised);
-        }
-        .d-contract-grid {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 22px 28px;
-        }
-        .d-kicker {
-          margin: 0 0 10px;
-          font-family: var(--font-display);
-          font-size: 20px;
-          font-weight: 650;
-          letter-spacing: -0.02em;
-          color: var(--text-primary);
-        }
-        .d-contract ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-        .d-contract li, .d-proof {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          margin: 0;
-          font-size: 17px;
-          line-height: 1.35;
-        }
         #section-deliverables {
           background: hsl(207 46% 8%);
           color: hsl(40 24% 96%);
           box-shadow: inset 0 1px 0 hsl(207 18% 26%), inset 0 -1px 0 hsl(207 18% 26%);
         }
         #section-deliverables .d-wrap h2,
-        #section-deliverables .d-keep,
-        #section-deliverables .d-kicker,
-        #section-deliverables .d-pending,
         #section-deliverables .file-table td,
         #section-deliverables .file-table tbody th,
         #section-deliverables .d-file,
@@ -259,120 +215,38 @@ export function Deliverables() {
         #section-deliverables .d-objection h3 {
           color: hsl(40 24% 96%);
         }
-        #section-deliverables .d-sub,
         #section-deliverables .file-table caption,
         #section-deliverables .file-table thead th,
+        #section-deliverables .file-table td::before,
         #section-deliverables .d-num,
         #section-deliverables .d-objection p,
         #section-deliverables .d-objection em {
           color: hsl(36 16% 80%);
         }
-        #section-deliverables .d-contract {
-          background: hsl(207 38% 13%);
-          border-color: hsl(207 18% 30%);
-        }
         #section-deliverables .file-table tbody tr { border-top-color: hsl(207 18% 30%); }
-        #section-deliverables .d-yes { color: hsl(142 58% 74%); }
-        #section-deliverables .d-yes .d-kicker { color: hsl(40 24% 96%); }
-        #section-deliverables .d-no { color: hsl(0 82% 78%); }
-        #section-deliverables .d-no .d-kicker { color: hsl(40 24% 96%); }
-        #section-deliverables .d-mark.is-yes { background: hsl(142 64% 46%); }
-        #section-deliverables .d-mark.is-yes::after {
-          left: 50%;
-          top: 50%;
-          width: 8px;
-          height: 4px;
-          border: 0;
-          border-left: 2px solid hsl(40 24% 96%);
-          border-bottom: 2px solid hsl(40 24% 96%);
-          transform: translate(-58%, -78%) rotate(-45deg);
-        }
-        #section-deliverables .d-mark.is-no { background: hsl(0 72% 58%); }
-        #section-deliverables .d-mark.is-no::before,
-        #section-deliverables .d-mark.is-no::after {
-          left: 50%;
-          top: 50%;
-          width: 1.5px;
-          height: 10px;
-          background: hsl(40 24% 96%);
-        }
-        #section-deliverables .d-mark.is-no::before { transform: translate(-50%, -50%) rotate(45deg); }
-        #section-deliverables .d-mark.is-no::after { transform: translate(-50%, -50%) rotate(-45deg); }
-        .d-yes { color: color-mix(in srgb, var(--accent-success) 46%, var(--text-primary)); }
-        .d-yes .d-kicker { color: var(--text-primary); }
-        .d-proof { margin-top: 14px; }
-        .d-source {
-          width: 18px;
-          height: 18px;
-          flex: 0 0 18px;
-          border: 1.5px solid currentColor;
-          border-radius: 3px;
-          position: relative;
-        }
-        .d-source::before {
-          content: "";
-          position: absolute;
-          left: 3px;
-          right: 3px;
-          top: 5px;
-          border-top: 1.5px solid currentColor;
-          box-shadow: 0 4px 0 currentColor;
-        }
-        .d-no { color: hsl(0 72% 32%); }
-        .dark .d-no { color: hsl(0 78% 74%); }
-        .d-no .d-kicker { color: var(--text-primary); }
-        .d-mark {
+        #section-deliverables .d-mark {
           width: 18px;
           height: 18px;
           border-radius: 50%;
           flex: 0 0 18px;
-          position: relative;
+          box-sizing: border-box;
+          border: 1px solid currentColor;
+          color: hsl(36 16% 80%);
+          fill: none;
+          stroke: currentColor;
+          stroke-width: 1.8;
+          stroke-linecap: round;
+          stroke-linejoin: round;
         }
-        .d-mark.is-yes { background: var(--accent-success); }
-        .d-mark.is-yes::after {
-          content: "";
-          position: absolute;
-          left: 4px;
-          top: 5px;
-          width: 7px;
-          height: 3px;
-          border-left: 1.5px solid var(--on-accent);
-          border-bottom: 1.5px solid var(--on-accent);
-          transform: rotate(-45deg);
-        }
-        .d-mark.is-no { background: hsl(0 72% 42%); }
-        .dark .d-mark.is-no { background: hsl(0 70% 58%); }
-        .d-mark.is-no::before, .d-mark.is-no::after {
-          content: "";
-          position: absolute;
-          left: 8px;
-          top: 3px;
-          width: 1.5px;
-          height: 10px;
-          background: var(--on-accent);
-        }
-        .d-mark.is-no::before { transform: rotate(45deg); }
-        .d-mark.is-no::after { transform: rotate(-45deg); }
-        .d-pending {
-          margin: 18px 0 0;
-          font-size: 17px;
-          line-height: 1.45;
-          color: var(--text-primary);
-        }
-        .d-keep {
-          margin: 32px 0 8px;
-          text-align: center;
-          font-family: var(--font-display);
-          font-weight: 700;
-          font-size: clamp(26px, 2.4vw, 32px);
-          line-height: 1.2;
-          letter-spacing: -0.02em;
-          color: var(--text-primary);
+        #section-deliverables .d-mark.is-included {
+          background: hsl(142 64% 46%);
+          border-color: transparent;
+          color: hsl(207 46% 8%);
         }
         .file-table { width: 100%; border-collapse: collapse; }
         .file-table caption {
-          margin: 0 auto 18px;
-          max-width: 36em;
+          caption-side: bottom;
+          padding-top: 18px;
           text-align: center;
           font-family: var(--font-body);
           font-size: 18px;
@@ -400,11 +274,18 @@ export function Deliverables() {
         .file-table tbody tr { border-top: 1px solid var(--border-default); }
         .file-table tbody th,
         .file-table thead th.d-file-col {
+          font-weight: 400;
+        }
+        .file-table thead th.d-file-col {
+          display: grid;
+          grid-template-columns: 2.4em minmax(0, 1fr);
+          column-gap: 28px;
+        }
+        .d-rowhead {
           display: grid;
           grid-template-columns: 2.4em minmax(0, 1fr);
           align-items: center;
           column-gap: 28px;
-          font-weight: 400;
         }
         .file-table thead th.d-file-col span { grid-column: 2; text-align: center; }
         .d-num {
@@ -435,7 +316,8 @@ export function Deliverables() {
           overflow-wrap: anywhere;
           color: var(--text-primary);
         }
-        .d-check { display: inline-flex; align-items: center; }
+        .d-status { display: inline-flex; align-items: center; gap: var(--space-2); }
+        .d-answer { display: none; }
         .d-objection { margin-top: 40px; text-align: center; }
         .d-objection h3 {
           margin: 0 auto 10px;
@@ -466,27 +348,42 @@ export function Deliverables() {
           to { opacity: 1; transform: none; }
         }
         @media (max-width: 720px) {
-          .d-contract-grid { grid-template-columns: 1fr; }
-          .file-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-          .file-table, .file-table tbody, .file-table tr, .file-table td { display: block; width: 100%; }
-          .file-table tbody tr { padding: 14px 0 8px; }
+          .file-table { table-layout: fixed; }
+          .file-table caption { display: table-caption; }
+          .file-table thead { display: table-header-group; position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+          .file-table tbody { display: table-row-group; }
+          .file-table tr { display: table-row; }
+          .file-table th, .file-table td { display: table-cell; width: auto; padding: 12px 8px 12px 0; vertical-align: middle; }
+          .file-table td::before { content: none; }
+          .file-table .d-answers-col,
+          .file-table td.d-answers { display: none; }
+          .file-table thead th.d-file-col,
           .file-table tbody th {
-            display: grid;
-            grid-template-columns: 2.4em minmax(0, 1fr);
-            width: 100%;
-            padding-bottom: 8px;
+            display: table-cell;
+            width: 58%;
           }
-          .file-table td { padding: 4px 0 8px; }
-          .file-table td::before {
-            content: attr(data-label);
+          .d-rowhead {
+            grid-template-columns: 1.6em minmax(0, 1fr);
+            column-gap: 8px;
+          }
+          .file-table thead th:nth-child(3),
+          .file-table thead th:nth-child(4),
+          .file-table td:nth-child(2),
+          .file-table td:nth-child(3) { width: 24%; text-align: center; padding-right: 0; }
+          .file-table thead th.d-file-col,
+          .file-table tbody th { width: 52%; }
+          .d-file { align-items: flex-start; text-align: left; }
+          .d-file svg { width: 28px; height: 28px; }
+          .d-file code { text-align: left; font-size: 12px; }
+          .d-answer {
             display: block;
-            margin-bottom: 2px;
+            grid-column: 2;
+            margin-top: 4px;
             font-size: 13px;
-            font-weight: 650;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            color: var(--text-secondary);
+            line-height: 1.35;
+            color: hsl(36 16% 80%);
           }
+          .d-status { justify-content: center; }
         }
       `}</style>
     </section>

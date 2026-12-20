@@ -1,4 +1,9 @@
-/* 2026-12-17: Larger step labels, a shorter blue route, no ghost sentence, a drawn terminal arrow.
+/* 2026-12-18: The terminal arrow draws from the blue check into the question. Verified sits above that evidence on a phone.
+   2026-12-18: Phone evidence is a centered column. Joins draw in green as each check appears.
+   Self-report is a loading ring. The terminal mark is an open question.
+   2026-12-17: MAX-1594 places the six concepts below the evidence exhibit.
+   2026-12-17: MAX-1589 gives the evidence diagram its own frame and routes connectors between labels.
+   2026-12-17: Larger step labels, a shorter blue route, no ghost sentence, a drawn terminal arrow.
    “local success” is the italic accent, and the rule sits under that close.
    2026-12-17: Drop the “local evidence can be necessary” line. Keep the verification sentence.
    2026-12-16: MAX-1573 drops the s3-s4 seam. This section is "Done" has two meanings.
@@ -19,6 +24,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { trackSectionView } from '../../analytics/track';
 import { storySectionProps } from '../../content/sections';
 import { prefersReducedMotion } from '../../motion/reduced';
+import { FailureMap } from './FailureMap';
 
 /* ── Timing ── */
 const NODE_DELAYS = [0, 260, 520, 800];
@@ -45,8 +51,28 @@ function SmNode({
     success: resolved ? 'var(--accent-success)' : 'var(--border-strong)',
     cobalt: resolved ? 'var(--accent-info)' : 'var(--border-strong)',
     terminal: 'var(--text-primary)',
-    ghost: 'var(--border-strong)',
+    ghost: 'var(--text-muted)',
   };
+
+  if (type === 'ghost') {
+    return (
+      <div className="s4-buffer" style={{ width: size, height: size }} aria-hidden="true">
+        <span className="s4-buffer-arc" />
+      </div>
+    );
+  }
+
+  if (type === 'terminal') {
+    return (
+      <div
+        className="s4-question"
+        style={{ width: size, height: size }}
+        aria-hidden="true"
+      >
+        ?
+      </div>
+    );
+  }
 
   return (
     <div
@@ -56,16 +82,15 @@ function SmNode({
         borderRadius: '50%',
         flexShrink: 0,
         backgroundColor: resolved ? fills[type] : 'transparent',
-        border: `1.5px ${type === 'ghost' ? 'dashed' : 'solid'} ${borders[type]}`,
-        boxShadow: type === 'terminal' && resolved ? '0 0 0 3px var(--surface-base), 0 0 0 4.5px var(--text-primary)' : undefined,
+        border: `1.5px solid ${borders[type]}`,
         transition: 'background-color 300ms ease, border-color 260ms ease',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
       }}
     >
-      {(type === 'success' || type === 'cobalt' || type === 'terminal') && resolved && (
-        <svg width={size * 0.52} height={size * 0.52} viewBox="0 0 10 10" fill="none">
+      {(type === 'success' || type === 'cobalt') && resolved && (
+        <svg className="s4-check-pop" width={size * 0.52} height={size * 0.52} viewBox="0 0 10 10" fill="none">
           <polyline points="1.5,5 4,7.5 8.5,2.5" stroke="var(--on-accent)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       )}
@@ -83,7 +108,7 @@ function SmArrow({
   width?: number;
   tone?: 'local' | 'terminal';
 }) {
-  const stroke = tone === 'terminal' ? 'var(--text-primary)' : 'var(--text-primary)';
+  const stroke = 'var(--text-primary)';
   const weight = tone === 'terminal' ? 2.4 : 1.6;
   const head = tone === 'terminal' ? 7 : 5;
   return (
@@ -92,8 +117,9 @@ function SmArrow({
       height={tone === 'terminal' ? 22 : 18}
       viewBox={`0 0 ${width} ${tone === 'terminal' ? 22 : 18}`}
       fill="none"
-      style={{ flexShrink: 0, opacity: visible ? 1 : 0, transition: 'opacity 240ms ease' }}
+      style={{ flexShrink: 0, opacity: visible ? 1 : 0 }}
       aria-hidden="true"
+      data-evidence-route
     >
       <line x1="0" y1={tone === 'terminal' ? 11 : 9} x2={width - head - 2} y2={tone === 'terminal' ? 11 : 9} stroke={stroke} strokeWidth={weight} />
       <polygon
@@ -111,38 +137,28 @@ function NodeUnit({
   type = 'success',
   size = 18,
   maxW = 56,
-  align = 'center',
 }: {
   label: string;
   resolved: boolean;
   type?: 'success' | 'cobalt' | 'terminal' | 'ghost';
   size?: number;
   maxW?: number;
-  align?: 'center' | 'flex-start';
 }) {
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: align,
-        gap: 7,
-        flexShrink: 0,
-      }}
-    >
+    <div className={`s4-node-unit is-${type}`}>
       <SmNode resolved={resolved} type={type} size={size} />
       <span
+        className="s4-node-label"
         style={{
           fontFamily: 'var(--font-body)',
           fontWeight: 400,
           fontSize: 15,
           letterSpacing: '0.01em',
           color: 'var(--text-secondary)',
-          textAlign: 'center',
           lineHeight: 1.35,
           maxWidth: maxW,
           whiteSpace: 'normal',
-          opacity: resolved ? 1 : 0.3,
+          opacity: resolved || type === 'ghost' ? 1 : 0.3,
           transition: 'opacity 240ms ease',
         }}
       >
@@ -153,7 +169,7 @@ function NodeUnit({
 }
 
 /* ── Shared labels ── */
-const SHARED_LABELS = ['Model response', 'API accepted', 'Automation complete', 'Case closed'];
+const SHARED_LABELS = ['Model Response', 'API Accepted', 'Automation Complete', 'Case Closed'];
 
 /* ── Done diagram: local row, ghost self-report, terminal drop ── */
 function DoneDiagram({
@@ -177,48 +193,36 @@ function DoneDiagram({
               <React.Fragment key={label}>
                 <NodeUnit label={label} resolved={resolved[i]} type="success" size={44} maxW={112} />
                 {i < 3 && (
-                  <div className="s4-join">
+                  <div className="s4-join" data-drawn={resolved[i] ? 'true' : 'false'}>
                     <SmArrow visible={resolved[i]} width={36} />
                   </div>
                 )}
               </React.Fragment>
             ))}
+            <svg className="s4-dashed" data-drawn={forkOn ? 'true' : 'false'} viewBox="0 0 36 18" width="36" height="18" aria-hidden="true" data-evidence-route style={{ opacity: forkOn ? 1 : 0.25 }}>
+              <path d="M1 9 H28" fill="none" stroke="var(--text-muted)" strokeWidth="1.6" strokeDasharray="3 3" />
+              <path d="M26 5 L35 9 L26 13 Z" fill="var(--text-muted)" />
+            </svg>
+            <NodeUnit label="Self-reported completion" resolved={false} type="ghost" size={44} maxW={132} />
           </div>
         </div>
-        <svg className="s4-fork" viewBox="0 0 88 168" fill="none" aria-hidden="true">
-          <g className="s4-fork-desk">
-            <path d="M0 28 H74" stroke="var(--border-strong)" strokeWidth="1.6" strokeDasharray="3 3" opacity={forkOn ? 1 : 0.25} />
-            <polygon points="66,22 84,28 66,34" fill="var(--border-strong)" opacity={forkOn ? 1 : 0.25} />
-            <path
-              d="M10 42 C 18 42, 22 78, 30 104 C 40 132, 52 140, 74 146"
-              stroke="var(--accent-info)"
-              strokeWidth="2.25"
-              fill="none"
-              opacity={cobaltResolved ? 1 : 0.25}
-            />
-            <polygon points="62,140 84,148 64,156" fill="var(--accent-info)" opacity={cobaltResolved ? 1 : 0.25} />
-          </g>
-          <g className="s4-fork-phone">
-            <path d="M44 12 V132" stroke="var(--accent-info)" strokeWidth="2.25" opacity={cobaltResolved ? 1 : 0.25} />
-            <polygon points="34,120 44,148 54,120" fill="var(--accent-info)" opacity={cobaltResolved ? 1 : 0.25} />
-          </g>
-        </svg>
-          <div className="s4-ghost" style={{ opacity: forkOn ? 1 : 0.35 }}>
-            <SmNode resolved={false} type="ghost" size={44} />
-            <div className="s4-ghost-title">Self-reported completion</div>
-          </div>
+        <div className="s4-bridge">
+          <svg viewBox="0 0 20 48" width="20" height="48" fill="none" aria-hidden="true" data-evidence-route style={{ opacity: cobaltResolved ? 1 : 0.25 }}>
+            <path d="M10 2 V44 M3 36 L10 44 L17 36" stroke="var(--accent-info)" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </div>
           <div className="s4-terminal-block">
             <div className="s4-rail s4-rail-terminal">
               <span>Terminal evidence</span>
             </div>
             <div className="s4-terminal">
-              <NodeUnit label="Independent verification" resolved={cobaltResolved} type="cobalt" size={44} maxW={132} align="flex-start" />
-              <div className="s4-join s4-join-terminal">
+              <NodeUnit label="Independent verification" resolved={cobaltResolved} type="cobalt" size={44} maxW={132} />
+              <div className="s4-join s4-join-terminal" data-drawn={cobaltResolved ? 'true' : 'false'}>
                 <SmArrow visible={cobaltResolved} width={52} tone="terminal" />
               </div>
               <div className="s4-terminal-node">
                 <SmNode resolved={terminalResolved} type="terminal" size={48} />
-                <span>Authoritative state confirmed</span>
+                <span className="s4-node-label">Authoritative state confirmed</span>
               </div>
             </div>
           </div>
@@ -281,26 +285,29 @@ export function NewStandard({ staticReview = false }: { staticReview?: boolean }
 
         <div className="s4-frame">
           <h2 className="s4-headline">“Done” has two meanings.</h2>
-          <div className="s4-board">
-            <div className="s4-def s4-def-reported">
-              <h3>Reported</h3>
-              <p>The workflow, component, or interaction says the work finished.</p>
+          <div className="s4-evidence">
+            <div className="s4-board">
+              <div className="s4-def s4-def-reported">
+                <h3>Reported</h3>
+                <p>The workflow, component, or interaction says the work finished.</p>
+              </div>
+              <DoneDiagram
+                resolved={resolved}
+                cobaltResolved={cobaltResolved}
+                terminalResolved={terminalResolved}
+              />
+              <div className="s4-def s4-def-verified">
+                <h3>Verified</h3>
+                <p>
+                  The intended business state has been independently checked in the authoritative state.
+                </p>
+              </div>
             </div>
-            <DoneDiagram
-              resolved={resolved}
-              cobaltResolved={cobaltResolved}
-              terminalResolved={terminalResolved}
-            />
-            <div className="s4-def s4-def-verified">
-              <h3>Verified</h3>
-              <p>
-                The intended business state has been independently checked in the authoritative state.
-              </p>
+            <div className="s4-close">
+              <p className="s4-close-title">Verification begins where <em>local success</em> ends.</p>
             </div>
           </div>
-          <div className="s4-close">
-            <p className="s4-close-title">Verification begins where <em>local success</em> ends.</p>
-          </div>
+          <FailureMap />
         </div>
 
       </div>
@@ -320,24 +327,25 @@ export function NewStandard({ staticReview = false }: { staticReview?: boolean }
           color: var(--text-primary);
           margin: 0;
           padding: 28px 0 32px;
-          border-bottom: 1px solid var(--border-default);
+        }
+        .s4-evidence {
+          border-block: 1px solid var(--border-default);
+          padding-block: var(--space-6);
         }
         .s4-board {
           display: grid;
-          grid-template-columns: 280px minmax(280px, 1fr) 88px minmax(240px, 340px);
-          grid-template-rows: auto auto;
-          padding: 20px 0 4px;
-          row-gap: 12px;
+          grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+          column-gap: var(--space-4);
+          row-gap: var(--space-3);
+          --s4-tracks: repeat(4, minmax(0, 1fr) clamp(18px, 2.5vw, 36px)) minmax(0, 1.15fr);
         }
         .s4-def { border-right: 1px solid var(--border-default); padding-right: 20px; }
         .s4-def-reported { grid-column: 1; grid-row: 1; }
-        .s4-def-verified { grid-column: 1; grid-row: 2; align-self: start; padding-top: 16px; }
-        .s4-local-col { grid-column: 2; grid-row: 1; padding-left: 20px; }
-        .s4-fork { grid-column: 3; grid-row: 1 / 3; width: 88px; height: 168px; align-self: start; overflow: visible; }
-        .s4-fork-phone { display: none; }
-        .s4-terminal-block { margin-top: 8px; }
-        .s4-ghost { grid-column: 4; grid-row: 1; padding-top: 32px; }
-        .s4-terminal-block { grid-column: 4; grid-row: 2; align-self: start; }
+        .s4-def-verified { grid-column: 1; grid-row: 3; }
+        .s4-local-col { grid-column: 2; grid-row: 1; }
+        .s4-bridge { grid-column: 2; grid-row: 2; display: grid; grid-template-columns: var(--s4-tracks); }
+        .s4-bridge svg { grid-column: 7; justify-self: center; }
+        .s4-terminal-block { grid-column: 2; grid-row: 3; display: grid; grid-template-columns: var(--s4-tracks); }
         .s4-def h3 {
           font-family: var(--font-display);
           font-weight: 600;
@@ -353,7 +361,45 @@ export function NewStandard({ staticReview = false }: { staticReview?: boolean }
           color: var(--text-secondary);
           margin: 0;
         }
-        .s4-join { margin-top: 11px; flex-shrink: 0; }
+        .s4-join { margin-top: 13px; }
+        .s4-join svg { display: block; max-width: 100%; }
+        .s4-local .s4-join svg {
+          transform: scaleX(0);
+          transform-origin: left center;
+          transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .s4-local .s4-join[data-drawn='true'] svg { transform: scaleX(1); }
+        .s4-check-pop { transform-origin: center; animation: s4-check-in 280ms cubic-bezier(0.16, 1, 0.3, 1); }
+        .s4-buffer {
+          flex-shrink: 0;
+          border-radius: 50%;
+          border: 1.5px solid var(--border-strong);
+          display: grid;
+          place-items: center;
+        }
+        .s4-buffer-arc {
+          width: 68%;
+          height: 68%;
+          border-radius: 50%;
+          border: 2px solid transparent;
+          border-top-color: var(--accent-info);
+          animation: s4-spin 900ms linear infinite;
+        }
+        .s4-question {
+          flex-shrink: 0;
+          border-radius: 50%;
+          border: 1.5px solid var(--text-primary);
+          background: transparent;
+          color: var(--text-primary);
+          display: grid;
+          place-items: center;
+          font-family: var(--font-display);
+          font-weight: 650;
+          font-size: 22px;
+          line-height: 1;
+        }
+        @keyframes s4-check-in { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } }
+        @keyframes s4-spin { to { transform: rotate(360deg); } }
         .s4-rail {
           display: flex;
           align-items: flex-start;
@@ -375,26 +421,31 @@ export function NewStandard({ staticReview = false }: { staticReview?: boolean }
         .s4-rail::before { border-left: 1px solid var(--border-strong); }
         .s4-rail::after { border-right: 1px solid var(--border-strong); }
         .s4-rail-local { margin-bottom: 12px; }
-        .s4-local { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; }
-        .s4-ghost { display: flex; align-items: flex-start; gap: 12px; min-height: 40px; }
-        .s4-ghost-title {
-          font-family: var(--font-body);
-          font-size: 16px;
-          font-weight: 600;
-          color: var(--text-primary);
-          line-height: 1.35;
-          padding-top: 10px;
-        }
-        .s4-rail-terminal { color: var(--accent-info); margin-bottom: 12px; }
+        .s4-local { display: grid; grid-template-columns: var(--s4-tracks); align-items: start; }
+        .s4-node-unit { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; }
+        .s4-node-unit .s4-node-label { text-align: center; overflow-wrap: anywhere; }
+        .s4-dashed { margin-top: 13px; max-width: 100%; }
+        .s4-rail-terminal { grid-column: 5 / -1; color: var(--accent-info); margin-bottom: 12px; }
         .s4-rail-terminal::before, .s4-rail-terminal::after { border-color: var(--accent-info); }
-        .s4-terminal { display: flex; align-items: flex-start; gap: 4px; }
+        .s4-terminal { grid-column: 1 / -1; display: grid; grid-template-columns: var(--s4-tracks); align-items: start; }
+        .s4-terminal .s4-node-unit { grid-column: 7; }
+        .s4-join-terminal { grid-column: 8; }
         .s4-terminal-node {
+          grid-column: 9;
           display: flex;
           flex-direction: column;
           align-items: center;
           gap: 7px;
         }
         .s4-join-terminal { margin-top: 12px; }
+        .s4-join-terminal svg {
+          transform: scaleX(0);
+          transform-origin: left center;
+          transition: transform 640ms cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .s4-join-terminal[data-drawn='true'] svg { transform: scaleX(1); }
+        .s4-join-terminal svg line, .s4-join-terminal svg polygon { stroke: var(--accent-info); }
+        .s4-join-terminal svg polygon { fill: var(--accent-info); }
         .s4-terminal-node span {
           font-family: var(--font-body);
           font-size: 16px;
@@ -406,8 +457,7 @@ export function NewStandard({ staticReview = false }: { staticReview?: boolean }
         }
         .s4-close {
           text-align: center;
-          padding: 28px 16px 20px;
-          border-bottom: 1px solid var(--border-default);
+          padding: var(--space-5) 16px 0;
         }
         .s4-close-title {
           font-family: var(--font-display);
@@ -422,25 +472,102 @@ export function NewStandard({ staticReview = false }: { staticReview?: boolean }
           font-weight: 500;
           color: var(--text-secondary);
         }
-        .s4-close-sub {
-          font-family: var(--font-body);
-          font-size: 16px;
-          color: var(--text-secondary);
-          margin: 0;
-        }
         @media (max-width: 900px) {
           .s4-board { grid-template-columns: 1fr; grid-template-rows: auto; }
-          .s4-def, .s4-local-col, .s4-fork, .s4-ghost, .s4-terminal-block {
+          .s4-def, .s4-def-reported, .s4-def-verified, .s4-local-col, .s4-bridge, .s4-terminal-block {
             grid-column: 1;
             grid-row: auto;
           }
-          .s4-def { border-right: 0; border-bottom: 1px solid var(--border-default); padding: 0 0 16px; margin-bottom: 16px; }
-          .s4-def-verified { padding-top: 28px; }
-          .s4-fork { width: 44px; height: 72px; justify-self: center; }
-          .s4-fork-desk { display: none; }
-          .s4-fork-phone { display: block; }
-          .s4-local { flex-wrap: wrap; gap: 16px 12px; }
-          .s4-terminal { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; }
+          .s4-def { border-right: 0; padding: 0; }
+          .s4-def-reported { order: 1; }
+          .s4-local-col { order: 2; }
+          .s4-def-verified { order: 3; border-top: 0; padding-top: var(--space-4); }
+          .s4-bridge { order: 4; }
+          .s4-terminal-block { order: 5; }
+        }
+        @media (max-width: 600px) {
+          .s4-local {
+            display: grid;
+            grid-template-columns: 44px minmax(0, 1fr);
+            width: min(100%, 320px);
+            margin-inline: auto;
+            align-items: center;
+            justify-items: center;
+            column-gap: 12px;
+          }
+          .s4-local .s4-node-unit { display: contents; }
+          .s4-local .s4-node-unit > :first-child { grid-column: 1; }
+          .s4-local .s4-node-label {
+            grid-column: 2;
+            justify-self: start;
+            text-align: left;
+            max-width: none !important;
+            font-size: 18px !important;
+            font-weight: 700 !important;
+            color: var(--text-primary);
+          }
+          .s4-local .s4-join, .s4-dashed {
+            grid-column: 1;
+            width: 44px;
+            height: 28px;
+            margin: -10px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          }
+          .s4-local .s4-join svg line,
+          .s4-local .s4-join svg polygon,
+          .s4-dashed path { stroke: var(--accent-success); }
+          .s4-local .s4-join svg polygon,
+          .s4-dashed path:last-child { fill: var(--accent-success); }
+          .s4-local .s4-join svg,
+          .s4-dashed {
+            width: 28px;
+            height: 28px;
+            transform: rotate(90deg) scaleX(0);
+            transform-origin: left center;
+          }
+          .s4-local .s4-join[data-drawn='true'] svg,
+          .s4-dashed[data-drawn='true'] { transform: rotate(90deg) scaleX(1); }
+          .s4-bridge, .s4-terminal-block { grid-template-columns: 1fr; }
+          .s4-bridge {
+            display: grid;
+            grid-template-columns: 44px minmax(0, 1fr);
+            width: min(100%, 320px);
+            margin: 0 auto;
+            min-height: 56px;
+            justify-items: center;
+          }
+          .s4-bridge svg { display: none; }
+          .s4-bridge::before {
+            content: "";
+            grid-column: 1;
+            width: 2px;
+            height: 56px;
+            background: var(--accent-info);
+          }
+          .s4-rail-terminal { grid-column: 1; justify-content: center; }
+          .s4-terminal-block { margin-block: 28px; }
+          .s4-terminal {
+            grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+            column-gap: 0;
+            justify-items: center;
+            align-items: start;
+            padding-block: 18px;
+          }
+          .s4-terminal .s4-node-unit { justify-self: end; align-items: flex-end; }
+          .s4-terminal .s4-node-unit .s4-node-label { text-align: right; }
+          .s4-terminal-node { justify-self: start; align-items: flex-start; }
+          .s4-terminal-node span { text-align: left; }
+          .s4-join-terminal { margin: 11px 0 0; width: 44px; }
+          .s4-terminal .s4-node-unit, .s4-join-terminal, .s4-terminal-node { grid-column: auto; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .s4-buffer-arc { animation: none; }
+          .s4-local .s4-join svg, .s4-join-terminal svg { transform: scaleX(1); }
+        }
+        @media (prefers-reduced-motion: reduce) and (max-width: 600px) {
+          .s4-local .s4-join svg, .s4-dashed { transform: rotate(90deg) scaleX(1); }
         }
       `}</style>
     </section>
