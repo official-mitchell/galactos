@@ -1,4 +1,5 @@
-/* 2026-12-18: Match the prerender's initial theme controls during homepage hydration.
+/* 2026-12-20: The style-guide chrome uses the G-and-orbit mark beside the wordmark.
+   2026-12-18: Match the prerender's initial theme controls during homepage hydration.
    2026-12-17: MAX-1592 observes landing sections for progressive one-shot entry.
    2026-12-17: MAX-1594 moves the failure concepts inside Verification.
    2026-12-17: MAX-1581 archives Approach; Diagnostic Artifacts now leads directly to the invitation.
@@ -33,6 +34,7 @@ import { SiteFooter } from './components/shell/SiteFooter';
 import { LegalPage } from './components/LegalPage';
 import { MethodPage } from './components/MethodPage';
 import { StyleGuide } from './components/StyleGuide';
+import { BrandMark } from './components/shell/BrandMark';
 
 const PageTrace = lazy(() => import('./components/shell/PageTrace').then((mod) => ({ default: mod.PageTrace })));
 
@@ -185,10 +187,7 @@ export default function App({ initialPath = '/', hydrateLanding = false }: {
               gap: 10,
             }}
           >
-            <svg width="18" height="18" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-              <circle cx="11" cy="11" r="10" stroke="var(--text-primary)" strokeWidth="1.2" />
-              <circle cx="11" cy="11" r="2.5" fill="var(--accent-info)" />
-            </svg>
+            <BrandMark height={22} />
             <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 15, color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>
               Galactos
             </span>

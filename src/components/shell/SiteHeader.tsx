@@ -1,4 +1,5 @@
-/* 2026-12-18: The phone bar is one row. The workflow link stays on desktop. The menu mark turns into an X.
+/* 2026-12-20: The G-and-orbit mark sits beside the Galactos wordmark.
+   2026-12-18: The phone bar is one row. The workflow link stays on desktop. The menu mark turns into an X.
    2026-12-18: Publish the sticky header's height to its landing-page anchors; improve brand text contrast.
    2026-12-17: Use compact navigation on tablets and keep keyboard focus on visible controls.
    2026-12-09: off the homepage, nav links go to the matching /#section instead of a missing id.
@@ -12,6 +13,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { trackEvent } from '../../analytics/track';
 import { sectionHref, scrollTo, type NavAnchorKey } from '../../content/sections';
 import { ModeToggle } from './ModeToggle';
+import { BrandMark } from './BrandMark';
 
 interface SiteHeaderProps {
   isDark: boolean;
@@ -197,9 +199,10 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
           data-scroll-target={heroHref.slice(1)}
           onClick={(event) => go(event, heroHref)}
           onKeyDown={(event) => onAnchorKey(event, heroHref)}
-          style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 0, minHeight: 44 }}
+          style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 8, minHeight: 44 }}
           aria-label="Galactos — home"
         >
+          <BrandMark />
           <span className="brand-lockup">
             Galactos
             <span className="brand-tag"> | AI Workflow Reliability</span>
