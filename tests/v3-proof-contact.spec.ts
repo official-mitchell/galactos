@@ -1,4 +1,5 @@
-/* 2026-12-18: The contact entrance fades the copy and leaves the shared footer surface opaque.
+/* 2026-12-20: Proof art is a line drawing, and the warning still sits under it.
+   2026-12-18: The contact entrance fades the copy and leaves the shared footer surface opaque.
    2026-12-17: Exercise the v3 cross-domain exhibit, contact band, and progressive entry motion. */
 import { expect, test } from '@playwright/test'
 
@@ -15,7 +16,7 @@ test('cross-domain evidence uses compact illustrations and the approved language
   for (const plate of await plates.all()) {
     const art = plate.locator('.is-missing .s5-art')
     await expect(art.getByText('Not verified')).toBeVisible()
-    const image = await art.locator('img').boundingBox()
+    const image = await art.locator('svg.s5-icon').boundingBox()
     const label = await art.locator('.s5-warn').boundingBox()
     expect(image!.height).toBeLessThanOrEqual(100)
     expect(label!.y).toBeGreaterThanOrEqual(image!.y + image!.height)

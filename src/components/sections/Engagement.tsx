@@ -1,4 +1,5 @@
-/* 2026-12-17: MAX-1590/MAX-1602 refine the two offers into ruled cells with a shared line-icon set.
+/* 2026-12-20: Engagement line icons draw when the offer cells enter view.
+   2026-12-17: MAX-1590/MAX-1602 refine the two offers into ruled cells with a shared line-icon set.
    2026-12-17: MAX-1549 replaces the comparison rows with the two illustrated offers.
    The diagnostic does not change production code. The sprint stays optional.
    2026-12-09: MAX-1542 text comes from homeCopy.engagement.

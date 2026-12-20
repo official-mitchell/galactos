@@ -25,7 +25,7 @@ test('Recognition has six stable, ordered cells with summaries at rest', async (
   const noDiagramOverflow = await section.locator('.recog-diagram-slot').evaluateAll((slots) =>
     slots.every((slot) => {
       const bounds = slot.getBoundingClientRect()
-      return [...slot.querySelectorAll('svg, .recog-box, .recog-doc, .recog-missing, .recog-legend')].every((part) => {
+      return [...slot.querySelectorAll('.recog-part, svg')].every((part) => {
         const box = part.getBoundingClientRect()
         return box.left >= bounds.left - 1 && box.right <= bounds.right + 1
       })

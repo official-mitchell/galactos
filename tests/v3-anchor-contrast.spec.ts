@@ -33,7 +33,10 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     const hero = page.locator('#section-hero')
     await expectLanding(page, hero.getByRole('link', { name: 'See what your engineers receive' }))
     await expectLanding(page, hero.getByRole('link', { name: 'Walk me through the workflow' }))
-    await expectLanding(page, header.getByRole('link', { name: 'Walk me through the workflow' }))
+    const menu = header.getByRole('button', { name: 'Open menu' })
+    if (!(await menu.isVisible())) {
+      await expectLanding(page, header.getByRole('link', { name: 'Walk Me Through the Workflow' }))
+    }
     for (const name of ['Deliverables', 'Method', 'Engagement']) {
       const toggle = header.getByRole('button', { name: 'Open menu' })
       if (await toggle.isVisible()) await toggle.press('Enter')
@@ -47,7 +50,7 @@ test('brand tag, Case badge and Artifacts note meet AA text contrast', async ({ 
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/?motion=final')
   await page.locator('.s3-diagram[data-mode]').waitFor()
-  for (const selector of ['.brand-tag', '.refund-badge', '.art-observed']) {
+  for (const selector of ['.brand-tag', '.refund-record', '.art-observed']) {
     const node = page.locator(selector)
     await expect(node).toBeVisible()
     const ratio = await node.evaluate((el) => {

@@ -1,4 +1,6 @@
-/* 2026-12-17: Six equal cells flip from signal to example on hover, focus, or tap.
+/* 2026-12-18: Phone diagrams show the failure itself. The corner replay mark is gone.
+   The rare miss plays row by row and loops. The other five diagrams are readable without a key.
+   2026-12-17: Six equal cells flip from signal to example on hover, focus, or tap.
    2026-12-17: Diagram loops and the stop control are gone.
    The handoff is an arrow. Rules compare in words. The evidence trail ends at the gap.
    2026-12-17: The “you probably don’t need us” close and the rule above it are gone.
@@ -62,14 +64,21 @@ function Node() {
 }
 
 function Arrow() {
-  return <span className="recog-arrow" aria-hidden="true" />
+  return (
+    <svg className="recog-arrow" viewBox="0 0 32 12" aria-hidden="true">
+      <path d="M1 6h24M20 2l6 4-6 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
 }
 
-function Gear() {
+function Agent() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="3" {...stroke} />
-      <path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M18 6l-1.6 1.6M7.6 16.4L6 18" {...stroke} />
+      <rect x="4" y="8" width="16" height="11" rx="3" {...stroke} />
+      <circle cx="9" cy="13" r="1.1" fill="currentColor" stroke="none" />
+      <circle cx="15" cy="13" r="1.1" fill="currentColor" stroke="none" />
+      <path d="M12 8V4.5" {...stroke} />
+      <circle cx="12" cy="3.4" r="1.1" fill="currentColor" stroke="none" />
     </svg>
   )
 }
@@ -87,18 +96,14 @@ function MissDiagram() {
   return (
     <div className="recog-diagram recog-miss" aria-hidden="true">
       {[0, 1, 2].map((row) => (
-        <div className="recog-row" key={row}>
-          <Play />
-          <Arrow />
-          <Node />
-          <Arrow />
-          {row === 2 ? <Bang /> : <Check tone="ok" />}
+        <div className="recog-row recog-part" key={row}>
+          <span className="recog-step"><Play /></span>
+          <span className="recog-step is-draw"><Arrow /></span>
+          <span className="recog-step"><Node /></span>
+          <span className="recog-step is-draw"><Arrow /></span>
+          <span className="recog-step">{row === 2 ? <Bang /> : <Check tone="ok" />}</span>
         </div>
       ))}
-      <div className="recog-legend">
-        <span><Play /> Local execution</span>
-        <span className="is-bad-text"><Bang /> Intermittent miss</span>
-      </div>
     </div>
   )
 }
@@ -106,14 +111,14 @@ function MissDiagram() {
 function ManualDiagram() {
   return (
     <div className="recog-diagram recog-pair recog-manual" aria-hidden="true">
-      <div className="recog-box">
-        <Gear />
-        <span>Automated Action</span>
+      <div className="recog-box recog-part">
+        <Agent />
+        <span>Agent marks it done</span>
       </div>
-      <span className="recog-handoff">Hands off <Arrow /></span>
-      <div className="recog-box">
+      <span className="recog-join"><Arrow /></span>
+      <div className="recog-box recog-part">
         <Person />
-        <span>Manual Review</span>
+        <span>A person still checks</span>
       </div>
     </div>
   )
@@ -121,13 +126,13 @@ function ManualDiagram() {
 
 function DisagreeDiagram() {
   return (
-    <div className="recog-diagram recog-pair" aria-hidden="true">
-      <div className="recog-doc is-ok-fill">
+    <div className="recog-diagram recog-pair recog-disagree" aria-hidden="true">
+      <div className="recog-doc is-ok-fill recog-part">
         <strong>Workflow report</strong>
         <span>Completed</span>
       </div>
       <span className="recog-neq" aria-hidden="true">≠</span>
-      <div className="recog-doc is-bad-fill">
+      <div className="recog-doc is-bad-fill recog-part">
         <strong>Billing system</strong>
         <span>Still active</span>
       </div>
@@ -138,12 +143,12 @@ function DisagreeDiagram() {
 function RetryDiagram() {
   return (
     <div className="recog-diagram recog-retry" aria-hidden="true">
-      <div className="recog-lane">
-        <span className="recog-tag">Runs once</span>
+      <div className="recog-lane recog-part">
+        <span className="recog-tag">Once</span>
         <span className="recog-outcome">Sent</span>
       </div>
-      <div className="recog-lane">
-        <span className="recog-tag">Retry runs it twice</span>
+      <div className="recog-lane recog-part">
+        <span className="recog-tag">Retry</span>
         <span className="recog-outcome">Sent</span>
         <span className="recog-outcome is-extra">Sent again</span>
       </div>
@@ -154,30 +159,43 @@ function RetryDiagram() {
 function RulesDiagram() {
   return (
     <div className="recog-diagram recog-rules" aria-hidden="true">
-      <div className="recog-rule">
-        <strong>Workflow Rule</strong>
-        <p>Still on the old version.</p>
+      <div className="recog-rule recog-part">
+        <strong>Workflow</strong>
+        <span className="recog-version is-old">Old version</span>
       </div>
-      <div className="recog-rule">
-        <strong>Business Rule</strong>
-        <p>Now on the new version.</p>
+      <div className="recog-rule recog-part">
+        <strong>Business rule</strong>
+        <span className="recog-version is-new">New version</span>
       </div>
-      <p className="recog-plain">The rule changed. The workflow didn’t.</p>
+      <p className="recog-plain">The business rule is new. The workflow still uses the old one.</p>
     </div>
   )
 }
 
 function EvidenceDiagram() {
   return (
-    <div className="recog-diagram recog-evidence" aria-hidden="true">
-      <div className="recog-bit"><Play /><span>Started</span></div>
-      <Arrow />
-      <div className="recog-bit"><Check tone="ok" /><span>Reported</span></div>
-      <Arrow />
-      <div className="recog-missing">Evidence missing</div>
+    <div className="recog-diagram recog-scatter" aria-hidden="true">
+      <span className="recog-chip recog-part">API</span>
+      <span className="recog-chip recog-part">Model</span>
+      <span className="recog-chip recog-part">Tool call</span>
+      <span className="recog-origin recog-part">Start unclear</span>
+      <span className="recog-chip recog-part">Context</span>
+      <span className="recog-chip recog-part">System</span>
     </div>
   )
 }
+
+const missFrom = ['scale(0.5)', 'scaleX(0.05)', 'translateX(-12px)', 'scaleX(0.05)', 'scale(0.45)']
+const missMotion = [0, 1, 2].flatMap((row) => missFrom.map((from, step) => {
+  const start = 2 + row * 24 + step * 4
+  const motion = row === 2 && step === 4 ? 'rotate(-12deg) scale(0.7)' : from
+  return `@keyframes miss-${row}-${step} {
+    0%, ${start}% { opacity: 0; transform: ${motion}; }
+    ${start + 4}%, 80% { opacity: 1; transform: none; }
+    94%, 100% { opacity: 0; transform: ${motion}; }
+  }
+  .recog-miss .recog-row:nth-child(${row + 1}) .recog-step:nth-child(${step + 1}) { animation-name: miss-${row}-${step}; }`
+})).join('\n')
 
 const diagrams = [MissDiagram, ManualDiagram, DisagreeDiagram, RetryDiagram, RulesDiagram, EvidenceDiagram]
 
@@ -247,11 +265,7 @@ function SignalCard({
             setTapped(!open)
             setDismissed(open)
           }}
-        >
-          <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M3 6h12m-3-3 3 3-3 3m3 3H3m3-3-3 3 3 3" />
-          </svg>
-        </button>
+        />
       )}
       <div
         id={`${id}-example`}
@@ -296,7 +310,7 @@ export function Recognition() {
         </ul>
       </div>
       <style>{`
-        .recog-title { max-width: 16em; margin: 0 0 28px; }
+        .recog-title { max-width: 16em; margin: 0 auto 28px; text-align: center; }
         .recog-grid {
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -347,7 +361,6 @@ export function Recognition() {
           color: var(--text-secondary);
           cursor: pointer;
         }
-        .recog-toggle svg { position: absolute; bottom: 6px; right: 8px; }
         .recog-toggle:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -3px; }
         .recog-panel p { margin: 0 0 20px; line-height: 1.45; }
         .recog-panel dl { margin: 0; display: grid; gap: 8px; }
@@ -370,24 +383,12 @@ export function Recognition() {
         .recog-diagram { display: grid; gap: 12px; color: var(--text-primary); }
         .recog-row { display: flex; align-items: center; gap: 10px; min-height: 28px; max-width: 100%; }
         .recog-diagram svg { width: 28px; height: 28px; flex: 0 0 28px; }
+        .recog-diagram .recog-arrow { width: 32px; height: 12px; flex-basis: 32px; color: var(--text-secondary); }
         .recog-diagram .recog-node { width: 44px; height: 20px; flex-basis: 44px; }
         .recog-diagram .is-ok { color: var(--accent-success); }
         .recog-diagram .is-bad { color: var(--accent-divergence); }
-        .recog-arrow {
-          flex: 0 0 22px;
-          height: 0;
-          border-top: 1.75px solid var(--text-primary);
-          position: relative;
-        }
-        .recog-arrow::after {
-          content: "";
-          position: absolute;
-          right: -1px;
-          top: -5px;
-          border-top: 5px solid transparent;
-          border-bottom: 5px solid transparent;
-          border-left: 7px solid var(--text-primary);
-        }
+        .recog-step, .recog-join { display: inline-flex; align-items: center; }
+        .recog-step.is-draw { transform-origin: left center; }
         .recog-legend, .recog-tag, .recog-plain { font-size: 15px; color: var(--text-secondary); }
         .recog-legend { display: flex; flex-wrap: wrap; gap: 12px 18px; margin-top: 6px; }
         .recog-legend span { display: inline-flex; align-items: center; gap: 8px; }
@@ -406,9 +407,11 @@ export function Recognition() {
           display: flex;
           flex-direction: column;
           justify-content: center;
+          align-items: center;
           gap: 8px;
           font-size: 15px;
           line-height: 1.3;
+          text-align: center;
           color: var(--text-primary);
         }
         .recog-box svg { width: 32px; height: 32px; flex-basis: 32px; }
@@ -426,8 +429,8 @@ export function Recognition() {
           font-weight: 650;
           white-space: nowrap;
         }
-        .recog-lane { display: flex; align-items: center; gap: 10px; min-height: 44px; flex-wrap: wrap; }
-        .recog-tag { flex: 0 0 9.5em; color: var(--text-primary); font-weight: 650; }
+        .recog-lane { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; flex-wrap: wrap; }
+        .recog-tag { color: var(--text-primary); font-weight: 650; }
         .recog-outcome {
           padding: 6px 10px;
           border: 1px solid var(--border-default);
@@ -437,29 +440,62 @@ export function Recognition() {
           font-size: 15px;
           font-weight: 650;
         }
-        .recog-outcome.is-extra { border-style: dashed; border-color: var(--text-primary); }
-        .recog-missing {
-          padding: 8px 10px;
-          border: 1.5px dashed var(--accent-divergence);
-          border-radius: 8px;
-          color: var(--text-primary);
+        .recog-outcome.is-extra {
+          border-style: dashed;
+          border-color: var(--accent-divergence);
+          color: var(--accent-divergence);
           background: var(--tint-divergence);
-          font-weight: 650;
-          font-size: 15px;
         }
-        .recog-evidence {
-          display: grid;
-          grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr) 16px minmax(0, 1.2fr);
-          align-items: center;
+        .recog-scatter {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
           justify-items: center;
-          gap: 8px;
+          align-items: center;
+          gap: 10px;
         }
-        .recog-evidence .recog-arrow { width: 100%; }
-        .recog-bit { display: grid; justify-items: center; gap: 6px; color: var(--text-primary); font-size: 15px; font-weight: 650; }
-        .recog-rules { gap: 16px; }
-        .recog-rule { display: grid; gap: 4px; }
-        .recog-rule p, .recog-plain { margin: 0; line-height: 1.35; color: var(--text-primary); font-size: 16px; }
-        .recog-plain { color: var(--text-secondary); }
+        .recog-chip, .recog-origin {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          min-height: 36px;
+          padding: 6px 10px;
+          border-radius: 999px;
+          font-size: 14px;
+          font-weight: 650;
+          text-align: center;
+        }
+        .recog-chip { border: 1px solid var(--border-strong); background: var(--surface-base); }
+        .recog-origin {
+          grid-column: 2;
+          grid-row: 2;
+          border: 1.5px dashed var(--accent-divergence);
+          background: var(--tint-divergence);
+          color: var(--text-primary);
+        }
+        .recog-scatter .recog-chip:nth-child(1) { grid-column: 1; grid-row: 1; }
+        .recog-scatter .recog-chip:nth-child(2) { grid-column: 3; grid-row: 1; }
+        .recog-scatter .recog-chip:nth-child(3) { grid-column: 1; grid-row: 2; }
+        .recog-scatter .recog-chip:nth-child(5) { grid-column: 3; grid-row: 2; }
+        .recog-scatter .recog-chip:nth-child(6) { grid-column: 2; grid-row: 3; }
+        .recog-rules { gap: 12px; justify-items: center; }
+        .recog-rule {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          width: min(100%, 280px);
+          padding: 10px 12px;
+          border: 1.5px solid var(--text-primary);
+          border-radius: 8px;
+        }
+        .recog-version {
+          padding: 4px 8px;
+          border-radius: 999px;
+          font-size: 13px;
+          font-weight: 650;
+        }
+        .recog-version.is-old { background: var(--tint-divergence); color: var(--accent-divergence); }
+        .recog-version.is-new { background: color-mix(in srgb, var(--accent-success) 16%, var(--surface-base)); color: var(--text-primary); }
+        .recog-plain { margin: 0; line-height: 1.35; text-align: center; color: var(--text-secondary); }
         @media (prefers-reduced-motion: no-preference) {
           html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-card .recog-face {
             backface-visibility: hidden;
@@ -469,9 +505,49 @@ export function Recognition() {
           html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-back { transform: rotateY(-180deg); }
           html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-card[data-open='true'] .recog-front { transform: rotateY(180deg); }
           html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-card[data-open='true'] .recog-back { transform: rotateY(0deg); }
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-miss .recog-step,
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-manual .recog-part,
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-manual .recog-arrow,
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-disagree .recog-part,
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-disagree .recog-neq,
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-retry .recog-part,
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-rules .recog-part,
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-rules .recog-plain,
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-scatter .recog-part {
+            animation-duration: 10s;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+            animation-fill-mode: both;
+          }
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-manual .recog-box:first-child { animation-name: beat-pop; }
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-manual .recog-arrow { animation-name: beat-draw; transform-origin: center; }
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-manual .recog-box:last-child { animation-name: beat-late; }
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-disagree .recog-doc:first-child { animation-name: beat-pop; }
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-disagree .recog-neq { animation-name: beat-mid; }
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-disagree .recog-doc:last-child { animation-name: beat-late; }
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-retry .recog-lane:first-child { animation-name: beat-pop; }
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-retry .recog-lane:last-child { animation-name: beat-late; }
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-rules .recog-rule:first-child { animation-name: beat-pop; }
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-rules .recog-rule:last-child { animation-name: beat-mid; }
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-rules .recog-plain { animation-name: beat-late; }
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-scatter .recog-chip:nth-child(1) { animation-name: drift-nw; }
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-scatter .recog-chip:nth-child(2) { animation-name: drift-ne; }
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-scatter .recog-chip:nth-child(3) { animation-name: drift-sw; }
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-scatter .recog-origin { animation-name: beat-mid; }
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-scatter .recog-chip:nth-child(5) { animation-name: drift-se; }
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .recog-scatter .recog-chip:nth-child(6) { animation-name: beat-late; }
+          ${missMotion}
+          @keyframes beat-pop { 0%, 4% { opacity: 0; transform: scale(0.86); } 14%, 82% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; transform: scale(0.86); } }
+          @keyframes beat-draw { 0%, 16% { opacity: 0; transform: scaleX(0.05); } 26%, 82% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; transform: scaleX(0.05); } }
+          @keyframes beat-mid { 0%, 28% { opacity: 0; transform: scale(0.8); } 38%, 82% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; transform: scale(0.8); } }
+          @keyframes beat-late { 0%, 42% { opacity: 0; transform: translateY(8px); } 52%, 82% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; transform: translateY(8px); } }
+          @keyframes drift-nw { 0%, 6% { opacity: 0; transform: translate(-10px, -8px); } 18%, 82% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; transform: translate(-10px, -8px); } }
+          @keyframes drift-ne { 0%, 14% { opacity: 0; transform: translate(10px, -8px); } 26%, 82% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; transform: translate(10px, -8px); } }
+          @keyframes drift-sw { 0%, 34% { opacity: 0; transform: translate(-10px, 8px); } 44%, 82% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; transform: translate(-10px, 8px); } }
+          @keyframes drift-se { 0%, 46% { opacity: 0; transform: translate(10px, 8px); } 56%, 82% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; transform: translate(10px, 8px); } }
         }
         @media (prefers-reduced-motion: reduce) {
-          .recog-face, .recog-face * { transition-property: none; }
+          #section-recognition, #section-recognition * { animation: none !important; transition: none !important; }
         }
         @media (max-width: 1100px) {
           .recog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -480,18 +556,13 @@ export function Recognition() {
           .recog-grid { grid-template-columns: 1fr; grid-auto-rows: auto; }
           .recog-face { padding: 16px; }
           .recog-front h3, .recog-back-title { font-size: 20px; }
+          .recog-front h3, .recog-body, .recog-back-title { text-align: center; }
           .recog-diagram-slot { min-height: 144px; }
-          .recog-handoff { justify-content: center; }
-          .recog-tag { flex-basis: auto; }
-          .recog-lane { align-items: flex-start; }
-          .recog-box, .recog-doc { padding: 8px; }
-          .recog-doc span { font-size: 18px; }
-        }
-        @media (max-width: 360px) {
-          .recog-pair { grid-template-columns: 1fr; }
-          .recog-manual .recog-arrow { transform: rotate(90deg); }
-          .recog-evidence { grid-template-columns: 1fr; }
-          .recog-evidence .recog-arrow { width: 14px; margin-block: 6px; transform: rotate(90deg); }
+          .recog-pair { grid-template-columns: 1fr; justify-items: center; }
+          .recog-join { display: flex; transform: rotate(90deg); }
+          .recog-box, .recog-doc { padding: 12px; max-width: 240px; }
+          .recog-doc span { font-size: 20px; }
+          .recog-lane { flex-direction: column; }
         }
       `}</style>
     </section>

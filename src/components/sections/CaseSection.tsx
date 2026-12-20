@@ -1,4 +1,6 @@
-/* 2026-12-18: Use dark ink on the orange Subscription badge.
+/* 2026-12-18: Narrow screens keep the cancel outcome only, centered, without the charge line.
+   The subscription label is plain text: User Subscription.
+   2026-12-18: Use dark ink on the orange Subscription badge.
    2026-12-17: MAX-1587 widens the headline and aligns the workflow marks and copy.
    2026-12-17: The divider and Business Outcomes heading arrive with the left heading.
    Refund, Subscription, and Support appear with their own calls, connectors included.
@@ -257,9 +259,8 @@ export function CaseSection() {
               <p className="refund-from">{LINKS[1].label}</p>
               <img src="/art/case/subscription.png" alt="A browser window, for the subscription record." width={197} height={189} />
               <div>
-                <span className="refund-badge">Subscription</span>
+                <strong className="refund-record">User Subscription</strong>
                 <p>Still active.</p>
-                <span className="refund-next"><b>Next charge</b> Still scheduled.</span>
               </div>
             </article>
             <article data-outcome="support">
@@ -392,13 +393,10 @@ export function CaseSection() {
           background: var(--tint-divergence);
           align-items: center;
         }
-        .refund-outcomes article .refund-badge {
+        .refund-record {
           justify-self: start;
-          padding: 4px 10px;
-          border-radius: 8px;
-          background: var(--accent-divergence);
-          color: var(--surface-emphasis);
-          font-size: 14px;
+          color: var(--text-primary);
+          font-size: 16px;
           font-weight: 700;
         }
         .refund-outcomes .is-open p:not(.refund-from) {
@@ -410,8 +408,6 @@ export function CaseSection() {
           line-height: 1.05;
           color: color-mix(in srgb, var(--accent-divergence) 78%, var(--text-primary));
         }
-        .refund-next { color: var(--text-primary) !important; font-size: 16px; }
-        .refund-next b { display: block; font-size: 18px; }
         .refund-outcomes article span .refund-mark { display: inline-block; width: 18px; height: 18px; margin-right: 6px; vertical-align: -3px; }
         .refund-outcomes article span .refund-mark::before { display: none; }
         @media (min-width: 1000px) {
@@ -454,7 +450,15 @@ export function CaseSection() {
         @media (max-width: 700px) {
           .refund-row { grid-template-columns: 64px 24px minmax(0, 1fr); gap: 10px; }
           .refund-board img, .refund-outcomes img { width: 64px; height: 56px; }
-          .refund-outcomes article { grid-template-columns: 72px minmax(0, 1fr); }
+          .refund-outcomes article:not([data-outcome='subscription']) { display: none; }
+          .refund-outcomes .refund-from { display: none; }
+          .refund-outcomes article.is-open {
+            grid-template-columns: 1fr;
+            justify-items: center;
+            text-align: center;
+          }
+          .refund-outcomes article.is-open div { justify-items: center; text-align: center; }
+          .refund-record { justify-self: center; }
           .refund-copy strong { font-size: 18px; }
         }
         @media (prefers-reduced-motion: no-preference) {

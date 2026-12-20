@@ -29,7 +29,17 @@ Format:
 
 ---
 
+## 2026-12-20
+- [cursor] Phone method steps move one by one, the method reading names each station, engagement captions are shorter, artifact rows animate, and the footer wordmark drops the mark.
+- [cursor] Phone hero reveals each step with a thicker rail, warning marks on the failure lines, proof stages use line drawings, and the phone deliverables list stays one table.
+
 ## 2026-12-18
+- [cursor] Follow-Through and Change and Visibility stay title case in the source copy so reduced-motion and no-JS checks still find them.
+- [cursor] Phone recognition diagrams show the failure, the corner replay mark is gone, and the phone header is one row with a real menu mark.
+- [cursor] The mechanism diagram keeps horizontal swipes for scenario changes and still allows vertical scrolling.
+- [cursor] Phone verification: the terminal arrow draws into the open question, Verified sits above that evidence, and the six concepts use two columns with failure and fix marks.
+- [cursor] Mobile story pass: centered hero rail, cancel-only case outcome, typed mechanism slides, and a centered verification column. Updated the 390px hero final-state baseline.
+
 - [cursor] Updated the project Impeccable skill from v4.8.0 to v4.13.16.
 - [cursor] MAX-1600, MAX-1585, MAX-1599, MAX-1601, MAX-1591: the hero success track grows with the visible steps, the contact entrance keeps the shared footer surface solid, waiting marks are dashed open squares, and Method draws a route from each execution step to its divergence.
 - [cursor] Aligned the desktop Verification concept rows while retaining the keyboard-operable waiting control and compact layout.
