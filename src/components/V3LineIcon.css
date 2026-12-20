@@ -1,4 +1,5 @@
-/* 2026-12-18: The static waiting frame is a dashed open square, not a closed checkbox.
+/* 2026-12-20: Engagement icons draw their strokes when they enter view.
+   2026-12-18: The static waiting frame is a dashed open square, not a closed checkbox.
    2026-12-17: MAX-1596 defines one-shot icon entry and the optional waiting loop. */
 .v3-line-icon { display: block; flex: none; }
 .v3-line-icon[data-v3-icon='waiting'] { stroke-dasharray: 3 2.2; }
@@ -26,6 +27,10 @@
   html.js:not([data-motion='reduced']):not([data-motion='final']) [data-v3-icon-entered] {
     animation: v3-icon-resolve var(--v3-entry-duration, 480ms) var(--v3-ease, ease-out);
   }
+  html.js:not([data-motion='reduced']):not([data-motion='final']) .eng [data-v3-icon-entered] path {
+    stroke-dasharray: 1;
+    animation: v3-icon-draw 720ms ease-out both;
+  }
   html.js:not([data-motion='reduced']):not([data-motion='final']) [data-v3-icon-in-view] path {
     transform-box: fill-box;
     transform-origin: center;
@@ -36,6 +41,11 @@
 @keyframes v3-icon-resolve {
   from { opacity: 0.3; transform: scale(0.94); }
   to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes v3-icon-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
 }
 
 @keyframes v3-icon-wait {

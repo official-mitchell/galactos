@@ -1,8 +1,11 @@
-/* 2026-12-18: Strengthen the contrast of the observed divergence text.
+/* 2026-12-20: The evidence map advances row by row, and the divergence rows fade in.
+   2026-12-18: Strengthen the contrast of the observed divergence text.
    2026-12-17: MAX-1602 animates the workflow steps on entry; records stay static.
    2026-12-17: MAX-1581 keeps the desktop gap to the invitation within the shared spacing limit. */
+import { useEffect, useRef } from 'react'
 import { homeCopy } from '../../content/copy'
 import { storySectionProps } from '../../content/sections'
+import { prefersReducedMotion } from '../../motion/reduced'
 import { V3LineIcon } from '../V3LineIcon'
 
 const text = homeCopy.artifacts
@@ -32,6 +35,24 @@ function AudienceList({ names }: { names: readonly string[] }) {
 }
 
 export function DiagnosticArtifacts() {
+  const rootRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root || prefersReducedMotion() || typeof IntersectionObserver === 'undefined') return
+    const sheets = [...root.querySelectorAll<HTMLElement>('.art-sheet--map, .art-sheet--divergence')]
+    for (const sheet of sheets) sheet.classList.add('is-pending')
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        entry.target.classList.add('is-drawn')
+        observer.unobserve(entry.target)
+      }
+    }, { threshold: 0.28 })
+    for (const sheet of sheets) observer.observe(sheet)
+    return () => observer.disconnect()
+  }, [])
+
   const chain = [
     ...text.mapQuiet.map((title, index) => ({ kind: 'step' as const, title, icon: quietIcons[index] })),
     ...text.mapReported.map(([title, detail], index) => ({
@@ -45,7 +66,7 @@ export function DiagnosticArtifacts() {
   ]
 
   return (
-    <section id="section-artifacts" className="art" {...storySectionProps('section-artifacts')}>
+    <section ref={rootRef} id="section-artifacts" className="art" {...storySectionProps('section-artifacts')}>
       <div className="container-editorial">
         <h2>{text.headline}</h2>
         <div className="art-grid">
@@ -93,15 +114,15 @@ export function DiagnosticArtifacts() {
             <AudienceList names={text.mapAudiences} />
             <div className="art-sheet art-sheet--map">
               <ol className="art-chain">
-                {chain.map((item) => item.kind === 'step' ? (
-                  <li key={item.title} className="art-step" data-step={item.title}>
+                {chain.map((item, index) => item.kind === 'step' ? (
+                  <li key={item.title} className="art-step" data-step={item.title} style={{ ['--row' as string]: index }}>
                     <figure>
                       <V3LineIcon name={item.icon} size={38} />
                       <figcaption><strong>{item.title}</strong></figcaption>
                     </figure>
                   </li>
                 ) : (
-                  <li key={item.title} className="art-pair" data-step={item.title}>
+                  <li key={item.title} className="art-pair" data-step={item.title} style={{ ['--row' as string]: index }}>
                     <figure>
                       <V3LineIcon name={item.icon} size={38} />
                       <figcaption>
@@ -124,19 +145,19 @@ export function DiagnosticArtifacts() {
             <h3>{text.registerTitle}</h3>
             <p>{text.registerBody}</p>
             <AudienceList names={text.registerAudiences} />
-            <div className="art-sheet">
+            <div className="art-sheet art-sheet--divergence">
               <p className="art-kicker">{text.registerLabel}</p>
               <h4>{text.registerName}</h4>
               <div className="art-split">
                 <V3LineIcon name="subscription-record" size={56} animate={false} />
                 <dl>
-                  <div>
+                  <div style={{ ['--row' as string]: 0 }}>
                     <dt>State</dt>
                     <dd>{text.registerExpected}</dd>
                     <dd className="art-observed">{text.registerObserved}</dd>
                   </div>
-                  {text.registerRows.map(([label, value]) => (
-                    <div key={label}>
+                  {text.registerRows.map(([label, value], index) => (
+                    <div key={label} style={{ ['--row' as string]: index + 1 }}>
                       <dt>{label}</dt>
                       <dd>{value}</dd>
                     </div>
@@ -254,7 +275,43 @@ export function DiagnosticArtifacts() {
         .art-verify li { display: flex; align-items: baseline; gap: 4px; font-size: 14px; line-height: 1.4; }
         .art-verify li svg { align-self: flex-start; color: var(--accent-success); }
         .art-verify li + li { margin-top: 4px; }
-        .art-chain { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+        .art-chain { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; position: relative; }
+        .art-chain::before {
+          content: "";
+          position: absolute;
+          left: 50%;
+          top: 18px;
+          bottom: 18px;
+          border-left: 1.5px solid color-mix(in srgb, var(--accent-info) 55%, var(--border-default));
+          transform: translateX(-50%);
+        }
+        .art-chain > li { position: relative; z-index: 1; }
+        .art-chain figure { background: color-mix(in srgb, var(--surface-base) 72%, var(--surface-raised)); }
+        @media (prefers-reduced-motion: no-preference) {
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .art-sheet--map.is-pending:not(.is-drawn) .art-chain > li {
+            opacity: 0;
+            transform: translateY(8px);
+          }
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .art-sheet--divergence.is-pending:not(.is-drawn) dl > div {
+            opacity: 0;
+          }
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .art-sheet--map.is-drawn .art-chain > li {
+            animation: art-row-in 480ms ease-out both;
+            animation-delay: calc(var(--row, 0) * 160ms);
+          }
+          html.js:not([data-motion='reduced']):not([data-motion='final']) .art-sheet--divergence.is-drawn dl > div {
+            animation: art-row-fade 420ms ease-out both;
+            animation-delay: calc(var(--row, 0) * 120ms);
+          }
+        }
+        @keyframes art-row-in {
+          from { opacity: 0; transform: translateY(8px); }
+          to { opacity: 1; transform: none; }
+        }
+        @keyframes art-row-fade {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
         .art-step figure, .art-pair > figure:first-child { margin: 0; text-align: center; }
         .art-chain svg { margin-inline: auto; }
         .art-chain figcaption { display: grid; gap: 2px; margin-top: 6px; font-size: 13px; line-height: 1.3; }
@@ -295,6 +352,7 @@ export function DiagnosticArtifacts() {
         }
         @media (min-width: 1100px) {
           .art-grid { grid-template-columns: 1fr 1fr; }
+          .art-chain::before { display: none; }
           .art-chain {
             grid-template-columns: repeat(2, minmax(0, 0.85fr)) repeat(3, minmax(0, 1.1fr));
             grid-template-areas:

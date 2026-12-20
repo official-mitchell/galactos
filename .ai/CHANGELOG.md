@@ -30,6 +30,7 @@ Format:
 ---
 
 ## 2026-12-20
+- [cursor] Phone method steps move one by one, the method reading names each station, engagement captions are shorter, artifact rows animate, and the footer wordmark drops the mark.
 - [cursor] Phone hero reveals each step with a thicker rail, warning marks on the failure lines, proof stages use line drawings, and the phone deliverables list stays one table.
 
 ## 2026-12-18

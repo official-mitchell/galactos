@@ -1,4 +1,5 @@
-/* 2026-12-17: MAX-1585/1603 clear the form band, join the footer, and show four shared line-icon cells.
+/* 2026-12-20: The footer wordmark is the name alone.
+   2026-12-17: MAX-1585/1603 clear the form band, join the footer, and show four shared line-icon cells.
    2026-12-11: MAX-1553 form_open on first focus, form_sent and form_failed after the Worker answers.
    2026-12-09: MAX-1542 the lede reads homeCopy.cta. Form labels and states are not part of the v2 rewrite and stay here.
    2026-12-08: MAX-1279 hidden spam-trap field. A filled trap is not submitted as a real message.
@@ -422,14 +423,8 @@ export function SiteFooter() {
 
           {/* Left: wordmark */}
           <div className="footer-wordmark">
-            {/* Observatory mark */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-              <svg width="18" height="18" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-                <circle cx="11" cy="11" r="10" stroke={P} strokeWidth="1.1" opacity="0.7" />
-                <line x1="11" y1="4" x2="11" y2="18" stroke={P} strokeWidth="0.7" opacity="0.4" />
-                <line x1="4"  y1="11" x2="18" y2="11" stroke={P} strokeWidth="0.7" opacity="0.4" />
-                <circle cx="11" cy="11" r="2.5" fill="var(--accent-info)" opacity="0.85" />
-              </svg>
+            {/* Wordmark */}
+            <div style={{ display: 'flex', alignItems: 'center', marginBottom: 6 }}>
               <span style={{
                 fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 17,
                 color: P, letterSpacing: '-0.015em',

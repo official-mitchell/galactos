@@ -1,4 +1,5 @@
-/* 2026-12-18: Follow-Through and Change and Visibility use title case so the page matches the source phrases.
+/* 2026-12-20: Findings, Test Plan, and Runnable Tests use the shorter engagement lines.
+   2026-12-18: Follow-Through and Change and Visibility use title case so the page matches the source phrases.
    2026-12-17: Apply the approved Recognition, Method, Engagement and six-ways copy edits.
    2026-12-17: MAX-1594 removes only the retired closing line from the six-concept copy.
    2026-12-17: MAX-1582 uses the approved Deliverables headline and archives the contract copy.
@@ -163,12 +164,12 @@ export const homeCopy = {
     diagnostic: [
       ['Completion Contract', 'Defines the conditions required for successful completion.'],
       ['Evidence Map', 'Connects execution events with authoritative business records.'],
-      ['Findings', 'Documents discrepancies, supported causes, and recommended repairs.'],
-      ['Test Plan', 'Specifies how proposed repairs should be evaluated.'],
+      ['Findings', 'Discrepancies, causes, and recommended repairs.'],
+      ['Test Plan', 'How repairs should be evaluated.'],
     ],
     sprint: [
       ['Working Control', 'Addresses the highest-priority agreed reliability gap.'],
-      ['Runnable Tests', 'Exercises the implemented control against agreed test cases.'],
+      ['Runnable Tests', 'Implementation run through test cases.'],
     ],
     handoffTitle: 'Engineering Handoff',
     handoffBody: 'Documents changes, tests, and ownership for your team.',

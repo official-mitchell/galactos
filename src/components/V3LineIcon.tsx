@@ -1,4 +1,5 @@
-/* 2026-12-18: Follow-through is a clock. Execution is one box reached by a single arrow.
+/* 2026-12-20: Paths expose pathLength so engagement icons can draw their strokes.
+   2026-12-18: Follow-through is a clock. Execution is one box reached by a single arrow.
    2026-12-18: The waiting mark is a dashed open square so its static frame is not an empty checkbox.
    2026-12-17: MAX-1596 introduces shared drawings, status marks, and the theme-aware gallery. */
 import { useEffect, useRef, useSyncExternalStore } from 'react'
@@ -115,7 +116,7 @@ export function V3LineIcon({
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      {paths[name].map((d) => <path key={d} d={d} vectorEffect="non-scaling-stroke" />)}
+      {paths[name].map((d) => <path key={d} d={d} pathLength={1} vectorEffect="non-scaling-stroke" />)}
     </svg>
   )
 }
