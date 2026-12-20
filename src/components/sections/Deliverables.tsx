@@ -1,4 +1,5 @@
-/* 2026-12-18: Pair diagnostic checks and crosses with visible Yes and No labels.
+/* 2026-12-20: On a phone the file table keeps three columns and hides the Answers label.
+   2026-12-18: Pair diagnostic checks and crosses with visible Yes and No labels.
    2026-12-17: MAX-1582 keeps one headline, captions the file table below its rows, and archives the contract.
    2026-12-17: Check and X glyphs sit in the center of their circles.
    2026-12-17: The section is a midnight band. File icons share one column axis.
@@ -135,7 +136,11 @@ export function Deliverables() {
           <thead>
             <tr>
               {text.columns.map((heading, headingIndex) => (
-                <th key={heading} scope="col" className={headingIndex === 0 ? 'd-file-col' : undefined}>
+                <th
+                  key={heading}
+                  scope="col"
+                  className={headingIndex === 0 ? 'd-file-col' : headingIndex === 1 ? 'd-answers-col' : undefined}
+                >
                   {headingIndex === 0 ? <span>{heading}</span> : heading}
                 </th>
               ))}
@@ -145,16 +150,23 @@ export function Deliverables() {
             {text.files.map((row, index) => (
               <tr key={row[0]} style={{ animationDelay: `${index * 320}ms` }}>
                 <th scope="row">
-                  <span className="d-num">{String(index + 1).padStart(2, '0')}</span>
-                  <span className="d-file">
-                    <FileGlyph name={fileIcons[index]} />
-                    <code>{row[0]}</code>
+                  <span className="d-rowhead">
+                    <span className="d-num">{String(index + 1).padStart(2, '0')}</span>
+                    <span className="d-file">
+                      <FileGlyph name={fileIcons[index]} />
+                      <code>{row[0]}</code>
+                    </span>
+                    <span className="d-answer"><AnswerLine text={row[1]} /></span>
                   </span>
                 </th>
                 {row.slice(1).map((cell, cellIndex) => {
                   const binaryDiagnostic = cellIndex === 1 && (cell === 'Yes' || cell === 'No')
                   return (
-                    <td key={`${row[0]}-${cellIndex}`} data-label={text.columns[cellIndex + 1]}>
+                    <td
+                      key={`${row[0]}-${cellIndex}`}
+                      className={cellIndex === 0 ? 'd-answers' : undefined}
+                      data-label={text.columns[cellIndex + 1]}
+                    >
                       {cellIndex === 0 ? <AnswerLine text={cell} /> : binaryDiagnostic ? (
                         <span className="d-status">
                           <svg
@@ -262,11 +274,18 @@ export function Deliverables() {
         .file-table tbody tr { border-top: 1px solid var(--border-default); }
         .file-table tbody th,
         .file-table thead th.d-file-col {
+          font-weight: 400;
+        }
+        .file-table thead th.d-file-col {
+          display: grid;
+          grid-template-columns: 2.4em minmax(0, 1fr);
+          column-gap: 28px;
+        }
+        .d-rowhead {
           display: grid;
           grid-template-columns: 2.4em minmax(0, 1fr);
           align-items: center;
           column-gap: 28px;
-          font-weight: 400;
         }
         .file-table thead th.d-file-col span { grid-column: 2; text-align: center; }
         .d-num {
@@ -298,6 +317,7 @@ export function Deliverables() {
           color: var(--text-primary);
         }
         .d-status { display: inline-flex; align-items: center; gap: var(--space-2); }
+        .d-answer { display: none; }
         .d-objection { margin-top: 40px; text-align: center; }
         .d-objection h3 {
           margin: 0 auto 10px;
@@ -328,28 +348,42 @@ export function Deliverables() {
           to { opacity: 1; transform: none; }
         }
         @media (max-width: 720px) {
-          .file-table { display: flex; flex-direction: column; }
-          .file-table caption { display: block; order: 1; }
-          .file-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-          .file-table tbody, .file-table tr, .file-table td { display: block; width: 100%; }
-          .file-table tbody tr { padding: 14px 0 8px; }
+          .file-table { table-layout: fixed; }
+          .file-table caption { display: table-caption; }
+          .file-table thead { display: table-header-group; position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+          .file-table tbody { display: table-row-group; }
+          .file-table tr { display: table-row; }
+          .file-table th, .file-table td { display: table-cell; width: auto; padding: 12px 8px 12px 0; vertical-align: middle; }
+          .file-table td::before { content: none; }
+          .file-table .d-answers-col,
+          .file-table td.d-answers { display: none; }
+          .file-table thead th.d-file-col,
           .file-table tbody th {
-            display: grid;
-            grid-template-columns: 2.4em minmax(0, 1fr);
-            width: 100%;
-            padding-bottom: 8px;
+            display: table-cell;
+            width: 58%;
           }
-          .file-table td { padding: 4px 0 8px; }
-          .file-table td::before {
-            content: attr(data-label);
+          .d-rowhead {
+            grid-template-columns: 1.6em minmax(0, 1fr);
+            column-gap: 8px;
+          }
+          .file-table thead th:nth-child(3),
+          .file-table thead th:nth-child(4),
+          .file-table td:nth-child(2),
+          .file-table td:nth-child(3) { width: 24%; text-align: center; padding-right: 0; }
+          .file-table thead th.d-file-col,
+          .file-table tbody th { width: 52%; }
+          .d-file { align-items: flex-start; text-align: left; }
+          .d-file svg { width: 28px; height: 28px; }
+          .d-file code { text-align: left; font-size: 12px; }
+          .d-answer {
             display: block;
-            margin-bottom: 2px;
+            grid-column: 2;
+            margin-top: 4px;
             font-size: 13px;
-            font-weight: 650;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            color: var(--text-secondary);
+            line-height: 1.35;
+            color: hsl(36 16% 80%);
           }
+          .d-status { justify-content: center; }
         }
       `}</style>
     </section>

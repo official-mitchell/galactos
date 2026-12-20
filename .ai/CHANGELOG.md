@@ -29,6 +29,9 @@ Format:
 
 ---
 
+## 2026-12-20
+- [cursor] Phone hero reveals each step with a thicker rail, warning marks on the failure lines, proof stages use line drawings, and the phone deliverables list stays one table.
+
 ## 2026-12-18
 - [cursor] Follow-Through and Change and Visibility stay title case in the source copy so reduced-motion and no-JS checks still find them.
 - [cursor] Phone recognition diagrams show the failure, the corner replay mark is gone, and the phone header is one row with a real menu mark.
