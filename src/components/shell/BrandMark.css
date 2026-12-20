@@ -1,0 +1,24 @@
+/* 2026-12-20: Size the Galactos mark and swap navy/white with the page theme. */
+.brand-mark-pair {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.brand-mark {
+  display: block;
+  width: auto;
+  flex: 0 0 auto;
+}
+
+.brand-mark-dark {
+  display: none;
+}
+
+.dark .brand-mark-light {
+  display: none;
+}
+
+.dark .brand-mark-dark {
+  display: block;
+}

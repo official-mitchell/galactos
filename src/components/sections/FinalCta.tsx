@@ -1,4 +1,5 @@
-/* 2026-12-20: The footer wordmark is the name alone.
+/* 2026-12-20: The footer wordmark sits beside the white G-and-orbit mark.
+   2026-12-20: The footer wordmark is the name alone.
    2026-12-17: MAX-1585/1603 clear the form band, join the footer, and show four shared line-icon cells.
    2026-12-11: MAX-1553 form_open on first focus, form_sent and form_failed after the Worker answers.
    2026-12-09: MAX-1542 the lede reads homeCopy.cta. Form labels and states are not part of the v2 rewrite and stay here.
@@ -14,6 +15,7 @@ import { trackContact } from '../../analytics/track';
 import { CANONICAL_DEFINITION, homeCopy } from '../../content/copy';
 import { storySectionProps } from '../../content/sections';
 import { V3LineIcon } from '../V3LineIcon';
+import { BrandMark } from '../shell/BrandMark';
 
 const CONTACT_EMAIL = 'hello@galactos.io';
 const FORM_ENDPOINT =
@@ -424,7 +426,8 @@ export function SiteFooter() {
           {/* Left: wordmark */}
           <div className="footer-wordmark">
             {/* Wordmark */}
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: 6 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+              <BrandMark tone="on-dark" height={26} />
               <span style={{
                 fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 17,
                 color: P, letterSpacing: '-0.015em',
