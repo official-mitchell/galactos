@@ -9,6 +9,7 @@ import ReactDOM from 'react-dom/client'
 import App from './App'
 import { captureWebVitals } from './motion/vitals'
 import './styles/index.css'
+import './styles/edition.css'
 
 async function boot() {
   if (import.meta.env.DEV) {

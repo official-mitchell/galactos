@@ -11,9 +11,9 @@
     2026-11-03: decomposed from the Figma Make landing export into the root app (MAX-993). */
 import React, { useRef, useState } from 'react';
 import { trackContact } from '../../analytics/track';
-import { CANONICAL_DEFINITION, homeCopy } from '../../content/copy';
+import { CANONICAL_DEFINITION } from '../../content/copy';
 import { storySectionProps } from '../../content/sections';
-import { V3LineIcon } from '../V3LineIcon';
+import { ArrowRight, Copy } from 'lucide-react';
 
 const CONTACT_EMAIL = 'hello@galactos.io';
 const FORM_ENDPOINT =
@@ -78,7 +78,7 @@ function Field({
 }) {
   const inputStyle: React.CSSProperties = {
     display: 'block', width: '100%', boxSizing: 'border-box',
-    fontFamily: 'var(--font-body)', fontWeight: 400, fontSize: 13,
+    fontFamily: 'var(--font-body)', fontWeight: 400, fontSize: 16,
     color: P85, backgroundColor: P06,
     border: `1px solid ${error ? 'var(--accent-divergence)' : P18}`,
     borderRadius: 3, padding: '9px 12px',
@@ -91,8 +91,8 @@ function Field({
     <div style={{ marginBottom: 14 }}>
       <label htmlFor={id} style={{
         display: 'block', fontFamily: 'var(--font-body)', fontWeight: 500,
-        fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase',
-        color: P55, marginBottom: 6,
+        fontSize: 16,
+        color: P, marginBottom: 6,
       }}>
         {label}
       </label>
@@ -112,7 +112,7 @@ function Field({
         />
       )}
       {error && (
-        <div style={{ marginTop: 5, fontFamily: 'var(--font-body)', fontSize: 12,
+        <div role="alert" style={{ marginTop: 5, fontFamily: 'var(--font-body)', fontSize: 12,
           color: 'var(--accent-divergence)', letterSpacing: '0.03em' }}>
           {error}
         </div>
@@ -121,19 +121,14 @@ function Field({
   );
 }
 
-const VERBS = [['Observe', 'observe'], ['Verify', 'verify'], ['Clarify', 'clarify'], ['Repair', 'repair']] as const;
-
-function ContactVerbs() {
-  return (
-    <ul className="s11-verbs" role="list">
-      {VERBS.map(([word, icon]) => (
-        <li key={word}><V3LineIcon name={icon} /><span>{word}</span></li>
-      ))}
-    </ul>
-  );
+function Referral(){
+  const [status,setStatus]=useState('')
+  const note='Meet Mitchell at Galactos. He checks whether an AI workflow actually delivers the outcome it reports.\nYou can describe a workflow at https://galactos.io/#section-cta'
+  return <div className="referral"><p>Know a team with a workflow they don’t fully trust?</p>
+  <button onClick={async()=>{try{await navigator.clipboard.writeText(note);setStatus('Copied')}catch{setStatus(note)}}}><Copy/> Copy a two-line intro</button>
+  <p role="status">{status}</p></div>
 }
 
-/* ── Section 11 ── */
 export function FinalCta() {
   const [formOpen, setFormOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -219,53 +214,23 @@ export function FinalCta() {
             <p style={{
               fontFamily: 'var(--font-body)', fontWeight: 400,
               fontSize: 'clamp(15px, 1.4vw, 18px)', lineHeight: 1.6,
-              color: P55, marginBottom: 32, maxWidth: 480,
+              color: P85, marginBottom: 32, maxWidth: 480,
             }}>
-              {homeCopy.cta.lede}
+              Tell us what should happen, where you’re unsure and what you can see today. If a diagnostic isn’t the right fit, we’ll say so.
             </p>
 
-            {/* Primary CTA */}
-            {!formOpen && (
-              <button
-                onClick={() => setFormOpen(true)}
-                style={{
-                  fontFamily: 'var(--font-body)', fontWeight: 600,
-                  fontSize: 14, letterSpacing: '0.02em',
-                  color: DARK, backgroundColor: P,
-                  border: 'none', borderRadius: 3,
-                  padding: '13px 24px', cursor: 'pointer',
-                  transition: 'opacity 150ms ease, transform 150ms ease',
-                  display: 'inline-block',
-                }}
-                onMouseEnter={e => { (e.currentTarget as HTMLElement).style.opacity = '0.88'; }}
-                onMouseLeave={e => { (e.currentTarget as HTMLElement).style.opacity = '1'; }}
-              >
-                Walk me through the workflow
-              </button>
-            )}
-
-            {/* Small line beneath */}
-            {!formOpen && (
-              <div style={{
-                marginTop: 14,
-                fontFamily: 'var(--font-body)', fontWeight: 500,
-                fontSize: 12, letterSpacing: '0.12em',
-                textTransform: 'uppercase', color: P55,
-              }}>
-                One workflow is enough.
-              </div>
-            )}
-
-            {/* Inline form — expands on click */}
-            <div style={{
-              maxHeight: formOpen ? 820 : 0,
-              overflow: 'hidden',
-              transition: 'max-height 420ms cubic-bezier(0.4,0,0.2,1)',
-            }}>
+            <h3>What happens next</h3>
+            <ol><li>Mitchell reads what you send.</li><li>You get a reply with one or two questions about your workflow.</li><li>If it looks like a fit, we arrange a short conversation.</li></ol>
+          </div>
+          <div className="s11-right">
+            <h3>One workflow is enough.</h3>
+            {!formOpen && <div className="form-trigger"><button className="action" onClick={()=>{setFormOpen(true);requestAnimationFrame(()=>document.getElementById("f-name")?.focus())}}>Describe your workflow <ArrowRight/></button>
+            <p>Opens a five-field form here. Leave out sensitive records.</p></div>}
+            <div hidden={!formOpen}>
               <div style={{ paddingTop: 4 }}>
                 {submitted ? (
                   /* Success state */
-                  <div style={{
+                  <div role="status" style={{
                     padding: '32px 0',
                     fontFamily: 'var(--font-display)', fontWeight: 600,
                     fontSize: 'clamp(18px, 2vw, 24px)', lineHeight: 1.3,
@@ -335,7 +300,7 @@ export function FinalCta() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setFormOpen(false)}
+                        onClick={() => {setFormOpen(false);requestAnimationFrame(()=>document.querySelector<HTMLButtonElement>(".form-trigger button")?.focus())}}
                         style={{
                           fontFamily: 'var(--font-body)', fontWeight: 400,
                           fontSize: 12, letterSpacing: '0.06em',
@@ -353,10 +318,8 @@ export function FinalCta() {
                 )}
               </div>
             </div>
-          </div>
-
-          <div className="s11-right">
-            <ContactVerbs />
+            <a href="mailto:hello@galactos.io">Prefer email? hello@galactos.io</a>
+            <Referral/>
           </div>
 
         </div>
@@ -365,7 +328,7 @@ export function FinalCta() {
       <style>{`
         .s11-grid {
           display: grid;
-          grid-template-columns: 60fr 40fr;
+          grid-template-columns: 1fr 1fr;
           gap: 0 64px;
           align-items: center;
         }
@@ -379,28 +342,6 @@ export function FinalCta() {
           background-color: ${P10} !important;
         }
         .s11-field::placeholder { color: ${P30}; }
-        .s11-verbs {
-          list-style: none;
-          margin: 0;
-          padding: 0;
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          border-block-start: 1px solid ${P30};
-          border-inline-start: 1px solid ${P30};
-        }
-        .s11-verbs li {
-          display: grid;
-          justify-items: center;
-          align-content: center;
-          gap: var(--space-3);
-          min-height: 120px;
-          padding: var(--space-3);
-          border-inline-end: 1px solid ${P30};
-          border-block-end: 1px solid ${P30};
-          color: ${P85};
-          font: 600 clamp(20px, 2.1vw, 30px) / 1.15 var(--font-display);
-        }
-
         @media (max-width: 760px) {
           .s11-grid { grid-template-columns: 1fr; gap: 48px 0; }
           .s11-form-grid { grid-template-columns: 1fr; }

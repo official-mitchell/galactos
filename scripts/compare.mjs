@@ -1,14 +1,8 @@
-/* 2026-12-17: MAX-1589 compares Verification against the existing Done diagram mock.
-   2026-12-17: MAX-1581 removes the live mapping for the archived Approach section.
-   2026-11-03: MAX-996 side-by-side compare.
-   npm run compare -- --section <id> [--w 1440] [--h 900] [--mode light]
-   Uses an existing mock in instructions/design/mocks/ when the section has one.
-   Does not draw or invent mock pixels. Prints a gap when no mock or no shot exists.
-   Known mocks: hero, recognition (section-diagnostic), reported-versus-verified (section-cta).
-   galactos-mock-component-success.png is a component mock, not a section id, so it is not paired here. */
+/* Compare existing local reference PNGs with the chosen section capture.
+   These older section references predate the assembled v0.5.0 Figma design. */
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { fileURLToPath } from 'node:url'
 import { chromium } from '@playwright/test'
 import { readSectionIds } from './sections.mjs'
 
@@ -16,11 +10,14 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const mocksDir = path.join(rootDir, 'instructions/design/mocks')
 
 const MOCK_BY_SECTION = {
-  'section-hero': 'galactos-mock-hero.png',
-  'section-diagnostic': 'galactos-mock-recognition.png',
-  'section-cta': 'galactos-mock-done.png',
+  'section-hero': 'galactos-mock-section-1-hero.png',
+  'section-case': 'galactos-mock-section-2-success.png',
+  'section-mechanism': 'galactos-mock-section-3-local-success.png',
   'section-verification': 'galactos-mock-section-4-done.png',
-  'section-proof': 'galactos-mock-show-proof.png',
+  'section-recognition': 'galactos-mock-section-6-recognition.png',
+  'section-deliverables': 'galactos-mock-section-7-reliability-diagnostic.png',
+  'section-method': 'galactos-section-8-approach.png',
+
 }
 
 const args = parseArgs(process.argv.slice(2))
@@ -63,8 +60,10 @@ const outPng = path.join(outDir, `${path.basename(preferred, '.png')}.side-by-si
 
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1 })
-const mockUrl = pathToFileURL(mockPath).href
-const shotUrl = pathToFileURL(shotPath).href
+// A page created by setContent cannot load local file URLs in Chromium.
+const pngUrl = file => 'data:image/png;base64,' + fs.readFileSync(file).toString('base64')
+const mockUrl = pngUrl(mockPath)
+const shotUrl = pngUrl(shotPath)
 await page.setContent(`<!doctype html>
 <meta charset="utf-8" />
 <title>${sectionId} compare</title>
@@ -79,7 +78,7 @@ await page.setContent(`<!doctype html>
   <figure><figcaption>mock: ${mockName}</figcaption><img src="${mockUrl}" alt="mock" /></figure>
   <figure><figcaption>shot: ${preferred}</figcaption><img src="${shotUrl}" alt="shot" /></figure>
 </div>`)
-await page.waitForLoadState('networkidle')
+await page.evaluate(() => Promise.all([...document.images].map(image => image.decode())))
 await page.screenshot({ path: outPng, fullPage: true })
 await browser.close()
 

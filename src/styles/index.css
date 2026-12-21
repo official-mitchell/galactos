@@ -763,13 +763,6 @@ body {
     text-align: center;
     margin-inline: auto;
   }
-  #section-hero h1 {
-    font-size: 32px !important;
-    line-height: 1.12 !important;
-    letter-spacing: -0.02em !important;
-    max-width: none !important;
-    margin-bottom: 14px !important;
-  }
   #section-hero .text-lede {
     font-size: 16px !important;
     max-width: none !important;

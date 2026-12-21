@@ -16,25 +16,18 @@
    2026-11-03: MAX-996 honors ?mode= and hides the preview bar when ?shot=1. setMode events stay in dev.
    2026-11-04: MAX-1006 marks main with data-anim so final and reduced captures share one settled state.
    2026-11-04: MAX-1013. Main is the skip-to-content target. */
-import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { SiteHeader } from './components/shell/SiteHeader';
 import { Hero } from './components/sections/Hero';
-import { CaseSection } from './components/sections/CaseSection';
-import { Mechanism } from './components/sections/Mechanism';
-import { NewStandard } from './components/sections/NewStandard';
-import { CrossDomain } from './components/sections/CrossDomain';
-import { DiagnosticArtifacts } from './components/sections/DiagnosticArtifacts';
-import { Recognition } from './components/sections/Recognition';
-import { Deliverables } from './components/sections/Deliverables';
-import { Method } from './components/sections/Method';
-import { Engagement } from './components/sections/Engagement';
+import { CaseStudy, Handoff, RecognitionGrid } from './components/sections/Investigation'
+import { Comparison, Practitioner, Explanation, SelfCheck, Walkthrough, EngagementPath } from './components/sections/Decision'
+import { trackContact, trackSectionView } from './analytics/track'
 import { FinalCta } from './components/sections/FinalCta';
 import { SiteFooter } from './components/shell/SiteFooter';
 import { LegalPage } from './components/LegalPage';
 import { MethodPage } from './components/MethodPage';
 import { StyleGuide } from './components/StyleGuide';
 
-const PageTrace = lazy(() => import('./components/shell/PageTrace').then((mod) => ({ default: mod.PageTrace })));
 
 type Page = 'landing' | 'styleguide';
 
@@ -82,7 +75,6 @@ export default function App({ initialPath = '/', hydrateLanding = false }: {
     typeof window !== 'undefined' ? getInitialPage() : 'landing'
   );
   const [showLab, setShowLab] = useState(false);
-  const [trace, setTrace] = useState(false);
   const [Lab, setLab] = useState<React.ComponentType | null>(null);
   const landingRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -92,13 +84,16 @@ export default function App({ initialPath = '/', hydrateLanding = false }: {
     const observer = new IntersectionObserver((entries) => {
       for (const { target, isIntersecting } of entries) {
         if (!isIntersecting) continue;
-        target.classList.add('v3-section-entered');
+        target.classList.add('entered');
+        if (target.id === 'section-deliverables') trackContact('deliverables_view')
+        const views = { 'section-mechanism':'s4_view','section-verification':'s5_view','section-recognition':'s6_view','section-deliverables':'s7_view','section-method':'s8_view','section-engagement':'s9_view' } as const
+        const view = views[target.id as keyof typeof views]
+        if (view) trackSectionView(view)
         observer.unobserve(target);
       }
     }, { threshold: 0.06 });
     for (const section of landing.querySelectorAll(':scope > section[id]')) {
-      // Initial viewport content has already painted; don't dim it on hydration.
-      if (section.getBoundingClientRect().top >= window.innerHeight) observer.observe(section);
+      observer.observe(section);
     }
     return () => observer.disconnect();
   }, [page]);
@@ -135,18 +130,6 @@ export default function App({ initialPath = '/', hydrateLanding = false }: {
     window.addEventListener('galactos:set-mode', onMode);
     return () => window.removeEventListener('galactos:set-mode', onMode);
   }, []);
-
-  useEffect(() => {
-    let cancel = false
-    const start = () => { if (!cancel) setTrace(true) }
-    const idle = window.requestIdleCallback?.(start, { timeout: 2000 })
-    const timer = idle == null ? window.setTimeout(start, 1) : 0
-    return () => {
-      cancel = true
-      if (idle != null) window.cancelIdleCallback?.(idle)
-      if (timer) window.clearTimeout(timer)
-    }
-  }, [])
 
   useEffect(() => {
     if (!showLab) return
@@ -205,20 +188,19 @@ export default function App({ initialPath = '/', hydrateLanding = false }: {
       ) : (
         /* Landing page with real site header */
         <div className="page-frame">
-          {trace ? <Suspense fallback={null}><PageTrace /></Suspense> : null}
           <SiteHeader isDark={isDark} onToggleMode={toggleMode} />
           <main ref={landingRef} id="content" data-anim="page">
             {Lab ? <Lab /> : null}
             <Hero />
-            <CaseSection />
-            <Mechanism />
-            <NewStandard staticReview />
-            <Recognition />
-            <CrossDomain omitRefund />
-            <Deliverables />
-            <Method />
-            <Engagement />
-            <DiagnosticArtifacts />
+            <CaseStudy />
+            <Handoff />
+            <RecognitionGrid />
+            <Explanation />
+            <Comparison />
+            <SelfCheck />
+            <Walkthrough />
+            <EngagementPath />
+            <Practitioner />
             <FinalCta />
           </main>
           <SiteFooter />

@@ -1,75 +1,85 @@
-/* 2026-12-16: Hero copy is centered above the diagram. CTAs and wording stay.
-   2026-12-16: MAX-1574 review. Larger headline and eyebrow. Side arrow stays. Jargon line stays off. */
-import { trackContact, trackEvent } from '../../analytics/track'
-import { homeCopy } from '../../content/copy'
-import { scrollTo, sectionHref, storySectionProps } from '../../content/sections'
-import { HeroDiagram } from '../diagram/HeroDiagram'
-import { SeamAnchor } from '../shell/SeamAnchor'
-import './Hero.css'
-
-const text = homeCopy.hero
-const headlineBreak = text.headline.indexOf(' before ')
-const headlineLines = headlineBreak === -1
-  ? [text.headline]
-  : [text.headline.slice(0, headlineBreak), text.headline.slice(headlineBreak + 1)]
-
+import {
+  ArrowDown,
+  ArrowRight,
+  CircleCheck,
+  Diamond,
+  ScanSearch,
+} from "lucide-react"
+import { trackContact, trackEvent } from "../../analytics/track"
+import { homeCopy } from "../../content/copy"
+import { storySectionProps } from "../../content/sections"
 
 export function Hero() {
   return (
     <section
       id="section-hero"
-      className="seam-host"
-      {...storySectionProps('section-hero')}
-      style={{ position: 'relative', display: 'flex', overflow: 'visible', paddingBottom: 64 }}
+      className="edition"
+      {...storySectionProps("section-hero")}
     >
-      <div className="container-editorial hero-grid">
-        <div className="hero-left">
-          <p className="text-label hero-eyebrow" style={{ marginBottom: 16 }}>
-            {text.eyebrow}
-          </p>
-          <h1 className="text-display-xl hero-heading">
-            {headlineLines.map((line, index) => (
-              <span className="hero-heading-line" key={line}>{index === 0 ? line : ` ${line}`}</span>
-            ))}
-          </h1>
-          <p className="text-lede hero-intro">
-            {text.lede}
-          </p>
-          <div className="hero-actions">
-            <a
-              href={sectionHref('workflow')}
-              data-scroll-target={sectionHref('workflow').slice(1)}
-              className="btn-primary"
-              onClick={(event) => {
-                event.preventDefault()
-                trackContact('hero_cta')
-                trackEvent({ name: 'nav_click', target: sectionHref('workflow').slice(1) })
-                scrollTo(sectionHref('workflow'))
-              }}
-            >
-              {text.primaryCta}
-            </a>
-            <a
-              href={sectionHref('deliverables')}
-              data-scroll-target={sectionHref('deliverables').slice(1)}
-              className="btn-tertiary"
-              onClick={(event) => {
-                event.preventDefault()
-                trackEvent({ name: 'nav_click', target: sectionHref('deliverables').slice(1) })
-                scrollTo(sectionHref('deliverables'))
-              }}
-              style={{ fontSize: 15, paddingLeft: 2, minHeight: 44 }}
-            >
-              {text.secondaryCta}
-              <svg className="hero-arrow" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-                <path d="M3 9h11M10 5l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </a>
+      <div className="spread opening">
+        <h1>
+          Your AI workflow <span>can say “done”</span> before the{" "}
+          <em>real work</em> is done.
+        </h1>
+        <p className="deck">
+          {homeCopy.hero.eyebrow}. {homeCopy.hero.lede}
+        </p>
+        <div className="choices">
+          <a
+            className="action"
+            href="#section-cta"
+            onClick={() => {
+              trackContact("hero_cta")
+              trackEvent({ name: "nav_click", target: "section-cta" })
+            }}
+          >
+            Describe your workflow <ArrowRight />
+          </a>
+          <a
+            className="action outline-action"
+            href="#section-deliverables"
+            onClick={() =>
+              trackEvent({ name: "nav_click", target: "section-deliverables" })
+            }
+          >
+            See what your team receives
+          </a>
+        </div>
+        <p>One workflow. A short fit conversation. No production changes.</p>
+        <div className="byline">
+          <span className="monogram">MO</span>
+          <div>
+            Run by Mitchell Opatowsky
+            <br />
+            <a href="#section-artifacts">About the practitioner</a>
           </div>
         </div>
-        <HeroDiagram />
+        <aside className="receipt panel">
+          <p>Cancel and refund · Illustrative case</p>
+          <h3>What the workflow says</h3>
+          <strong>
+            <CircleCheck className="confirmed" />
+            Done
+          </strong>
+          Every step reported success.
+          <div className="probe">
+            <span>
+              <ScanSearch /> Check billing record
+            </span>
+          </div>
+          <div className="discrepancy">
+            <h3>What billing shows</h3>
+            <strong>
+              <Diamond />
+              Still active
+            </strong>
+            The subscription is still active after the agreed cutoff.
+          </div>
+          <a href="#section-case">
+            See every step of this case <ArrowDown />
+          </a>
+        </aside>
       </div>
-      <SeamAnchor id="hero-s2" />
     </section>
   )
 }

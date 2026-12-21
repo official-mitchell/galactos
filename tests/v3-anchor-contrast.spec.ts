@@ -27,17 +27,17 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     test.setTimeout(60_000)
     await page.emulateMedia({ reducedMotion })
     await page.goto('/')
-    await page.locator('.s3-diagram[data-mode]').waitFor()
+    await page.locator('html[data-galactos-ready]').waitFor()
     await page.evaluate(() => document.fonts.ready)
     const header = page.locator('.page-frame > header')
     const hero = page.locator('#section-hero')
-    await expectLanding(page, hero.getByRole('link', { name: 'See what your engineers receive' }))
-    await expectLanding(page, hero.getByRole('link', { name: 'Walk me through the workflow' }))
+    await expectLanding(page, hero.getByRole('link', { name: 'See what your team receives' }))
+    await expectLanding(page, hero.getByRole('link', { name: 'Describe your workflow' }))
     const menu = header.getByRole('button', { name: 'Open menu' })
     if (!(await menu.isVisible())) {
-      await expectLanding(page, header.getByRole('link', { name: 'Walk Me Through the Workflow' }))
+      await expectLanding(page, header.getByRole('link', { name: 'Describe your workflow' }))
     }
-    for (const name of ['Deliverables', 'Method', 'Engagement']) {
+    for (const name of ['How it works', 'The Diagnostic', 'The Practitioner']) {
       const toggle = header.getByRole('button', { name: 'Open menu' })
       if (await toggle.isVisible()) await toggle.press('Enter')
       await expectLanding(page, header.getByRole('link', { name, exact: true }))
@@ -46,11 +46,11 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
   })
 }
 
-test('brand tag, Case badge and Artifacts note meet AA text contrast', async ({ page }) => {
+test('brand, case label and practitioner note meet AA text contrast', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/?motion=final')
-  await page.locator('.s3-diagram[data-mode]').waitFor()
-  for (const selector of ['.brand-tag', '.refund-record', '.art-observed']) {
+  await page.locator('html[data-galactos-ready]').waitFor()
+  for (const selector of ['.brand-lockup', '.receipt > p', '#section-artifacts p:last-of-type']) {
     const node = page.locator(selector)
     await expect(node).toBeVisible()
     const ratio = await node.evaluate((el) => {

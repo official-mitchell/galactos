@@ -11,7 +11,7 @@
    2026-11-03: single source of section anchors.
    2026-11-04: MAX-1011 readerQuestion and seam on each section. Owner read-through stays unsigned.
    2026-11-04: MAX-1013 nav labels resolve through navAnchors. */
-import { prefersReducedMotion } from '../motion/reduced'
+import { prefersReducedMotion } from '../motion/reduced.ts'
 
 export type SectionEntry = {
   number: string
@@ -32,7 +32,7 @@ export const bannedProductPagePatterns = [
   'pricing-card styling',
 ] as const
 
-/** Content Architecture v2. Trust is omitted until the owner supplies the lines. */
+/** v0.5 reading order. Preserve the original numbers for existing anchors. */
 export const sections: SectionEntry[] = [
   {
     number: '01',
@@ -48,16 +48,32 @@ export const sections: SectionEntry[] = [
     id: 'section-case',
     act: 'I',
     label: 'Refund case',
-    component: 'CaseSection',
+    component: 'CaseStudy',
     readerQuestion: 'Green steps do not prove the customer got what they asked for.',
     seam: 'pending is not failed',
+  },
+  {
+    number: '07',
+    id: 'section-deliverables',
+    act: 'II',
+    label: 'Deliverables',
+    component: 'Handoff',
+    readerQuestion: 'I know what we would get, and why we would not just write it ourselves.',
+  },
+  {
+    number: '05',
+    id: 'section-recognition',
+    act: 'II',
+    label: 'Recognition',
+    component: 'RecognitionGrid',
+    readerQuestion: 'At least one of these is us, or this is not for us.',
   },
   {
     number: '03',
     id: 'section-mechanism',
     act: 'I',
     label: 'Local vs terminal success',
-    component: 'Mechanism',
+    component: 'Explanation',
     readerQuestion: 'Why does this happen?',
     seam: "a different standard for 'done'",
   },
@@ -66,41 +82,24 @@ export const sections: SectionEntry[] = [
     id: 'section-verification',
     act: 'II',
     label: '"Done" has two meanings',
-    component: 'NewStandard',
+    component: 'Comparison',
     readerQuestion: 'What is the standard?',
     seam: 'signature line',
   },
   {
-    number: '05',
-    id: 'section-recognition',
-    act: 'II',
-    label: 'Recognition',
-    component: 'Recognition',
-    readerQuestion: 'At least one of these is us, or this is not for us.',
-  },
-  {
     number: '06',
     id: 'section-proof',
-    act: 'II',
-    label: 'Cross-domain',
-    component: 'CrossDomain',
-    readerQuestion: 'Is this only support?',
-    seam: 'does this apply to us?',
-  },
-  {
-    number: '07',
-    id: 'section-deliverables',
-    act: 'II',
-    label: 'Deliverables',
-    component: 'Deliverables',
-    readerQuestion: 'I know what we would get, and why we would not just write it ourselves.',
+    act: 'IV',
+    label: 'Self-check',
+    component: 'SelfCheck',
+    readerQuestion: 'How can I check five cases?',
   },
   {
     number: '09',
     id: 'section-method',
     act: 'III',
     label: 'Method',
-    component: 'Method',
+    component: 'Walkthrough',
     readerQuestion: 'Findings rest on evidence, and guesses are labeled as guesses.',
   },
   {
@@ -108,7 +107,7 @@ export const sections: SectionEntry[] = [
     id: 'section-engagement',
     act: 'IV',
     label: 'Engagement',
-    component: 'Engagement',
+    component: 'EngagementPath',
     readerQuestion: 'I can buy the diagnosis alone.',
     seam: 'scope box',
   },
@@ -116,9 +115,9 @@ export const sections: SectionEntry[] = [
     number: '10b',
     id: 'section-artifacts',
     act: 'IV',
-    label: 'Diagnostic artifacts',
-    component: 'DiagnosticArtifacts',
-    readerQuestion: 'What would a diagnostic record actually contain?',
+    label: 'Practitioner',
+    component: 'Practitioner',
+    readerQuestion: 'Who will do the work?',
   },
   {
     number: '12',
@@ -153,6 +152,7 @@ const NAV_SECTION_NUMBERS = {
   deliverables: '07',
   method: '09',
   engagement: '10',
+  practitioner: '10b',
   workflow: '12',
   hero: '01',
 } as const
@@ -169,6 +169,7 @@ export const navAnchors: Record<NavAnchorKey, SectionEntry> = {
   deliverables: sectionByNumber(NAV_SECTION_NUMBERS.deliverables),
   method: sectionByNumber(NAV_SECTION_NUMBERS.method),
   engagement: sectionByNumber(NAV_SECTION_NUMBERS.engagement),
+  practitioner: sectionByNumber(NAV_SECTION_NUMBERS.practitioner),
   workflow: sectionByNumber(NAV_SECTION_NUMBERS.workflow),
   hero: sectionByNumber(NAV_SECTION_NUMBERS.hero),
 }

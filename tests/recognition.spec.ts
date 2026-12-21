@@ -6,7 +6,7 @@ test('recognition shows six signals without a click', async ({ page }) => {
   await page.goto('/?motion=final#section-recognition')
   await page.waitForFunction(() => document.documentElement.dataset.galactosReady === 'true')
   const section = page.locator('#section-recognition')
-  await expect(section.getByRole('listitem')).toHaveCount(6)
+  await expect(section.getByRole('article')).toHaveCount(6)
   await expect(section.getByText("You probably don't need us if")).toHaveCount(0)
   await expect(section.locator('[data-meter-step]')).toHaveCount(0)
 })

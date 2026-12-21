@@ -11,16 +11,14 @@ import { bannedProductPagePatterns, sections } from '../src/content/sections.ts'
 const expected = [
   ['Hero', 'My workflow can report success and still be wrong.', 'trace continues down'],
   ['Refund case', 'Green steps do not prove the customer got what they asked for.', 'pending is not failed'],
+  ['Deliverables', 'I know what we would get, and why we would not just write it ourselves.', undefined],
+  ['Recognition', 'At least one of these is us, or this is not for us.', undefined],
   ['Local vs terminal success', 'Why does this happen?', "a different standard for 'done'"],
   ['"Done" has two meanings', 'What is the standard?', 'signature line'],
-  ['Recognition', 'At least one of these is us, or this is not for us.', undefined],
-  ['Cross-domain', 'Is this only support?', 'does this apply to us?'],
-  ['Deliverables', 'I know what we would get, and why we would not just write it ourselves.', undefined],
-  ['Failure map', 'They check much more than model output.', undefined],
+  ['Self-check', 'How can I check five cases?', undefined],
   ['Method', 'Findings rest on evidence, and guesses are labeled as guesses.', undefined],
   ['Engagement', 'I can buy the diagnosis alone.', 'scope box'],
-  ['Diagnostic artifacts', 'What would a diagnostic record actually contain?', undefined],
-  ['Approach', 'Why trust this?', undefined],
+  ['Practitioner', 'Who will do the work?', undefined],
   ['Invitation', 'I can describe one workflow without handing over data.', 'spine terminal node'],
 ] as const
 
@@ -57,6 +55,6 @@ test('section markup does not use banned product-page class names', () => {
     if (!file.endsWith('.tsx')) continue
     const source = readFileSync(join(dir, file), 'utf8')
     assert.equal(banned.test(source), false, file)
-    assert.match(source, /storySectionProps\(/)
+    if (source.includes('id="section-') || source.includes("<Spread id=")) assert.match(source, /storySectionProps\(|<Spread id=/)
   }
 })

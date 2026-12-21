@@ -31,13 +31,15 @@ test('canonical definition is identical in meta, Open Graph, JSON-LD, and the vi
 test('view-source of / contains the H1 and each section headline', () => {
   const phrases = [
     'Your AI workflow can say',
-    'A customer asked to cancel and get a refund. The subscription is still active.',
-    'When This Becomes a Galactos Problem',
-    'Plain files your engineers can read, compare, and keep.',
-    "Six ways a finished workflow isn't finished.",
-    'Follow the outcome.',
-    'We’ll audit one workflow and fix it if you choose.',
-    'Reliability Diagnostic Artifacts in Depth',
+    'A customer asked to cancel and get a refund.',
+    'Plain files your engineers can',
+    'When this is worth',
+    'Why didn’t we',
+    'Six ways a finished workflow isn’t finished',
+    'Try this on',
+    'Follow the',
+    'Investigate one workflow.',
+    'Who does the',
     "Have a workflow you don't completely trust?",
   ]
   const visible = home
@@ -47,7 +49,7 @@ test('view-source of / contains the H1 and each section headline', () => {
     .replace(/&quot;/g, '"')
     .replace(/&amp;/g, '&')
     .replace(/\s+/g, ' ')
-  assert.match(home, /<h1[\s\S]*?Your AI workflow can say/)
+  assert.match(home, /<h1[\s\S]*?Your AI workflow[\s\S]*?can say/)
   for (const phrase of phrases) assert.ok(visible.includes(phrase), phrase)
   assert.doesNotMatch(home, /id="section-credibility"/)
   assert.doesNotMatch(visible, /Done When Both Are True|These Do Not Prove It|Any one of these is reason to check/)

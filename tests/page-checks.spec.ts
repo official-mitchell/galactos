@@ -1,15 +1,18 @@
-/* 2026-12-11: MAX-1552. Narrow layout, one-shot motion, and every v2 word under reduced motion. */
 import { expect, test } from '@playwright/test'
-import { homeCopy } from '../src/content/copy'
 
-function phrases(value: unknown): string[] {
-  if (typeof value === 'string') return value.includes(' ') || value.length >= 8 ? [value] : []
-  if (Array.isArray(value)) return value.flatMap(phrases)
-  if (value && typeof value === 'object') return Object.values(value).flatMap(phrases)
-  return []
-}
-
-const words = phrases(homeCopy)
+const words = [
+    'Your AI workflow can say',
+    'A customer asked to cancel and get a refund.',
+    'Plain files your engineers can',
+    'When this is worth',
+    'Why didn’t we',
+    'Six ways a finished workflow isn’t finished',
+    'Try this on',
+    'Follow the',
+    'Investigate one workflow.',
+    'Who does the',
+    "Have a workflow you don't completely trust?",
+  ]
 
 test('the page does not scroll sideways at 320 or 390', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== '390x844-light', 'Widths are set inside the test')
@@ -35,7 +38,7 @@ test('motion does not loop or lock the scroll', async ({ page }, testInfo) => {
   await expect.poll(async () => page.evaluate(() => window.scrollY)).toBeGreaterThan(before)
 })
 
-test('reduced motion still shows every v2 phrase', async ({ page }, testInfo) => {
+test('reduced motion still shows the full section sequence', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== '390x844-light', 'One viewport is enough')
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')

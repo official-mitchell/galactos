@@ -12,18 +12,18 @@ test('hero copy and diagram stay readable at 390', async ({ page }) => {
 
   const headline = hero.locator('h1')
   const size = await headline.evaluate((el) => parseFloat(getComputedStyle(el).fontSize))
-  expect(size).toBeGreaterThanOrEqual(28)
-  expect(size).toBeLessThanOrEqual(34)
+  expect(size).toBeGreaterThanOrEqual(40)
+  expect(size).toBeLessThanOrEqual(46)
   await expect(headline).toBeVisible()
 
-  const cards = hero.locator('.hero-card')
-  await expect(cards).toHaveCount(5)
-  const columns = await hero.locator('.hero-diagram-grid').evaluate((el) => getComputedStyle(el).flexDirection)
-  expect(columns).toBe('column')
+  const cards = hero.locator('.receipt strong')
+  await expect(cards).toHaveCount(2)
+  const columns = await hero.locator('.opening').evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length)
+  expect(columns).toBe(1)
   for (const card of await cards.all()) {
     const clipped = await card.evaluate((el) => el.scrollWidth - el.clientWidth)
     expect(clipped).toBeLessThanOrEqual(1)
   }
-  await expect(hero.locator('.hero-card-highlight')).toHaveText(/Subscription still active/)
+  await expect(hero.locator('.receipt .discrepancy')).toHaveText(/Still active/)
   await expect(hero.locator('.hero-steps')).toBeHidden()
 })

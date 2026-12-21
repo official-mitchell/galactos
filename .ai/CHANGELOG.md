@@ -30,6 +30,7 @@ Format:
 ---
 
 ## 2026-12-20
+- [Codex] Rebuilt the homepage against the v0.5.0 Figma sequence with interactive cases, animated record checks, sample files, a printable self-check, practitioner and contact paths. Updated mobile and desktop coverage and fixed blank local mock comparisons.
 - [cursor] Phone method steps move one by one, the method reading names each station, engagement captions are shorter, artifact rows animate, and the footer wordmark drops the mark.
 - [cursor] Phone hero reveals each step with a thicker rail, warning marks on the failure lines, proof stages use line drawings, and the phone deliverables list stays one table.
 

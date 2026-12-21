@@ -19,9 +19,9 @@ interface SiteHeaderProps {
 }
 
 const NAV_LINKS: { label: string; key: NavAnchorKey }[] = [
-  { label: 'Deliverables', key: 'deliverables' },
-  { label: 'Method', key: 'method' },
-  { label: 'Engagement', key: 'engagement' },
+  { label: 'How it works', key: 'method' },
+  { label: 'The Diagnostic', key: 'engagement' },
+  { label: 'The Practitioner', key: 'practitioner' },
 ];
 const DESKTOP_NAV = '(min-width: 1024px)';
 
@@ -129,7 +129,7 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
         style={{
           fontFamily: 'var(--font-body)',
           fontWeight: 500,
-          fontSize: block ? 15 : 13,
+          fontSize: 16,
           color: 'var(--text-secondary)',
           textDecoration: 'none',
           padding: block ? '0 0' : '6px 16px',
@@ -152,7 +152,7 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
     <a
       href={workflowHref}
       data-scroll-target={workflowHref.slice(1)}
-      className="btn-secondary"
+      className="action"
       onClick={(event) => go(event, workflowHref)}
       onKeyDown={(event) => onAnchorKey(event, workflowHref)}
       style={{
@@ -164,7 +164,7 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
         justifyContent: 'center',
       }}
     >
-      Walk Me Through the Workflow
+      Describe your workflow
     </a>
   );
 
@@ -175,8 +175,8 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
         position: 'sticky',
         top: 0,
         zIndex: 200,
-        backgroundColor: 'var(--surface-base)',
-        borderBottom: `1px solid ${scrolled ? 'var(--border-strong)' : 'transparent'}`,
+        backgroundColor: 'var(--surface-raised)',
+        borderBottom: `1px solid ${scrolled ? 'var(--border-strong)' : 'var(--rule, transparent)'}`,
         transition: 'background-color 200ms ease, border-color 200ms ease',
       }}
     >
@@ -201,8 +201,10 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
           aria-label="Galactos — home"
         >
           <span className="brand-lockup">
-            Galactos
-            <span className="brand-tag"> | AI Workflow Reliability</span>
+            <svg width="42" height="40" viewBox="0 0 44 40" aria-hidden="true">
+              <text x="6" y="33" fill="currentColor" fontSize="36">G</text>
+              <ellipse cx="21" cy="21" rx="20" ry="5" transform="rotate(-19 21 21)" fill="none" stroke="var(--accent-info)"/>
+            </svg> Galactos
           </span>
         </a>
 
@@ -257,6 +259,7 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
           }}
         >
           {NAV_LINKS.map(({ label, key }) => renderLink(label, key, true))}
+          {cta(true)}
         </div>
       )}
 
@@ -281,7 +284,7 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
         .skip-link:focus {
           transform: none;
         }
-        .header-bar { min-height: 64px; }
+        .header-bar { min-height: 82px; }
         .menu-toggle {
           position: relative;
           width: 44px;

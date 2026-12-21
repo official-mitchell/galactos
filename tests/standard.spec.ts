@@ -6,6 +6,6 @@ test('method shows six steps without the archived research note', async ({ page 
   await page.goto('/?motion=final#section-method')
   await page.waitForFunction(() => document.documentElement.dataset.galactosReady === 'true')
   const section = page.locator('#section-method')
-  await expect(section.getByRole('listitem')).toHaveCount(6)
+  await expect(section.locator('.timeline button')).toHaveCount(6)
   await expect(section.locator('[data-evidence="E1"]')).toHaveCount(0)
 })

@@ -16,11 +16,11 @@ test('contact path sends five events and no form fields', async ({ page }, testI
   )
   await page.goto('/?shot=1')
 
-  await page.locator('#section-hero').getByRole('link', { name: 'Walk me through the workflow' }).click()
+  await page.locator('#section-hero').getByRole('link', { name: 'Describe your workflow' }).click()
   await page.locator('#section-deliverables').scrollIntoViewIfNeeded()
   await expect.poll(async () => page.evaluate(() => (window as unknown as { __contactEvents: { name: string }[] }).__contactEvents.map((event) => event.name))).toContain('deliverables_view')
 
-  await page.locator('#section-cta').getByRole('button', { name: 'Walk me through the workflow' }).click()
+  await page.locator('#section-cta').getByRole('button', { name: 'Describe your workflow' }).click()
   await page.locator('#f-name').focus()
   await page.locator('#f-email').fill('ada@example.com')
   await page.locator('#section-cta').getByRole('button', { name: 'Send' }).click()
@@ -61,7 +61,7 @@ test('a rejected send records form_failed', async ({ page }, testInfo) => {
     route.fulfill({ status: 500, contentType: 'application/json', body: '{"ok":false}' }),
   )
   await page.goto('/?shot=1')
-  await page.locator('#section-cta').getByRole('button', { name: 'Walk me through the workflow' }).click()
+  await page.locator('#section-cta').getByRole('button', { name: 'Describe your workflow' }).click()
   await page.locator('#f-email').fill('ada@example.com')
   await page.locator('#section-cta').getByRole('button', { name: 'Send' }).click()
   await expect.poll(() => names).toContain('form_failed')
