@@ -1,34 +1,35 @@
-import { expect, test } from "@playwright/test"
-
-test("practitioner disclosure precedes contact", async ({ page }) => {
-  await page.goto("/")
-  await expect(page.locator("#section-artifacts + #section-cta")).toBeVisible()
-  await expect(page.locator("#section-artifacts")).toContainText(
-    "Mitchell Opatowsky",
-  )
-})
-test("all six file previews link to real handoff files", async ({ page }) => {
-  await page.goto("/")
-  const files = page.locator("button.file-row")
-  await expect(files).toHaveCount(6)
-  for (const row of await files.all()) {
-    await row.click()
-    await expect(row).toHaveAttribute("aria-pressed", "true")
-    const link = page.locator(".sample a")
-    await expect(link).toHaveAttribute(
-      "href",
-      /^\/handoff\/cancel-and-refund\//,
-    )
-    const result = await page.request.get((await link.getAttribute("href"))!)
-    expect(result.ok()).toBe(true)
-    expect(await result.text()).not.toContain('id="root"')
-  }
-})
-test("hero actions route to conversation and sample outputs", async ({
+import { test, expect } from "@playwright/test"
+test("named practitioner precedes contact and hero has two direct paths", async ({
   page,
 }) => {
   await page.goto("/")
-  const actions = page.locator(".opening .action")
+  await expect(
+    page.locator("#section-practitioner + #section-cta"),
+  ).toBeVisible()
+  await expect(page.locator("#section-practitioner")).toContainText(
+    "Mitchell Opatowsky",
+  )
+  const actions = page.locator(".intro .action")
   await expect(actions.first()).toHaveAttribute("href", "#section-cta")
-  await expect(actions.last()).toHaveAttribute("href", "#section-deliverables")
+  await expect(actions.last()).toHaveAttribute(
+    "href",
+    "/method#section-artifacts",
+  )
+})
+test("the four exhibits and two sprint additions have six real sources", async ({
+  page,
+}) => {
+  await page.goto("/handoff/cancel-and-refund/")
+  await expect(page.locator("#section-artifacts .exhibit")).toHaveCount(4)
+  const links = page.locator("a[download]")
+  await expect(links).toHaveCount(6)
+  for (const link of await links.all()) {
+    const path = (await link.getAttribute("href"))!
+    expect(path).toMatch(/^\/handoff\/cancel-and-refund\//)
+    const response = await page.request.get(path)
+    expect(response.ok()).toBeTruthy()
+    const data = await response.text()
+    expect(data).toContain("C-184")
+    expect(data).not.toContain('id="root"')
+  }
 })

@@ -1,13 +1,13 @@
-# Evidence map
+# C-184 • Illustrative evidence map
 
-Illustrative. Not a client file.
+All times use the local billing clock. Join ticket C-184 to its subscription, payment and cancellation job references. Confirm the account and effective policy before relying on those joins.
 
-| Step | Reported | Record that would prove it | This case |
-| --- | --- | --- | --- |
-| Request read | Cancel and refund | The stored request | Confirmed |
-| Policy check | Eligible | The policy version that applied | Confirmed |
-| Refund call | HTTP 200 | billing.refund.status == succeeded | Pending |
-| Cancel call | Accepted | billing.subscription.status == canceled | Failed |
-| Help desk | Ticket resolved | The billing states above | Wrong |
+| Reported event | Independent check at 10:05 | Interpretation |
+| --- | --- | --- |
+| 09:00 cancellation and refund requested | Applicable terms | Renewal off by 10:00. Settlement within three business days. |
+| 09:02 refund accepted | Payment Ledger shows pending | Still within the window. Recheck at settlement. |
+| 09:02 cancellation enqueued | Subscription Record shows active with renewal enabled through 10:05 | No timely renewal stop recorded. |
+| Same job | Billing Schedule still includes the next charge | Exposure to renewal. No proof of a charge. |
+| 09:03 support closed the ticket | Ticket history confirms closure | Local support action only. |
 
-HTTP 200, the agent's last message, and a closed ticket are not proof.
+Missing evidence includes worker disposition, commit history and source revision. Compare them before attributing the failure.

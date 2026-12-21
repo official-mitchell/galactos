@@ -39,12 +39,29 @@ async function withSsr<T>(ctxServer: ViteDevServer | undefined, run: (server: Vi
 function prerender(): Plugin {
   return {
     name: 'galactos-prerender',
+    configurePreviewServer(server) {
+      // Serve the correct prerender before Vite falls back to the application shell.
+      server.middlewares.use((req, _res, next) => {
+        req.url = req.url?.replace(/^\/(method|privacy|terms)(?=\?|$)/, '/$1/index.html')
+        next()
+      })
+    },
+    configureServer(server) {
+      // Vite's SPA fallback doesn't resolve directory indexes in public/ during development.
+      server.middlewares.use((req, res, next) => {
+        if (/^\/handoff\/cancel-and-refund\/?$/.test(req.url?.split('?')[0] ?? '')) {
+          res.writeHead(302, { Location: '/method#section-artifacts' }).end()
+          return
+        }
+        next()
+      })
+    },
     async transformIndexHtml(html, ctx) {
       if (process.env.GALACTOS_PRERENDER === '1') return html
       return withSsr(ctx.server, async (server) => {
         const mod = await server.ssrLoadModule('/src/content/seo.ts') as { headTags: (pathname: string) => string }
         const app = await server.ssrLoadModule('/src/entry-ssr.tsx') as { render: (pathname?: string) => string }
-        const requestPath = ctx.path.replace(/\/$/, '') || '/'
+        const requestPath = (ctx.originalUrl ?? ctx.path).split('?')[0].replace(/\/$/, '') || '/'
         const pathname = requestPath === '/privacy' || requestPath === '/terms' || requestPath === '/method' ? requestPath : '/'
         return applyDocument(html, { render: app.render, headTags: mod.headTags }, pathname)
       })

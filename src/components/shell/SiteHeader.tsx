@@ -10,18 +10,19 @@
    2026-11-04: Text lockup, icon theme buttons, no pause control, Audit Your Workflow. */
 import React, { useEffect, useRef, useState } from 'react';
 import { trackEvent } from '../../analytics/track';
-import { sectionHref, scrollTo, type NavAnchorKey } from '../../content/sections';
+import { BrandMark } from './BrandMark';
 import { ModeToggle } from './ModeToggle';
 
 interface SiteHeaderProps {
   isDark: boolean;
+  page?: 'home' | 'method' | 'legal';
   onToggleMode: () => void;
 }
 
-const NAV_LINKS: { label: string; key: NavAnchorKey }[] = [
-  { label: 'How it works', key: 'method' },
-  { label: 'The Diagnostic', key: 'engagement' },
-  { label: 'The Practitioner', key: 'practitioner' },
+const NAV_LINKS = [
+  { label: 'How It Works', href: '/method' },
+  { label: 'Sample Handoff', href: '/method#section-artifacts' },
+  { label: 'The Diagnostic', href: '/#section-engagement' },
 ];
 const DESKTOP_NAV = '(min-width: 1024px)';
 
@@ -31,13 +32,11 @@ function focusableIn(root: HTMLElement): HTMLElement[] {
   ).filter((el) => el.getAttribute('aria-hidden') !== 'true' && el.getClientRects().length > 0);
 }
 
-export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
+export function SiteHeader({ isDark, onToggleMode, page = 'home' }: SiteHeaderProps) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
-  const workflowHref = sectionHref('workflow');
-  const heroHref = sectionHref('hero');
-
+  const workflowHref = page === 'legal' ? '/#section-cta' : '#section-cta';
   useEffect(() => {
     const handler = () => setScrolled(window.scrollY > 8);
     handler();
@@ -101,60 +100,22 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
     };
   }, [menuOpen]);
 
-  function go(event: React.SyntheticEvent, href: string) {
-    const id = href.slice(1);
-    trackEvent({ name: 'nav_click', target: id });
-    if (!document.getElementById(id)) {
-      window.location.assign(`/${href}`);
-      return;
-    }
-    event.preventDefault();
-    scrollTo(href);
-    setMenuOpen(false);
+  function go(href: string) {
+    trackEvent({name:'nav_click',target:href.split('#').pop()!})
+    setMenuOpen(false)
   }
-
-  function onAnchorKey(event: React.KeyboardEvent<HTMLAnchorElement>, href: string) {
-    if (event.key === 'Enter') go(event, href);
-  }
-
-  function renderLink(label: string, key: NavAnchorKey, block: boolean) {
-    const href = sectionHref(key);
-    return (
-      <a
-        key={label}
-        href={href}
-        data-scroll-target={href.slice(1)}
-        onClick={(event) => go(event, href)}
-        onKeyDown={(event) => onAnchorKey(event, href)}
-        style={{
-          fontFamily: 'var(--font-body)',
-          fontWeight: 500,
-          fontSize: 16,
-          color: 'var(--text-secondary)',
-          textDecoration: 'none',
-          padding: block ? '0 0' : '6px 16px',
-          letterSpacing: '0.01em',
-          transition: 'color 150ms ease',
-          minHeight: 44,
-          display: block ? 'flex' : 'inline-flex',
-          alignItems: 'center',
-          justifyContent: block ? 'space-between' : undefined,
-        }}
-        onMouseEnter={(event) => (event.currentTarget.style.color = 'var(--text-primary)')}
-        onMouseLeave={(event) => (event.currentTarget.style.color = 'var(--text-secondary)')}
-      >
-        {label}
-      </a>
-    );
+  function renderLink(label: string, path: string, block: boolean) {
+    const current = page === 'home' ? '/' : page === 'method' ? '/method' : null
+    const href = current && path.startsWith(current + '#') ? path.slice(current.length) : path
+    return <a key={label} href={href} className={block?'menu-item':'nav-item'} onClick={()=>go(href)}>{label}</a>
   }
 
   const cta = (fullWidth: boolean) => (
     <a
       href={workflowHref}
-      data-scroll-target={workflowHref.slice(1)}
+      data-scroll-target={page === 'legal' ? undefined : 'section-cta'}
       className="action"
-      onClick={(event) => go(event, workflowHref)}
-      onKeyDown={(event) => onAnchorKey(event, workflowHref)}
+      onClick={() => go(workflowHref)}
       style={{
         fontSize: fullWidth ? 14 : 13,
         padding: fullWidth ? '10px 16px' : '10px 20px',
@@ -164,7 +125,7 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
         justifyContent: 'center',
       }}
     >
-      Describe your workflow
+      Describe Your Workflow
     </a>
   );
 
@@ -175,8 +136,8 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
         position: 'sticky',
         top: 0,
         zIndex: 200,
-        backgroundColor: 'var(--surface-raised)',
-        borderBottom: `1px solid ${scrolled ? 'var(--border-strong)' : 'var(--rule, transparent)'}`,
+        backgroundColor: 'var(--surface-base)',
+        borderBottom: `1px solid ${scrolled ? 'color-mix(in srgb, var(--ink) 30%, transparent)' : 'var(--border-default)'}`,
         transition: 'background-color 200ms ease, border-color 200ms ease',
       }}
     >
@@ -193,19 +154,9 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
         }}
       >
         <a
-          href={heroHref}
-          data-scroll-target={heroHref.slice(1)}
-          onClick={(event) => go(event, heroHref)}
-          onKeyDown={(event) => onAnchorKey(event, heroHref)}
-          style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 0, minHeight: 44 }}
-          aria-label="Galactos — home"
-        >
-          <span className="brand-lockup">
-            <svg width="42" height="40" viewBox="0 0 44 40" aria-hidden="true">
-              <text x="6" y="33" fill="currentColor" fontSize="36">G</text>
-              <ellipse cx="21" cy="21" rx="20" ry="5" transform="rotate(-19 21 21)" fill="none" stroke="var(--accent-info)"/>
-            </svg> Galactos
-          </span>
+          href="/" className="identity" aria-label="Galactos — home"
+          onClick={()=>go('/')}>
+          <BrandMark height={33}/>Galactos
         </a>
 
         <nav
@@ -213,7 +164,7 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
           aria-label="Site navigation"
           className="desktop-nav"
         >
-          {NAV_LINKS.map(({ label, key }) => renderLink(label, key, false))}
+          {NAV_LINKS.map(({ label, href }) => renderLink(label, href, false))}
 
           <div style={{ width: 1, height: 20, backgroundColor: 'var(--border-default)', margin: '0 16px' }} />
 
@@ -258,7 +209,7 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
             zIndex: 300,
           }}
         >
-          {NAV_LINKS.map(({ label, key }) => renderLink(label, key, true))}
+          {NAV_LINKS.map(({ label, href }) => renderLink(label, href, true))}
           {cta(true)}
         </div>
       )}
@@ -284,7 +235,7 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
         .skip-link:focus {
           transform: none;
         }
-        .header-bar { min-height: 82px; }
+        .header-bar { min-height: 76px; }
         .menu-toggle {
           position: relative;
           width: 44px;
@@ -326,22 +277,6 @@ export function SiteHeader({ isDark, onToggleMode }: SiteHeaderProps) {
         }
         #site-menu a:hover, #site-menu a:focus-visible {
           background: color-mix(in srgb, var(--text-primary) 6%, transparent);
-        }
-        .brand-lockup {
-          font-family: var(--font-display);
-          font-weight: 700;
-          font-size: 18px;
-          color: var(--text-primary);
-          letter-spacing: -0.015em;
-          line-height: 1;
-          white-space: nowrap;
-        }
-        .brand-tag {
-          color: color-mix(in srgb, var(--accent-info-text) 76%, var(--text-primary));
-          font-weight: 500;
-        }
-        @media (max-width: 767px) {
-          .brand-tag { display: none; }
         }
         @media ${DESKTOP_NAV} {
           .desktop-nav { display: flex !important; }

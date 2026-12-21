@@ -1,419 +1,284 @@
-import { useEffect, useState } from "react"
 import {
-  Bot,
-  Plug,
-  Database,
-  MessagesSquare,
-  ScanSearch,
-  FileCheck,
-  PenLine,
-  Printer,
   ArrowRight,
-  ArrowLeft,
-  Play,
-  Pause,
-  LockKeyhole,
-  CodeXml,
+  ArrowUpRight,
   Check,
-  Diamond,
-  Users,
-  Eye,
-  Repeat2,
-  Clock,
-  Scale,
+  Clock3,
+  CircleHelp,
+  TriangleAlert,
+  ListChecks,
+  FileCheck,
+  Map,
+  FolderOpen,
+  FileSearch,
+  CodeXml,
+  SlidersHorizontal,
 } from "lucide-react"
 import { Spread } from "./Investigation"
-import { homeCopy } from "../../content/copy"
-import { trackMethodReplay } from "../../analytics/track"
+import { useSequence } from "../../motion/useSequence"
 
+const clock = [700, 950, 1100, 900, 0]
 export function Explanation() {
+  const { step, ref, control } = useSequence(clock)
   return (
-    <Spread id="mechanism">
-      <h2>
-        Why didn’t we <em>see this?</em>
-      </h2>
-      <p className="deck">
-        Each team can be right about its part. The gap appears when nobody
-        follows a request across the whole workflow.
-      </p>
-      <div className="panel blue">
-        <h4>
-          <ScanSearch /> One request, across all the records
-        </h4>
-        <div className="chain">
-          <div>
-            <Bot /> Model team<p>Intent correct</p>
-          </div>
-          <div>
-            <MessagesSquare /> Support<p>Ticket closed</p>
-          </div>
-          <div>
-            <Database /> Payments<p>Refund queued</p>
-          </div>
-          <div>
-            <Users /> Customer<p>Still subscribed</p>
-          </div>
-        </div>
-        <p>
-          We connect those records using the same case ID and timing. Your team
-          keeps ownership of each system.
-        </p>
-      </div>
-      <div className="between">
+    <Spread id="mechanism" ink>
+      <div className="split">
         <div>
-          <h3>When an outside answer helps</h3>Before a rollout, a customer
-          review, or a board meeting, you need a finding others can check. If
-          your own team can follow the records, start there.
+          <p className="kicker">One Request Across All Records</p>
+          <h2>
+            Gaps appear when nobody follows a request across the{" "}
+            <em>whole workflow</em>.
+          </h2>
+          <p>
+            Pick a ticket marked resolved. Which record would tell you whether
+            the customer got what they asked for?
+          </p>
+          <p>
+            The billing schedule shows whether the next charge is still due. The
+            support dashboard only shows who closed the ticket.
+          </p>
         </div>
-        <a href="#section-proof">Run the self-check ↓</a>
+        <div className="axis" ref={ref}>
+          <div className="pair">
+            <span className="kicker">C-184 · Shared Timeline</span>
+            {control}
+          </div>
+          <div className="timeband">
+            <i />
+            <span>09:03</span>
+            <span>57 minutes</span>
+            <span>10:00</span>
+          </div>
+          {[
+            ["Payments", "Was the refund accepted?", "09:02 · Accepted"],
+            ["Support", "Was the ticket closed?", "09:03 · Closed"],
+            ["Billing", "Did renewal stop by 10:00?", "10:05 · Still On"],
+          ].map(([team, q, event], i) => (
+            <div key={team} className="lane">
+              <div>
+                <strong>{team}</strong>
+                <p>{q}</p>
+              </div>
+              <span data-shown={step > i}>{event}</span>
+            </div>
+          ))}
+          <p data-shown={step === 4}>
+            By the time the cutoff passed, the ticket had been closed for{" "}
+            <strong>57 minutes</strong>.
+          </p>
+        </div>
       </div>
     </Spread>
   )
 }
+const verifyTimes = [650, 750, 800, 1100, 1000, 1000, 0]
 export function Comparison() {
+  const { ref, step, control } = useSequence(verifyTimes)
   return (
     <Spread id="verification">
-      <h2>
-        “Done” has <em>two meanings.</em>
-      </h2>
-      <p className="deck">
-        Both start from the same reported steps. Only one tests the records that
-        decide the outcome.
-      </p>
-      <div className="panel exhibit">
-        <div className="chain">
-          <div>
-            <Bot /> Model responded
-          </div>
-          <div>
-            <Plug /> API accepted
-          </div>
-          <div>
-            <Database /> Job finished
-          </div>
-          <div>
-            <MessagesSquare /> Case closed
-          </div>
+      <div className="pair">
+        <h2>
+          “Done” has <em>two meanings</em>.
+        </h2>
+        {control}
+      </div>
+      <div ref={ref} className="track-pair">
+        <div className="track">
+          <h3>Reported</h3>
+          {[
+            "Request Read",
+            "Refund Accepted",
+            "Job Queued",
+            "Ticket Closed",
+          ].map((name, i) => (
+            <div className={step > i ? "reached" : ""} key={name}>
+              <span>{step > i && <Check />}</span>
+              {name}
+            </div>
+          ))}
         </div>
-        <div className="connector">Where the workflow’s own evidence ends</div>
-        <div className="pair">
-          <div className="panel">
-            <h3>Reported completion</h3>The workflow reached its last step.
-            Reading its own report again gives the same answer.
-            <h4>
-              <Check className="confirmed" /> The workflow says “done”
-            </h4>
+        <div className="track crosscheck">
+          <h3>Independent Check</h3>
+          <div data-shown={step >= 5}>
+            <span>10:00</span>Required by Cutoff
           </div>
-          <div className="panel blue">
-            <h3>Independent outcome check</h3>Read every required condition in
-            its authoritative record. Keep missing evidence open.
-            <h4>
-              <Diamond /> Mismatch means incomplete
-            </h4>
-            <h4>
-              <ScanSearch /> All conditions verified means complete
-            </h4>
+          <div data-shown={step >= 5}>
+            <span>Off</span>Expected Renewal
+          </div>
+          <div data-shown={step >= 6}>
+            <span>On</span>Observed at 10:05
+          </div>
+          <div data-shown={step >= 6}>
+            <span>
+              <TriangleAlert />
+            </span>
+            Incomplete
           </div>
         </div>
       </div>
-      <h3>Six ways a finished workflow isn’t finished</h3>
-      <div className="trio">
-        {([
-          [Users, "Definition", "What counts as done?"],
-          [Scale, "Judgment", "Did it decide correctly?"],
-          [Clock, "Follow-through", "Did it hold after the deadline?"],
-          [LockKeyhole, "Authority", "Was the action allowed?"],
-          [Repeat2, "Execution", "Did it happen once?"],
-          [Eye, "Change and visibility", "Can we still prove it?"],
-        ] as const).map(([Icon, title, q]) => (
-          <div className="rule" key={title}>
-            <Icon /> <b>{title}</b>
-            <p>{q}</p>
-          </div>
-        ))}
-      </div>
-    </Spread>
-  )
-}
-
-export function SelfCheck() {
-  const [open, set] = useState(false)
-  return (
-    <Spread id="proof">
-      <h2>
-        Try this on <em>five cases.</em>
-      </h2>
-      <p className="deck">
-        A spot check you can run with your own records. Keep all case data
-        inside your team.
-      </p>
-      <div className="chain">
-        <div>
-          <FileCheck /> 1 · Pick five recent cases
-          <p>Choose requests the workflow marked done.</p>
-        </div>
-        <div>
-          <PenLine /> 2 · Define completion
-          <p>Write down the conditions, proof source and deadline.</p>
-        </div>
-        <div>
-          <Database /> 3 · Check the record
-          <p>Read the actual state for each case at the agreed time.</p>
-        </div>
-      </div>
-      <p>
-        Five cases can expose a gap. They can’t establish a reliability rate.
-      </p>
-      <div className="choices">
-        <button
-          className="action outline-action"
-          aria-expanded={open}
-          onClick={() => set(!open)}
-        >
-          <FileCheck />
-          {open ? "Close" : "Open"} the worksheet
-        </button>
-        <button
-          className="action outline-action"
-          onClick={() => window.print()}
-        >
-          <Printer /> Print worksheet
-        </button>
-      </div>
-      <div className="worksheet panel" data-open={open}>
-        <h3>Five-case worksheet</h3>
+      <div className="outcomes">
         <p>
-          For each case, mark confirmed, pending, contradicted or unknown.
-          Investigate any contradictions or missing evidence before expanding.
-          Use anonymous labels only. Entries stay in this tab and clear on
-          reload.
+          <strong>
+            <Clock3 /> Pending
+          </strong>
+          The refund still has time to settle.
         </p>
-        {[1, 2, 3, 4, 5].map((i) => (
-          <div className="rule" key={i}>
-            <b>Case {i}</b>
-            {[
-              "Required outcome and deadline",
-              "Record checked and actual state",
-              "Verdict and next action",
-            ].map((label) => (
-              <label key={label}>
-                {label}
-                <input aria-label={`Case ${i} · ${label}`} autoComplete="off" />
-              </label>
-            ))}
-          </div>
-        ))}
+        <p>
+          <strong>
+            <CircleHelp /> Unknown
+          </strong>
+          A ledger outage would leave settlement unconfirmed.
+        </p>
+        <p>
+          <strong className="source">
+            <i className="terminal" /> Verified Complete
+          </strong>
+          Renewal off by cutoff and refund settled within the window.
+        </p>
       </div>
+      <h3 className="signature">
+        Verification begins where <em>local success ends</em>.
+      </h3>
     </Spread>
   )
 }
-
-const observations = [
-  [
-    "Completion contract",
-    "Cancel by the cutoff. Settle the refund within the agreed window.",
-    "Both conditions required",
-  ],
-  [
-    "Execution trace",
-    "The model interpreted the request. The API accepted it. The queue ran and the ticket closed.",
-    "Four steps reported success",
-  ],
-  [
-    "Evidence map",
-    "Billing still shows an active plan after the cutoff. The ledger shows a pending refund inside its window.",
-    "Still active",
-  ],
-  [
-    "Findings",
-    "The ticket closed when the job finished, before anyone checked the billing record.",
-    "Closure preceded verification",
-  ],
-  [
-    "Cause check",
-    "Replay with a delayed billing update. Check whether closure depends on the job status alone.",
-    "Hypothesis awaiting a test",
-  ],
-  [
-    "Test plan",
-    "Block closure until billing confirms cancellation and the ledger shows settlement. Test delays, retries and missing evidence.",
-    "Retest before rollout",
-  ],
-]
 export function Walkthrough() {
-  const [step, set] = useState(0)
-  const [playing, play] = useState(false)
-  const [paused, pause] = useState(false)
-  useEffect(() => {
-    if (!playing) return
-    const timer = setTimeout(() => {
-      if (step === 5) play(false)
-      else set(step + 1)
-    }, 5200)
-    return () => clearTimeout(timer)
-  }, [playing, step])
-  function choose(i: number) {
-    play(false)
-    pause(false)
-    set(i)
-  }
-  const [title, question] = homeCopy.method.steps[step]
-  const [file, description, result] = observations[step]
   return (
     <Spread id="method" ink>
-      <h2>
-        Follow the <em>outcome.</em>
-      </h2>
-      <p className="deck">
-        Six steps on one illustrative case. Each adds evidence to the same
-        record.
-      </p>
-      <div className="timeline">
-        {homeCopy.method.steps.map(([name], i) => (
-          <button
-            key={name}
-            aria-pressed={step === i}
-            onClick={() => choose(i)}
-          >
-            <span>{i + 1}</span>
-            {name}
-          </button>
-        ))}
-      </div>
-      <div className="viewer" aria-live="polite">
-        <div key={step}>
-          <h3>
-            {step + 1} · {title}
-          </h3>
-          <p>{question}</p>
-          <div>
-            <FileCheck /> {file}
-            <p>{description}</p>
-          </div>
-          <div>
-            <ScanSearch /> {result}
-          </div>
+      <div className="split">
+        <h2>
+          Follow <em>the outcome</em>.
+        </h2>
+        <div>
+          <p>
+            Was it safe to tell the customer their subscription was canceled?
+            Trace C-184 from a support promise to a proposed repair, then
+            inspect the evidence yourself.
+          </p>
+          <a className="text-link" href="/method">
+            Explore How It Works <ArrowUpRight />
+          </a>
         </div>
-      </div>
-      <div className="choices">
-        <button disabled={!step} onClick={() => choose(step - 1)}>
-          <ArrowLeft /> Previous
-        </button>
-        <button disabled={step === 5} onClick={() => choose(step + 1)}>
-          Next <ArrowRight />
-        </button>
-        <button
-          onClick={() => {
-            if (!playing && !paused) {
-              set(0)
-              trackMethodReplay()
-            }
-            pause(playing)
-            play(!playing)
-          }}
-        >
-          {playing ? (
-            <>
-              <Pause /> Pause
-            </>
-          ) : (
-            <>
-              <Play /> {paused ? "Resume" : "Play all six"}
-            </>
-          )}
-        </button>
-        <a href="/method">Read the method →</a>
       </div>
     </Spread>
   )
 }
-
+const offers = [
+  {
+    label: "Paid Investigation",
+    name: "Reliability Diagnostic",
+    question: "Where did the outcome diverge?",
+    items: [
+      [
+        FileCheck,
+        "Completion Contract",
+        "Required states, deadlines and exceptions.",
+      ],
+      [Map, "Evidence Map", "Events linked to authoritative records."],
+      [
+        FileSearch,
+        "Findings",
+        "Discrepancies, confirmed causes and proposed repairs.",
+      ],
+      [ListChecks, "Test Plan", "Starter cases for evaluating a repair."],
+    ],
+    limit: "Authorized read-only access. No production writes.",
+  },
+  {
+    label: "Optional Implementation",
+    name: "Fix-It Sprint",
+    question: "How do we close the gap and keep it closed?",
+    items: [
+      [
+        SlidersHorizontal,
+        "Working Control",
+        "An agreed safeguard at the point where your system acts.",
+      ],
+      [CodeXml, "Runnable Tests", "Repeatable checks for the agreed repair."],
+      [
+        FolderOpen,
+        "Engineering Handoff",
+        "Changes, test instructions and ownership.",
+      ],
+    ],
+    limit: "Separately authorized. Your engineers review and merge.",
+  },
+] as const
 export function EngagementPath() {
   return (
     <Spread id="engagement">
-      <h2>
-        Investigate one workflow. Repair it <em>if you choose.</em>
-      </h2>
-      <div className="panel exhibit">
-        <div className="chain">
-          <div>
-            <MessagesSquare /> Fit conversation
-            <p>Which outcome matters? What can you inspect?</p>
-          </div>
-          <div>
-            <PenLine /> Written scope
-            <p>
-              Agree on fees, timing, access and data handling before work
-              starts.
-            </p>
-          </div>
-          <div className="blue">
-            <ScanSearch /> Reliability Diagnostic
-            <p>
-              Get a completion contract, evidence map, findings and starter test
-              plan. No production changes.
-            </p>
-          </div>
-        </div>
-        <div className="connector">Your decision after the diagnostic</div>
-        <div className="trio">
-          <div className="panel">
-            <h4>
-              <Check /> Conclude
-            </h4>
-            A review may find no material gap in the cases examined. Missing
-            evidence stays unverified.
-          </div>
-          <div className="panel">
-            <h4>
-              <Users /> Repair in-house
-            </h4>
-            Your team uses the findings and test plan to make and verify its
-            changes.
-          </div>
-          <div className="panel">
-            <h4>
-              <CodeXml /> Optional Fix-It Sprint
-            </h4>
-            Separately authorize a working control, runnable tests and handoff.
-            Your team reviews and merges.
-          </div>
-        </div>
-      </div>
-      <div className="choices">
-        <a className="action" href="#section-cta">
-          Discuss a workflow <ArrowRight />
-        </a>
+      <div className="offer-title">
+        <h2>
+          We’ll audit one workflow <br />
+          and fix it <em>if you choose</em>.
+        </h2>
         <p>
-          Security audits, ongoing monitoring and certification are outside
-          scope.
+          Start with a fit conversation about one live workflow, its owner and
+          the records you can share. Before paid work, agree in writing on fees,
+          timing, access, exclusions and the decision you need to make.
         </p>
+      </div>
+      <div className="offers">
+        {offers.map(({ name, label, question, items, limit }) => (
+          <article key={name}>
+            <div className="kicker">{label}</div>
+            <h3>{name}</h3>
+            <p>{question}</p>
+            <div className="offer-items">
+              {items.map(([Icon, title, desc]) => (
+                <div key={title}>
+                  <Icon />
+                  <strong>{title}</strong>
+                  <p>{desc}</p>
+                </div>
+              ))}
+            </div>
+            <strong className="boundary">{limit}</strong>
+          </article>
+        ))}
+      </div>
+      <div className="decision">
+        <h3>After Diagnosis</h3>
+        <p>
+          Keep the files and stop, assign a repair internally, or commission a
+          sprint. If you can already trace the discrepancy and test the repair,
+          start there.
+        </p>
+        <a className="text-link" href="/method#scope">
+          Review the Scope <ArrowUpRight />
+        </a>
       </div>
     </Spread>
   )
 }
 export function Practitioner() {
   return (
-    <Spread id="artifacts">
-      <div className="byline">
-        <span className="monogram">MO</span>
+    <Spread id="practitioner">
+      <div className="split">
         <div>
-          <h2>
-            Who does the <em>work.</em>
-          </h2>
-          <h3>Mitchell Opatowsky</h3>
-          <p>Founder and principal practitioner</p>
+          <p className="kicker">Founder &amp; Principal Practitioner</p>
+          <h2>Mitchell Opatowsky</h2>
           <p>
-            Mitchell runs each diagnostic personally. He agrees the scope with
-            you, reads the evidence with your engineers and handles any
-            implementation you separately authorize.
+            Mitchell leads the diagnostic personally. He works with the people
+            responsible for the customer promise, then traces individual
+            requests with your engineers to separate what the records establish
+            from what still needs testing.
           </p>
-          <p>
-            Examples on this page are illustrative. They describe no client
-            results.
-          </p>
-          <a href="mailto:hello@galactos.io">Email Mitchell →</a>
+          <a href="mailto:hello@galactos.io" className="text-link">
+            Email Mitchell <ArrowRight />
+          </a>
         </div>
+        <aside className="margin-note">
+          <p className="kicker">An Investigation Note · C-184</p>
+          <h3>“Accepted” is a dangerous place to retry.</h3>
+          <p>
+            Missing confirmation could mean the refund succeeded and the
+            response was lost. Read the ledger against the original payment
+            before retrying. Reuse the request key to prevent a second credit.
+          </p>
+          <a className="text-link" href="/method#repair">
+            Inspect the Illustrative Test Plan <ArrowUpRight />
+          </a>
+        </aside>
       </div>
     </Spread>
   )

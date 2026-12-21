@@ -2,16 +2,15 @@ import { expect, test } from '@playwright/test'
 
 const words = [
     'Your AI workflow can say',
-    'A customer asked to cancel and get a refund.',
+    'Every component can report success',
     'Plain files your engineers can',
-    'When this is worth',
-    'Why didn’t we',
-    'Six ways a finished workflow isn’t finished',
-    'Try this on',
+    'When Your Workflow Is',
+    'Gaps appear when nobody follows',
+    'two meanings',
     'Follow the',
-    'Investigate one workflow.',
-    'Who does the',
-    "Have a workflow you don't completely trust?",
+    'We’ll audit one workflow',
+    'Mitchell Opatowsky',
+    'Have a workflow you don’t completely trust?',
   ]
 
 test('the page does not scroll sideways at 320 or 390', async ({ page }, testInfo) => {

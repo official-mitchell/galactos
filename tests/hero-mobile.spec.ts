@@ -16,14 +16,14 @@ test('hero copy and diagram stay readable at 390', async ({ page }) => {
   expect(size).toBeLessThanOrEqual(46)
   await expect(headline).toBeVisible()
 
-  const cards = hero.locator('.receipt strong')
-  await expect(cards).toHaveCount(2)
-  const columns = await hero.locator('.opening').evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length)
+  const cards = hero.locator('.ribbon strong')
+  await expect(cards).toHaveCount(5)
+  const columns = await hero.locator('.ribbon').evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length)
   expect(columns).toBe(1)
   for (const card of await cards.all()) {
     const clipped = await card.evaluate((el) => el.scrollWidth - el.clientWidth)
     expect(clipped).toBeLessThanOrEqual(1)
   }
-  await expect(hero.locator('.receipt .discrepancy')).toHaveText(/Still active/)
-  await expect(hero.locator('.hero-steps')).toBeHidden()
+  await expect(hero.locator('.ribbon li:last-child strong')).toHaveText(/Next Charge Still Scheduled/)
+  await expect(hero.locator('.consequence')).toContainText('charged again')
 })

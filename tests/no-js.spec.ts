@@ -2,16 +2,15 @@ import { expect, test } from '@playwright/test'
 
 const words = [
     'Your AI workflow can say',
-    'A customer asked to cancel and get a refund.',
+    'Every component can report success',
     'Plain files your engineers can',
-    'When this is worth',
-    'Why didn’t we',
-    'Six ways a finished workflow isn’t finished',
-    'Try this on',
+    'When Your Workflow Is',
+    'Gaps appear when nobody follows',
+    'two meanings',
     'Follow the',
-    'Investigate one workflow.',
-    'Who does the',
-    "Have a workflow you don't completely trust?",
+    'We’ll audit one workflow',
+    'Mitchell Opatowsky',
+    'Have a workflow you don’t completely trust?',
   ]
 
 test.use({ javaScriptEnabled: false })
@@ -46,4 +45,11 @@ test('text stays visible when JavaScript is off', async ({ page }) => {
   for (const phrase of words) {
     await expect(main, phrase.slice(0, 60)).toContainText(phrase)
   }
+})
+
+test('the method and all four exhibits are readable without JavaScript', async ({page}) => {
+  await page.goto('/method#section-artifacts')
+  await expect(page.locator('.method-book .ledger li')).toHaveCount(6)
+  await expect(page.locator('#section-artifacts .exhibit')).toHaveCount(4)
+  await expect(page.locator('.repair-plate')).toContainText('Reject the repair')
 })

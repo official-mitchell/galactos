@@ -1,30 +1,40 @@
-import {
-  ArrowDown,
-  ArrowRight,
-  CircleCheck,
-  Diamond,
-  ScanSearch,
-} from "lucide-react"
+import { ArrowRight, ArrowUpRight } from "lucide-react"
 import { trackContact, trackEvent } from "../../analytics/track"
-import { homeCopy } from "../../content/copy"
 import { storySectionProps } from "../../content/sections"
+import { useSequence } from "../../motion/useSequence"
+import { WorkflowArt } from "./WorkflowArt"
 
+const moments = [
+  [
+    "09:00",
+    "Customer Request",
+    "“Please cancel my subscription and refund my last payment.”",
+  ],
+  ["09:02", "Refund Accepted", "Payment API"],
+  ["09:02", "Cancellation Queued", "Billing Queue"],
+  ["09:03", "Ticket Closed", "Support Desk"],
+  ["10:05", "Next Charge Still Scheduled", "Billing Record"],
+]
+const pacing = [1150, 1050, 1050, 1450, 800, 0]
 export function Hero() {
+  const { ref, step, control, running, ready } = useSequence(pacing)
   return (
     <section
       id="section-hero"
-      className="edition"
+      className="chapter"
       {...storySectionProps("section-hero")}
     >
-      <div className="spread opening">
+      <div className="measure intro">
+        <p className="kicker qualifier">For teams already running AI agents</p>
         <h1>
-          Your AI workflow <span>can say “done”</span> before the{" "}
-          <em>real work</em> is done.
+          Your AI workflow can say “done” <br />
+          before the <em>real work</em> is done.
         </h1>
         <p className="deck">
-          {homeCopy.hero.eyebrow}. {homeCopy.hero.lede}
+          Galactos checks one critical workflow, verifies whether it produces
+          its intended outcome, and shows your engineers what to test and fix.
         </p>
-        <div className="choices">
+        <div className="pair">
           <a
             className="action"
             href="#section-cta"
@@ -35,50 +45,71 @@ export function Hero() {
           >
             Describe your workflow <ArrowRight />
           </a>
-          <a
-            className="action outline-action"
-            href="#section-deliverables"
-            onClick={() =>
-              trackEvent({ name: "nav_click", target: "section-deliverables" })
-            }
-          >
-            See what your team receives
+          <a className="action secondary" href="/method#section-artifacts">
+            See what your team receives <ArrowUpRight />
           </a>
         </div>
-        <p>One workflow. A short fit conversation. No production changes.</p>
-        <div className="byline">
-          <span className="monogram">MO</span>
-          <div>
-            Run by Mitchell Opatowsky
-            <br />
-            <a href="#section-artifacts">About the practitioner</a>
-          </div>
-        </div>
-        <aside className="receipt panel">
-          <p>Cancel and refund · Illustrative case</p>
-          <h3>What the workflow says</h3>
-          <strong>
-            <CircleCheck className="confirmed" />
-            Done
-          </strong>
-          Every step reported success.
-          <div className="probe">
+        <p className="credit">
+          Run by <a href="#section-practitioner">Mitchell Opatowsky</a>
+        </p>
+        <div
+          className="story"
+          data-ready={ready}
+          ref={ref}
+          data-running={running}
+        >
+          <div className="story-caption">
             <span>
-              <ScanSearch /> Check billing record
+              Illustrative Workflow <b>·</b> C-184
             </span>
+            {control}
           </div>
-          <div className="discrepancy">
-            <h3>What billing shows</h3>
-            <strong>
-              <Diamond />
-              Still active
-            </strong>
-            The subscription is still active after the agreed cutoff.
-          </div>
-          <a href="#section-case">
-            See every step of this case <ArrowDown />
-          </a>
-        </aside>
+          <ol className="ribbon">
+            {moments.map(([time, label, detail], i) => (
+              <li
+                key={label}
+                className={step >= i ? "arrived" : ""}
+                data-current={step === i}
+              >
+                {i === 4 && <span className="cutoff">10:00 Cutoff</span>}
+                <div className="art">
+                  <WorkflowArt index={i} />
+                  {i < 4 && (
+                    <span className="wire">
+                      <i />
+                    </span>
+                  )}
+                </div>
+                <div className="moment">
+                  <time>{time}</time>
+                  <strong>
+                    {step < i
+                      ? [
+                          "",
+                          "Refund Request",
+                          "Cancellation Job",
+                          "Support Ticket",
+                          "Billing Record",
+                        ][i]
+                      : label}
+                  </strong>
+                  <span>
+                    {i === 0
+                      ? detail
+                      : step < i
+                        ? i === 4
+                          ? "Read After Cutoff"
+                          : "Awaiting Event"
+                        : detail}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <p className="consequence" data-shown={step === 5}>
+            The customer may be <em>charged again</em>.
+          </p>
+        </div>
       </div>
     </section>
   )

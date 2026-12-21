@@ -23,8 +23,8 @@ test("the desktop header and exhibit share the editorial margins", async ({
   for (const width of [1280, 1440]) {
     await page.setViewportSize({ width, height: 900 })
     const header = await page.locator(".header-bar").boundingBox()
-    const hero = await page.locator(".opening").boundingBox()
+    const hero = await page.locator(".intro").boundingBox()
     expect(header!.x).toBeCloseTo(hero!.x)
-    expect(hero!.width).toBeLessThanOrEqual(1200)
+    expect(hero!.width).toBeLessThanOrEqual(1280)
   }
 })

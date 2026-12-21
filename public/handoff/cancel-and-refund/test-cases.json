@@ -1,19 +1,12 @@
 {
-  "illustrative": true,
-  "workflow": "cancel_and_refund",
+  "case": "C-184",
+  "scope": "Fictional post-cutoff checks using billing history and the agreed business calendar",
   "cases": [
-    {
-      "id": "happy-path",
-      "subscription": "canceled",
-      "refund": "succeeded",
-      "done": true
-    },
-    {
-      "id": "the-case-on-the-homepage",
-      "subscription": "active",
-      "refund": "pending",
-      "ticket": "resolved",
-      "done": false
-    }
+    {"id":"the-case-on-the-homepage","subscription":"active","off_by_cutoff":false,"renewal_scheduled":true,"refund":"pending","settlements":0,"within_window":true,"expected":"Incomplete","done":false},
+    {"id":"timely-settlement","subscription":"canceled","off_by_cutoff":true,"renewal_scheduled":false,"refund":"succeeded","settlements":1,"within_window":true,"expected":"Verified Complete","done":true},
+    {"id":"missing-ledger","subscription":"canceled","off_by_cutoff":true,"renewal_scheduled":false,"refund":null,"settlements":null,"within_window":true,"expected":"Unknown","done":false},
+    {"id":"term-access-allowed","subscription":"active","off_by_cutoff":true,"renewal_scheduled":false,"refund":"pending","settlements":0,"within_window":true,"expected":"Pending","done":false},
+    {"id":"duplicate-refund","subscription":"canceled","off_by_cutoff":true,"renewal_scheduled":false,"refund":"succeeded","settlements":2,"within_window":true,"expected":"Incomplete","done":false},
+    {"id":"late-refund","subscription":"canceled","off_by_cutoff":true,"renewal_scheduled":false,"refund":"succeeded","settlements":1,"within_window":false,"expected":"Incomplete","done":false}
   ]
 }

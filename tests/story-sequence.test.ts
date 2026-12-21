@@ -15,7 +15,6 @@ const expected = [
   ['Recognition', 'At least one of these is us, or this is not for us.', undefined],
   ['Local vs terminal success', 'Why does this happen?', "a different standard for 'done'"],
   ['"Done" has two meanings', 'What is the standard?', 'signature line'],
-  ['Self-check', 'How can I check five cases?', undefined],
   ['Method', 'Findings rest on evidence, and guesses are labeled as guesses.', undefined],
   ['Engagement', 'I can buy the diagnosis alone.', 'scope box'],
   ['Practitioner', 'Who will do the work?', undefined],

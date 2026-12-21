@@ -32,7 +32,7 @@ export const bannedProductPagePatterns = [
   'pricing-card styling',
 ] as const
 
-/** v0.5 reading order. Preserve the original numbers for existing anchors. */
+/** v0.6 reading order. Preserve the original numbers for existing anchors. */
 export const sections: SectionEntry[] = [
   {
     number: '01',
@@ -87,14 +87,6 @@ export const sections: SectionEntry[] = [
     seam: 'signature line',
   },
   {
-    number: '06',
-    id: 'section-proof',
-    act: 'IV',
-    label: 'Self-check',
-    component: 'SelfCheck',
-    readerQuestion: 'How can I check five cases?',
-  },
-  {
     number: '09',
     id: 'section-method',
     act: 'III',
@@ -113,7 +105,7 @@ export const sections: SectionEntry[] = [
   },
   {
     number: '10b',
-    id: 'section-artifacts',
+    id: 'section-practitioner',
     act: 'IV',
     label: 'Practitioner',
     component: 'Practitioner',

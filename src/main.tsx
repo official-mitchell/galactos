@@ -10,6 +10,7 @@ import App from './App'
 import { captureWebVitals } from './motion/vitals'
 import './styles/index.css'
 import './styles/edition.css'
+import './styles/method.css'
 
 async function boot() {
   if (import.meta.env.DEV) {
@@ -21,7 +22,7 @@ async function boot() {
   }
   captureWebVitals()
   const root = document.getElementById('root')!
-  const hydrateLanding = window.location.pathname === '/' && root.querySelector('#section-hero') !== null &&
+  const hydrateLanding = (window.location.pathname === '/' ? root.querySelector('#section-hero') : root.querySelector('.method-book')) !== null &&
     !(import.meta.env.DEV && window.location.hash === '#styleguide')
   const app = (
     <React.StrictMode>

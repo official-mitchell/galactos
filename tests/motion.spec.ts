@@ -49,12 +49,12 @@ test('pause persists across reload', async ({ page }) => {
 
 test('header has no pause motion button', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('button', { name: /motion/i })).toHaveCount(0)
+  await expect(page.locator('header').getByRole('button', { name: /motion/i })).toHaveCount(0)
 })
 
 test('hover does not gate copy', async ({ page }) => {
   await page.goto('/')
   const gated = await page.locator('[data-reveal-on-hover]').count()
   expect(gated).toBe(0)
-  await expect(page.locator('main')).toContainText('A customer asked to cancel and get a refund.')
+  await expect(page.locator('main')).toContainText('Please cancel my subscription and refund my last payment.')
 })

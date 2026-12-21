@@ -1,12 +1,30 @@
-# Illustrative. Not a client file.
-workflow: cancel_and_refund
-done_when:
-  - billing.subscription.status == "canceled"
-  - billing.refund.status == "succeeded"
-proof_source: billing system of record
-not_proof:
-  - the agent's final message
+# Illustrative diagnostic. Fictional support request C-184, no client data.
+case: C-184
+request: Please cancel my subscription and refund my last payment.
+clock: Local billing time on the request date, using the agreed business calendar
+request_at: "09:00"
+cutoff: "10:00"
+read_at: "10:05"
+conditions:
+  - source: Subscription Record
+    required: Renewal disabled by cutoff
+    allowed: Access until term end only if renewal is disabled
+    unresolved_owner: Billing Operations
+  - source: Billing Schedule
+    required: No scheduled renewal at cutoff or subsequent prohibited charge
+    allowed: None
+    unresolved_owner: Billing Operations
+  - source: Payment Ledger
+    required: Exactly one settlement against the authorized payment within three business days
+    allowed: Pending until deadline
+    unresolved_owner: Payments Operations
+excluded_proofs:
   - HTTP 200 from the refund call
-  - a closed support ticket
-if_unknown: keep_pending
-escalate_to: billing_ops
+  - Job accepted into the queue
+  - Ticket closed
+decision_order:
+  - Incomplete if any confirmed violation
+  - Unknown if any required evidence unavailable
+  - Pending if a condition is still inside its window
+  - Verified Complete only when all conditions verified
+recovery: Keep open and assign exceptions. Reconcile the original payment before any retry.

@@ -29,6 +29,9 @@ Format:
 
 ---
 
+## 2026-12-21
+- [Codex] Built the v0.6.0 landing and method pages with illustrated traces, C-184 exhibits and files, scoped offers and direct contact. Updated navigation, motion, responsive and handoff checks plus the phone baseline.
+
 ## 2026-12-20
 - [Codex] Rebuilt the homepage against the v0.5.0 Figma sequence with interactive cases, animated record checks, sample files, a printable self-check, practitioner and contact paths. Updated mobile and desktop coverage and fixed blank local mock comparisons.
 - [cursor] Phone method steps move one by one, the method reading names each station, engagement captions are shorter, artifact rows animate, and the footer wordmark drops the mark.

@@ -3,18 +3,13 @@ import { expect, test } from "@playwright/test"
 test.beforeEach(async ({ page }) => {
   await page.goto("/")
 })
-test("self-check needs no contact information", async ({ page }) => {
-  const proof = page.locator("#section-proof")
-  await expect(proof.locator(".chain>div")).toHaveCount(3)
-  await proof.getByRole("button", { name: "Open the worksheet" }).click()
-  await expect(proof.getByRole("textbox")).toHaveCount(15)
-  await expect(proof.locator('form, input[type="email"], input[name]')).toHaveCount(0)
-  const requests: string[] = []
-  page.on("request", request => requests.push(request.url() + request.postData()))
-  await proof.getByLabel("Case 1 · Verdict and next action").fill("worksheet-only-marker")
-  await proof.getByRole("button", { name: "Close the worksheet" }).click()
-  expect(requests.join(" ")).not.toContain("worksheet-only-marker")
-  await expect(proof).toContainText("reliability rate")
+test("the examples contain no intake fields and the worksheet is gone", async ({
+  page,
+}) => {
+  await expect(page.locator(".example-note option")).toHaveCount(5)
+  await page.selectOption("#example", "3")
+  await expect(page.locator("blockquote")).toContainText("offboarding")
+  await expect(page.locator("#section-proof,textarea,input")).toHaveCount(0)
 })
 test("contact discloses the five fields only after an explicit choice", async ({
   page,
@@ -47,8 +42,20 @@ test("referral provides copyable text when clipboard is denied", async ({
   await page.evaluate(() =>
     Object.defineProperty(navigator, "clipboard", { value: undefined }),
   )
-  await page.getByRole("button", { name: "Copy a two-line intro" }).click()
+  await page.getByText("Introduce a Team").click()
+  await page.getByRole("button", { name: "Copy Introduction" }).click()
   await expect(page.locator(".referral [role=status]")).toContainText(
-    "https://galactos.io/#section-cta",
+    "/method#section-artifacts",
   )
+})
+
+test("opening a method inquiry survives refresh and cancel returns focus", async ({ page }) => {
+  await page.goto("/method#section-cta")
+  const first = page.locator("#f-name")
+  await expect(first).toBeFocused()
+  await page.reload()
+  await expect(first).toBeFocused()
+  await page.getByRole("button", { name: "Cancel" }).click()
+  await expect(page.locator(".form-trigger")).toBeFocused()
+  await expect(page.locator("#inquiry")).toHaveCount(0)
 })

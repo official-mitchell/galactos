@@ -1,7 +1,7 @@
-# Handoff notes
+# C-184 • Illustrative sprint handoff
 
-Illustrative. Not a client file.
+Save test_workflow.py and test-cases.json together and run `python3 test_workflow.py`. This example classifies local fixtures only. It assumes the effective-date, cutoff and settlement facts have already been checked against the agreed billing clock and business calendar.
 
-Nothing was changed in a client system. There is no owner to name, because this case is made up.
+Proposed integration for Billing Engineering: check before closure, reopen missed cutoffs and route to Billing Operations. Hold missing ledger reads for Payments Operations. Reconcile by payment reference and reuse the same idempotency key before retrying. The duplicate fixture checks the resulting state. It does not enforce idempotency.
 
-The diagnostic would hand your engineers the contract, the evidence map, the findings, and a starter set of cases. A later sprint, if you choose one, is where a runnable check would be merged by your team.
+The customer engineering team owns review, integration testing, merge and rollback. No deployed control, delivery guarantee or client result is implied.

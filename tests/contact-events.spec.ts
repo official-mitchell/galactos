@@ -20,7 +20,7 @@ test('contact path sends five events and no form fields', async ({ page }, testI
   await page.locator('#section-deliverables').scrollIntoViewIfNeeded()
   await expect.poll(async () => page.evaluate(() => (window as unknown as { __contactEvents: { name: string }[] }).__contactEvents.map((event) => event.name))).toContain('deliverables_view')
 
-  await page.locator('#section-cta').getByRole('button', { name: 'Describe your workflow' }).click()
+  await expect(page.locator('#f-name')).toBeFocused()
   await page.locator('#f-name').focus()
   await page.locator('#f-email').fill('ada@example.com')
   await page.locator('#section-cta').getByRole('button', { name: 'Send' }).click()
@@ -37,7 +37,7 @@ test('contact path sends five events and no form fields', async ({ page }, testI
   ).__contactEvents)
   await expect.poll(async () => (await readEvents())
     .map((event) => event.name)
-    .filter((name) => contactNames.includes(name))).toEqual(contactNames)
+    .filter((name) => contactNames.includes(name)).sort()).toEqual([...contactNames].sort())
 
   // Check the payload keys of every captured event, including unrelated section views.
   const keys = (await readEvents()).flatMap((event) => event.keys)

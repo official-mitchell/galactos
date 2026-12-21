@@ -20,7 +20,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { SiteHeader } from './components/shell/SiteHeader';
 import { Hero } from './components/sections/Hero';
 import { CaseStudy, Handoff, RecognitionGrid } from './components/sections/Investigation'
-import { Comparison, Practitioner, Explanation, SelfCheck, Walkthrough, EngagementPath } from './components/sections/Decision'
+import { Comparison, Practitioner, Explanation, Walkthrough, EngagementPath } from './components/sections/Decision'
 import { trackContact, trackSectionView } from './analytics/track'
 import { FinalCta } from './components/sections/FinalCta';
 import { SiteFooter } from './components/shell/SiteFooter';
@@ -71,7 +71,7 @@ export default function App({ initialPath = '/', hydrateLanding = false }: {
   );
   const isDark = theme ?? false;
   const toggleMode = () => setTheme((current) => !(current ?? getInitialDark()));
-  const [page, setPage] = useState<Page>(() =>
+  const [page] = useState<Page>(() =>
     typeof window !== 'undefined' ? getInitialPage() : 'landing'
   );
   const [showLab, setShowLab] = useState(false);
@@ -102,6 +102,16 @@ export default function App({ initialPath = '/', hydrateLanding = false }: {
     setShowLab(on);
   }, []);
 
+  useEffect(() => {
+    const id = location.hash.slice(1)
+    if (!id || id === 'section-cta') return
+    let cancelled = false
+    document.fonts.ready.then(() => {
+      if (!cancelled && location.hash === '#'+id) document.getElementById(id)?.scrollIntoView({behavior:'instant'})
+    })
+    return () => {cancelled=true}
+  }, [])
+
   /* Apply dark class + persist */
   useEffect(() => {
     if (theme === null) {
@@ -113,12 +123,6 @@ export default function App({ initialPath = '/', hydrateLanding = false }: {
     root.classList.toggle('dark', theme);
     try { localStorage.setItem('galactos-theme', theme ? 'dark' : 'light'); } catch {}
   }, [theme]);
-
-  /* Sync hash (dev style guide only; production stays on the landing page) */
-  useEffect(() => {
-    if (!import.meta.env.DEV) return;
-    history.replaceState(null, '', page === 'styleguide' ? '#styleguide' : '#');
-  }, [page]);
 
   /* Dev capture bridge can switch mode without remounting. */
   useEffect(() => {
@@ -182,7 +186,7 @@ export default function App({ initialPath = '/', hydrateLanding = false }: {
           <StyleGuide />
         </div>
       ) : pathname === '/privacy' || pathname === '/terms' ? (
-        <LegalPage kind={pathname === '/privacy' ? 'privacy' : 'terms'} />
+        <LegalPage isDark={isDark} onToggleMode={toggleMode} kind={pathname === '/privacy' ? 'privacy' : 'terms'} />
       ) : pathname === '/method' ? (
         <MethodPage isDark={isDark} onToggleMode={toggleMode} />
       ) : (
@@ -197,7 +201,6 @@ export default function App({ initialPath = '/', hydrateLanding = false }: {
             <RecognitionGrid />
             <Explanation />
             <Comparison />
-            <SelfCheck />
             <Walkthrough />
             <EngagementPath />
             <Practitioner />

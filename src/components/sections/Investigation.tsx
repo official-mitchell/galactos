@@ -1,27 +1,36 @@
-import { useRef, useState, type ReactNode } from "react"
+import { type ReactNode } from "react"
 import {
-  Bot,
-  Plug,
-  Database,
-  MessagesSquare,
-  RotateCcw,
   ArrowRight,
+  ArrowUpRight,
+  BrainCircuit,
+  BookOpen,
+  Braces,
+  Layers,
+  Database,
+  CircleCheck,
+  Clock,
+  TriangleAlert,
   Check,
   FileCheck,
   Map,
   NotebookText,
   ListChecks,
   CodeXml,
-  BookOpen,
+  Files,
+  MessageSquare,
+  RotateCcw,
   UserRoundCheck,
-  Undo2,
-  Copy,
-  CircleCheck,
-  Diamond,
-  Clock3,
+  Mail,
+  Receipt,
+  Calendar,
+  ChartNoAxesCombined,
+  GitBranch,
+  BookOpenCheck,
+  CreditCard,
 } from "lucide-react"
 import { storySectionProps } from "../../content/sections"
 import { trackSignalActive } from "../../analytics/track"
+import { useSequence } from "../../motion/useSequence"
 
 export function Spread({
   id,
@@ -35,424 +44,474 @@ export function Spread({
   const anchor = "section-" + id
   return (
     <section
-      className={"edition" + (ink ? " ink" : "")}
+      className={"chapter" + (ink ? " night" : "")}
       id={anchor}
       {...storySectionProps(anchor)}
     >
-      <div className="spread">{children}</div>
+      <div className="measure">{children}</div>
     </section>
   )
 }
-
 const cases = [
   {
-    name: "Refund and cancel",
-    title: "A customer asked to cancel and get a refund.",
-    intent: "Stop future charges and return the last payment.",
-    steps: [
-      "Intent identified",
-      "Refund accepted",
-      "Job queued",
-      "Ticket closed",
+    name: "Refund and Cancel",
+    question: "Did billing stop the next charge in time?",
+    probes: [
+      "Has the refund settled?",
+      "Is the subscription active?",
+      "Is another charge due?",
     ],
+    request: "Cancel my subscription and refund my last payment.",
+    deadline:
+      "Renewal off by 10:00 · Refund settled within three business days",
+    events: [
+      "Intent Classified",
+      "Policy Retrieved",
+      "Refund Accepted",
+      "Cancellation Queued",
+    ],
+    closed: "Support closed ticket C-184 at 09:03.",
     checks: [
-      ["Payment ledger", "Refund pending", "Still inside the refund window."],
       [
-        "Billing",
-        "Still active",
-        "The cutoff passed. Another charge is scheduled.",
+        "Payment Ledger",
+        "Refund Pending",
+        "Within the settlement window",
+        "pending",
       ],
       [
-        "Support system",
-        "Ticket closed",
-        "The support record matches the report.",
+        "Subscription Record",
+        "Still Active",
+        "Checked at 10:05, after cutoff",
+        "failed",
+      ],
+      [
+        "Billing Schedule",
+        "Renewal Scheduled",
+        "Next charge still on file",
+        "failed",
       ],
     ],
-    cost: "The customer may be billed again. Support has to reopen the case.",
+    verdict: "Cancellation missed the cutoff.",
+    consequence:
+      "Support needs to reopen the ticket before the customer is charged again.",
+    cause:
+      "The closing rule may watch for queue acceptance even if the worker fails before writing to billing.",
+    test: "Match the job ID to worker attempts and subscription writes. Check the effective date before attributing a worker failure.",
   },
   {
-    name: "Lead follow-up",
-    title: "A prospect asked for a demo.",
-    intent:
-      "Assign an owner and deliver a booking link by the next business day.",
-    steps: [
-      "Request classified",
-      "CRM accepted",
-      "Email queued",
-      "Task closed",
+    name: "Lead Follow-Up",
+    question: "Can the prospect actually book the demo?",
+    probes: [
+      "Is there an owner?",
+      "Was the link delivered?",
+      "Did a retry succeed?",
     ],
+    request: "Assign my demo to a rep and send me a booking link.",
+    deadline: "An assigned owner and a delivered link by the next business day",
+    events: [
+      "Demo Identified",
+      "Routing Rule Found",
+      "Owner Assigned",
+      "Email Queued",
+    ],
+    closed: "The CRM closed the task when the email entered the queue.",
     checks: [
-      ["CRM", "Owner assigned", "The account has an owner."],
-      ["Mail server", "Link bounced", "The deadline passed without delivery."],
-      ["Task log", "Task closed", "The task closed when the email was queued."],
+      ["CRM", "Owner Assigned", "The rep is on the account", "verified"],
+      ["Mail Server", "Message Bounced", "Delivery was rejected", "failed"],
+      [
+        "Delivery Log",
+        "No Replacement",
+        "No delivery by the deadline",
+        "failed",
+      ],
     ],
-    cost: "Sales sees a completed task while the prospect is still waiting.",
+    verdict: "The booking link never arrived.",
+    consequence: "The rep must follow up before the prospect moves on.",
+    cause: "The CRM rule may close on enqueue and ignore a later bounce.",
+    test: "Join task and message IDs. Inspect the closure rule, delivery events, retries and alternate sends.",
   },
   {
-    name: "Invoice collection",
-    title: "A customer paid an overdue invoice.",
-    intent:
-      "Apply the payment and stop reminders before the next collection run.",
-    steps: [
-      "Payment matched",
-      "Update accepted",
-      "Sync finished",
-      "Case closed",
+    name: "Invoice Collection",
+    question: "Did collections suppress the next reminder?",
+    probes: [
+      "Was payment applied?",
+      "Was it in time?",
+      "Did a reminder go out?",
     ],
+    request: "Apply my payment and stop the reminder emails.",
+    deadline:
+      "Payment posted at 14:00 · Suppress reminders before the 15:00 run",
+    events: [
+      "Invoice Matched",
+      "Account Found",
+      "Payment Posted",
+      "Sync Completed",
+    ],
+    closed: "Finance closed the case after a successful sync.",
     checks: [
-      ["Ledger", "Payment posted", "The balance is zero."],
+      ["Ledger", "Zero Balance", "Payment posted at 14:00", "verified"],
       [
-        "Collections",
-        "Reminder sent",
-        "A notice went out after the payment posted.",
+        "Run Schedule",
+        "Cutoff Met",
+        "Posting preceded the 15:00 run",
+        "verified",
       ],
-      ["Case history", "Case closed", "The payment case was marked resolved."],
+      ["Collections", "Reminder Sent", "Dispatched at 15:02", "failed"],
     ],
-    cost: "Finance has to explain a collection notice for an invoice already paid.",
+    verdict: "A paid customer got a reminder.",
+    consequence:
+      "Finance has to explain why the customer was asked to pay twice.",
+    cause:
+      "The batch may have used a list prepared before posting without checking the final balance.",
+    test: "Align posting, snapshot, cutoff and dispatch times in one time zone. Rule out delayed events.",
   },
 ]
-const systems = [Bot, Plug, Database, MessagesSquare]
+const systems = [
+  [BrainCircuit, "Model"],
+  [BookOpen, "Retrieval"],
+  [Braces, "API"],
+  [Layers, "Queue"],
+  [Database, "System of Record"],
+] as const
+const timing = [800, 760, 760, 760, 1050, 1100, 850, 850, 900, 950, 850, 13500]
 export function CaseStudy() {
-  const [index, select] = useState(0)
-  const [run, replay] = useState(0)
-  const item = cases[index]
+  const { ref, step, cycle, select, control, readingProps } = useSequence(
+    timing,
+    cases.length,
+    true,
+  )
+  const item = cases[cycle]
   return (
     <Spread id="case">
-      <h2>
-        Every component can report success while the workflow still{" "}
-        <em>fails.</em>
-      </h2>
-      <p className="deck">
-        Follow one request across systems. Compare what each step reported with
-        the records that decide the outcome.
-      </p>
-      <div className="choices">
-        {cases.map(({ name }, i) => (
-          <button
-            key={name}
-            aria-pressed={i === index}
-            onClick={() => select(i)}
-          >
-            {name}
-          </button>
-        ))}
+      <div className="lead-in">
+        <h2>
+          Every component can report success while the workflow still{" "}
+          <em>fails</em>.
+        </h2>
+        <p>
+          The gap becomes harder to see when work crosses models, retrieval,
+          APIs, queues, automation, approvals, and the system of record.
+        </p>
       </div>
-      <article tabIndex={-1} key={index + "-" + run} className="panel exhibit">
-        <p>Illustrative case · 0{index + 1}</p>
-        <h3>{item.title}</h3>
-        <p>{item.intent}</p>
-        <div className="between">
-          <b>What each step reported</b>
-          <span className="success">
-            <CircleCheck /> Workflow reported done
-          </span>
-        </div>
-        <div className="chain">
-          {item.steps.map((step, i) => {
-            const Icon = systems[i]
-            return (
-              <div key={step}>
-                <Icon /> {step}
-              </div>
-            )
-          })}
-        </div>
-        <div className="connector">Check the records ↓</div>
-        <div className="trio">
-          {item.checks.map(([source, state, detail], i) => {
-            const pending = i === 0 && index === 0
-            const Icon = i === 1 ? Diamond : pending ? Clock3 : CircleCheck
-            return (
-              <div key={source} className={i === 1 ? "discrepancy" : "panel"}>
-                {source}
-                <h4>
-                  <Icon className={i === 1 || pending ? "" : "confirmed"} />
-                  {state}
-                </h4>
-                {detail}
-              </div>
-            )
-          })}
-        </div>
-        <div className="between">
-          <div aria-live="polite">
-            <h3>Not complete.</h3>
-            {item.cost}
+      <div ref={ref} className="instrument" data-beat={step} {...readingProps}>
+        <div className="switcher">
+          <span className="kicker">Illustrative Cases</span>
+          <div className="selectors">
+            {cases.map((c, i) => (
+              <button
+                key={c.name}
+                aria-pressed={cycle === i}
+                onClick={() => {
+                  select(i)
+                  trackSignalActive(i + 1)
+                }}
+              >
+                {c.name}
+              </button>
+            ))}
           </div>
-          <button
-            className="action outline-action"
-            onClick={() => {
-              replay(run + 1)
-              requestAnimationFrame(() =>
-                document
-                  .querySelector<HTMLElement>("#section-case article")
-                  ?.focus(),
-              )
-            }}
-          >
-            <RotateCcw /> Replay the trace
-          </button>
+          {control}
         </div>
-      </article>
+        <div className="case-body" key={cycle}>
+          <div className="obligation">
+            <h3>“{item.request}”</h3>
+            <p>{item.deadline}</p>
+          </div>
+          <ol className="systems">
+            {systems.map(([Icon, name], i) => {
+              const reported = step > (i === 4 ? 5 : i)
+              return (
+                <li className={reported ? "read" : ""} key={name}>
+                  <span className="machine">
+                    <Icon />
+                    {reported && <Check className="tick" />}
+                  </span>
+                  <b>{name}</b>
+                  <span>
+                    {reported
+                      ? (item.events[i] ?? "Independent Read")
+                      : i === 4
+                        ? "Not Yet Read"
+                        : "Awaiting Event"}
+                  </span>
+                </li>
+              )
+            })}
+          </ol>
+          <div className="closure" data-shown={step >= 5}>
+            <CircleCheck />
+            {item.closed}
+          </div>
+          <div className="check-title kicker">Check the Records</div>
+          <div className="checks">
+            {item.checks.map(([record, state, note, status], i) => {
+              const read = step >= 6 + i
+              const Icon =
+                !read || status === "pending"
+                  ? Clock
+                  : status === "failed"
+                    ? TriangleAlert
+                    : CircleCheck
+              return (
+                <div key={record} className={read ? status : ""}>
+                  <b>{record}</b>
+                  <strong>
+                    <Icon />
+                    {read ? state : "Unread"}
+                  </strong>
+                  <p>{read ? note : item.probes[i]}</p>
+                </div>
+              )
+            })}
+          </div>
+          <div className="interpretation">
+            {step < 9 && (
+              <div className="pending-question">
+                <span className="kicker">The Question</span>
+                <h3>{item.question}</h3>
+              </div>
+            )}
+            <div className="verdict" data-shown={step >= 9}>
+              <p className="kicker warn">Incomplete</p>
+              <h3>{item.verdict}</h3>
+              <p>{item.consequence}</p>
+            </div>
+            <div className="inquiry" data-shown={step >= 10}>
+              <p>
+                <strong>Possible Cause</strong>
+                {item.cause}
+              </p>
+              <p>
+                <strong>How to Check</strong>
+                {item.test}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
     </Spread>
   )
 }
 
+export const handoff = "/handoff/cancel-and-refund/"
 const files = [
   [
-    "Completion Contract",
-    "What counts as done?",
     FileCheck,
     "completion-contract.yaml",
-    "done_when:\n  - subscription canceled\n  - refund succeeded\n\nif_unknown: keep_pending\nescalate_to: billing_ops",
+    <>
+      What counts as <strong>done</strong>?
+    </>,
+    "Included",
+    "Carried forward",
   ],
   [
-    "Evidence Map",
-    "Which record proves each condition?",
     Map,
     "evidence-map.md",
-    "Subscription → billing\nRefund → payment ledger\nTicket → support history\n\nA closed ticket only proves that the ticket closed.",
+    <>
+      Which record <strong>proves each condition</strong>?
+    </>,
+    "Included",
+    "Carried forward",
   ],
   [
-    "Findings",
-    "Where did the outcome diverge?",
     NotebookText,
     "findings.md",
-    "Reported: complete\nBilling: still active\nRefund: pending\n\nCheck billing before closing the case.",
+    <>
+      <strong>What broke</strong>, and what should we check first?
+    </>,
+    "Included",
+    "Updated for agreed work",
   ],
   [
-    "Test Plan",
-    "Which cases should you run?",
     ListChecks,
     "test-cases.json",
-    "Active subscription → incomplete\nPending refund → wait\nBoth confirmed → complete",
+    <>
+      What must <strong>keep passing</strong>?
+    </>,
+    "Starter cases",
+    "Agreed expanded cases",
   ],
   [
-    "Runnable checks",
-    "How can engineering repeat the check?",
     CodeXml,
     "test_workflow.py",
-    "Run the example locally with Python. Compare each fixture with its expected outcome.",
+    <>
+      Can engineering <strong>rerun the check</strong>?
+    </>,
+    "Outside scope",
+    "Runnable checks for the agreed repair",
   ],
   [
-    "Handoff notes",
-    "Who owns the next step?",
-    BookOpen,
+    Files,
     "handoff-notes.md",
-    "Review the contract with billing operations. Agree on escalation and test ownership.",
+    <>
+      <strong>What changed</strong>, and who owns it?
+    </>,
+    "Outside implementation scope",
+    "Change and ownership notes",
   ],
 ] as const
 export function Handoff() {
-  const [selected, set] = useState(0)
-  const preview = useRef<HTMLElement>(null)
-  const [name, , Icon, file, body] = files[selected]
   return (
-    <Spread id="deliverables">
-      <h2>
-        Plain files your engineers can <em>read, compare, and keep.</em>
-      </h2>
-      <p className="deck">
-        The Reliability Diagnostic stands on its own. An optional Fix-It Sprint
-        adds runnable checks and a working control.
-      </p>
-      <div className="split">
-        <div>
-          <div className="file-row">
-            <b>File</b>
-            <b>Diagnostic</b>
-            <b>Sprint</b>
+    <Spread id="deliverables" ink>
+      <div className="lead-in">
+        <h2>
+          Plain files your engineers can <em>read</em>, <em>compare</em>, and{" "}
+          <em>keep</em>.
+        </h2>
+        <p>
+          The Reliability Diagnostic gets you started, the optional Fix-It
+          Sprint adds runnable checks and a working control.
+        </p>
+      </div>
+      <div className="inventory">
+        <div className="file-table">
+          <div className="file-head kicker">
+            <span>File</span>
+            <span>Reliability Diagnostic</span>
+            <span>Optional Fix-It Sprint</span>
           </div>
-          {files.map(([title, question, Glyph], i) => (
-            <button
-              key={title}
-              className="file-row"
-              aria-pressed={i === selected}
-              onClick={() => {
-                set(i)
-                if (window.matchMedia("(max-width:850px)").matches)
-                  preview.current?.focus()
-              }}
-            >
+          {files.map(([Icon, name, question, d, s]) => (
+            <div key={name} className="file-line">
+              <div>
+                <Icon />
+                <div>
+                  <b>{name}</b>
+                  <p>{question}</p>
+                </div>
+              </div>
               <span>
-                <Glyph /> {title}
-                <small>{question}</small>
+                <b>Reliability Diagnostic</b>
+                {d}
               </span>
               <span>
-                {i < 3 ? (
-                  <>
-                    <Check /> Included
-                  </>
-                ) : i === 3 ? (
-                  "Starter set"
-                ) : (
-                  "—"
-                )}
+                <b>Optional Fix-It Sprint</b>
+                {s}
               </span>
-              <span>
-                {i < 3
-                  ? "Included"
-                  : i === 3
-                    ? "Expanded"
-                    : i === 4
-                      ? "Scoped"
-                      : "Included"}
-              </span>
-            </button>
+            </div>
           ))}
         </div>
-        <aside
-          ref={preview}
-          tabIndex={-1}
-          className="sample"
-          aria-live="polite"
-        >
-          <div key={name}>
-            <Icon /> {name}
-            <pre>{body}</pre>
-            <p>Illustrative excerpt · adapted for readability</p>
-            <a href={"/handoff/cancel-and-refund/" + file}>
-              Open {file} <ArrowRight />
-            </a>
-          </div>
+        <aside className="folio" id="section-artifacts">
+          <div className="kicker">Worked Finding · C-184</div>
+          <h3>The queue accepted the job. Did billing stop the renewal?</h3>
+          <dl>
+            {[
+              ["09:02", "Queue", "Accepted"],
+              ["10:00", "Cutoff", "Renewal must be off"],
+              ["10:05", "Billing", "Still scheduled"],
+            ].map(([time, name, state]) => (
+              <div key={time}>
+                <dt>
+                  {time} · {name}
+                </dt>
+                <dd>{state}</dd>
+              </div>
+            ))}
+          </dl>
+          <p>
+            <strong>Proposed Control</strong>Hold closure until billing confirms
+            the change. Route missed cutoffs to Billing Operations.
+          </p>
+          <a href="/method#section-artifacts" className="text-link">
+            Inspect the Sample Handoff <ArrowUpRight />
+          </a>
         </aside>
       </div>
-      <div className="between">
-        <div>
-          <h3>Already have evals and observability?</h3>
-          <p>
-            Bring them. We use your traces to find the records that prove the
-            business outcome.
-          </p>
-        </div>
-        <a className="action outline-action" href="/handoff/cancel-and-refund/">
-          Explore the sample handoff <ArrowRight />
-        </a>
+      <div className="scope-note">
+        <p>
+          The <strong>Reliability Diagnostic</strong> is a paid investigation of
+          one workflow using agreed evidence. Findings include recommended
+          owners and next steps.
+        </p>
+        <p>
+          The optional <strong>Fix-It Sprint</strong> implements a working
+          control at the agreed point in your system. Your engineers review the
+          change.
+        </p>
+      </div>
+      <div className="objection">
+        <h3>
+          “Our team and eval tools <em>already do this</em>”
+        </h3>
+        <p>
+          Bring them. We use your traces to find the records that prove the
+          business outcome. Someone still has to decide what verified completion
+          means for your business and which record proves it.
+        </p>
+        <p>
+          If your team already checks that condition reliably, start with the
+          next unanswered question.
+        </p>
       </div>
     </Spread>
   )
 }
-
 const signals = [
   [
-    "Engineering",
-    Plug,
-    "200 OK",
-    "Old value",
-    "A tool call succeeds while the state is unchanged.",
-    "The API accepted a cancellation. Billing still shows an active plan.",
-  ],
-  [
-    "Engineering",
+    "Customers Come Back After “Resolved”",
+    "Support reopens the same ticket.",
+    "Did closure depend on a downstream change?",
+    MessageSquare,
     RotateCcw,
-    "Retry",
-    "Refund × 2",
-    "A retry repeats an action or drops one.",
-    "The first transfer settled after a timeout. The retry issued a second payment.",
   ],
   [
-    "Engineering · Product",
-    ListChecks,
-    "Evals pass",
-    "Cases fail",
-    "Evals pass while production outcomes differ.",
-    "The model selects the right tool. A stale account ID sends the update to the wrong record.",
+    "Your Team Still Checks Every Run",
+    "The review queue grows with each automated action.",
+    "Which checks need judgment, and which can a record settle?",
+    Layers,
+    UserRoundCheck,
   ],
   [
-    "Operations",
-    Bot,
-    "Automated",
-    "Rechecked",
-    "People recheck the AI’s work by hand.",
-    "An analyst compares every closed case with the ledger before releasing the batch.",
+    "A Customer Receives Two Refunds",
+    "Finance has to recover a duplicate credit.",
+    "Did a retry repeat the payment?",
+    GitBranch,
+    CreditCard,
   ],
   [
-    "Support · CX",
-    MessagesSquare,
-    "Resolved",
-    "Reopened",
-    "Customers come back after a ticket closes.",
-    "The replacement order exists, but the warehouse never received it.",
+    "A Paid Customer Gets a Reminder",
+    "Collections asks for money already received.",
+    "When did collections last read the balance?",
+    Receipt,
+    Mail,
   ],
   [
-    "Product · Founder",
+    "A Policy Changed. The Answers Didn’t.",
+    "Reviewers keep correcting yesterday’s terms.",
+    "Which version was effective when the agent answered?",
+    Calendar,
+    BookOpenCheck,
+  ],
+  [
+    "You’re About to Expand the Rollout",
+    "Usage is rising. Nobody knows how often the promise holds.",
+    "Which verified outcomes and exceptions would warrant expansion?",
+    ChartNoAxesCombined,
     Database,
-    "Adoption",
-    "Outcome?",
-    "You need evidence before expanding.",
-    "Usage doubled. Nobody can tell how many requests reached the promised outcome.",
   ],
 ] as const
-function Bars({ values }: { values: number[] }) {
-  return (
-    <svg className="bars" viewBox="0 0 68 28" aria-hidden="true">
-      {values.map((h, i) => (
-        <rect
-          key={i}
-          x={5 + 21 * i}
-          y={28 - h}
-          width="14"
-          height={h}
-          rx="2"
-          fill="currentColor"
-        />
-      ))}
-    </svg>
-  )
-}
-const outcomes = [Database, Copy, Diamond, UserRoundCheck, Undo2, Diamond]
 export function RecognitionGrid() {
   return (
     <Spread id="recognition">
       <h2>
-        When this is worth <em>checking.</em>
+        When Your Workflow Is <em>Worth Checking</em>
       </h2>
-      <p className="deck">
-        Start with a signal your team recognizes. Each one gives you a question
-        to investigate.
-      </p>
-      <div className="trio signals">
-        {signals.map(([role, Icon, start, end, title, detail], i) => {
-          const Outcome = outcomes[i]
-          return (
-            <article className="panel" key={title}>
-              <p>{role}</p>
-              <div className="mini">
-                <span>
-                  {i === 2 || i === 5 ? (
-                    <Bars values={i === 2 ? [27, 27, 27] : [9, 17, 27]} />
-                  ) : (
-                    <Icon />
-                  )}
-                  {start}
-                </span>
+      <div className="signals">
+        {signals.map(([title, impact, question, Start, End]) => (
+          <details key={title}>
+            <summary>
+              <span className="mini-flow">
+                <Start />
                 <ArrowRight />
-                <span>
-                  {i === 2 ? <Bars values={[27, 17, 9]} /> : <Outcome />}
-                  {end}
-                </span>
-              </div>
-              <h4>{title}</h4>
-              <details
-                onToggle={(e) => {
-                  if (e.currentTarget.open) trackSignalActive(i + 1)
-                }}
-              >
-                <summary>Example</summary>
-                {detail}
-              </details>
-            </article>
-          )
-        })}
-      </div>
-      <div className="pair">
-        <div>
-          <h3>Worth checking when</h3>You have real cases, a consequence if they
-          go wrong, and records to check across systems.
-        </div>
-        <div>
-          <h3>Probably not a fit if</h3>You’re still prototyping, need model
-          tuning alone, or can already verify every outcome.
-        </div>
+                <End />
+              </span>
+              <span>
+                <b>{title}</b>
+                <span>{impact}</span>
+              </span>
+            </summary>
+            <p>{question}</p>
+          </details>
+        ))}
       </div>
     </Spread>
   )

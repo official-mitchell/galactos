@@ -11,22 +11,11 @@ test("the case trace leads into the handoff before recognition", async ({
   ).toBeVisible()
 })
 for (const mode of ["final", "reduced"]) {
-  test("local trace markers remain visible in " + mode, async ({ page }) => {
+  test("local evidence is readable in " + mode, async ({ page }) => {
     await page.goto("/?motion=" + mode)
-    await expect(page.locator(".probe")).toBeVisible()
-    await expect(page.locator("#section-case .chain svg")).toHaveCount(4)
-    await expect(page.locator(".timeline span")).toHaveText([
-      "1",
-      "2",
-      "3",
-      "4",
-      "5",
-      "6",
-    ])
-    expect(
-      await page
-        .locator(".probe")
-        .evaluate((el) => getComputedStyle(el, "::before").animationName),
-    ).toBe("none")
+    await expect(page.locator(".ribbon .etching")).toHaveCount(5)
+    await expect(page.locator(".systems .tick")).toHaveCount(5)
+    await expect(page.locator(".time-control")).toHaveCount(0)
+    await expect(page.locator(".verdict")).toHaveCSS("opacity", "1")
   })
 }
