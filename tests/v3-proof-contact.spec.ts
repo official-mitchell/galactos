@@ -6,7 +6,14 @@ test.beforeEach(async ({ page }) => {
 test("self-check needs no contact information", async ({ page }) => {
   const proof = page.locator("#section-proof")
   await expect(proof.locator(".chain>div")).toHaveCount(3)
-  await expect(proof.locator("input")).toHaveCount(0)
+  await proof.getByRole("button", { name: "Open the worksheet" }).click()
+  await expect(proof.getByRole("textbox")).toHaveCount(15)
+  await expect(proof.locator('form, input[type="email"], input[name]')).toHaveCount(0)
+  const requests: string[] = []
+  page.on("request", request => requests.push(request.url() + request.postData()))
+  await proof.getByLabel("Case 1 · Verdict and next action").fill("worksheet-only-marker")
+  await proof.getByRole("button", { name: "Close the worksheet" }).click()
+  expect(requests.join(" ")).not.toContain("worksheet-only-marker")
   await expect(proof).toContainText("reliability rate")
 })
 test("contact discloses the five fields only after an explicit choice", async ({
