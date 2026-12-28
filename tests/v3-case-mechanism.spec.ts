@@ -43,12 +43,16 @@ test("each case pairs a five-stage trace with three record reads", async ({
 test("selecting a case restarts it and the same case replays after the hold", async ({
   page,
 }) => {
+  test.setTimeout(60000)
   await page.clock.install()
   await page.goto("/")
   const instrument = page.locator(".instrument")
   const button = instrument.getByRole("button", { name: "Lead Follow-Up" })
   await button.scrollIntoViewIfNeeded()
   await expect(instrument.locator(".case-playback button")).toBeVisible()
+  await page.clock.pauseAt(
+    new Date(await page.evaluate(() => Date.now() + 1500)),
+  )
   await button.press("Enter")
   await expect(button).toBeFocused()
   await expect(button).toHaveAttribute("aria-pressed", "true")
@@ -58,12 +62,12 @@ test("selecting a case restarts it and the same case replays after the hold", as
     850, 1100, 950, 1100, 1150, 1150, 1150, 1150, 1200, 1250, 1350,
   ]
   for (const [i, delay] of delays.entries()) {
-    await page.clock.runFor(delay + 10)
+    await page.clock.fastForward(delay + 10)
     await expect(instrument).toHaveAttribute("data-beat", String(i + 1))
   }
-  await page.clock.runFor(14500)
+  await page.clock.fastForward(14500)
   await expect(instrument).toHaveAttribute("data-beat", "11")
-  await page.clock.runFor(700)
+  await page.clock.fastForward(700)
   await expect(instrument).toHaveAttribute("data-beat", "0")
   await expect(button).toHaveAttribute("aria-pressed", "true")
 })

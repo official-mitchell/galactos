@@ -8,7 +8,7 @@ test("the examples contain no intake fields and the worksheet is gone", async ({
 }) => {
   await expect(page.locator(".example-note option")).toHaveCount(5)
   await page.selectOption("#example", "3")
-  await expect(page.locator("blockquote")).toContainText("offboarding")
+  await expect(page.locator(".example-note blockquote")).toContainText("offboarding")
   await expect(page.locator("#section-proof,textarea,input")).toHaveCount(0)
 })
 test("contact discloses the five fields only after an explicit choice", async ({
