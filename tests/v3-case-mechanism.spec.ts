@@ -6,7 +6,18 @@ test("the refund is pending, cancellation overdue and cause uncertain", async ({
   await expect(page.locator(".checks .pending")).toContainText("Refund Pending")
   await expect(page.locator(".checks .failed")).toHaveCount(2)
   await expect(page.locator(".inquiry")).toContainText("Possible Cause")
-  await expect(page.locator(".axis")).toContainText("57 minutes")
+  await expect(page.locator(".evidence-records dd")).toHaveText([
+    "Billing schedule",
+    "Payment ledger",
+  ])
+  await expect(page.locator(".evidence-owner")).toContainText("workflow owner")
+  await expect(page.locator(".case-body h3")).toHaveText([
+    "Request",
+    "The Question",
+    "Verified Completion",
+    "The Workflow",
+    "Post-Mortem Analysis",
+  ])
 })
 test("each case pairs a five-stage trace with three record reads", async ({
   page,
@@ -29,16 +40,30 @@ test("each case pairs a five-stage trace with three record reads", async ({
     await expect(page.locator(".verdict")).toContainText(term)
   }
 })
-test("manual selection stops rotation until resumed and keeps keyboard focus", async ({
+test("selecting a case restarts it and the same case replays after the hold", async ({
   page,
 }) => {
+  await page.clock.install()
   await page.goto("/")
-  const button = page.locator(".selectors button").nth(1)
+  const instrument = page.locator(".instrument")
+  const button = instrument.getByRole("button", { name: "Lead Follow-Up" })
+  await button.scrollIntoViewIfNeeded()
+  await expect(instrument.locator(".case-playback button")).toBeVisible()
   await button.press("Enter")
   await expect(button).toBeFocused()
   await expect(button).toHaveAttribute("aria-pressed", "true")
-  await expect(
-    page.locator('.instrument button[aria-label="Resume animation"]'),
-  ).toBeVisible()
-  await expect(page.locator(".instrument")).toHaveAttribute("data-beat", "11")
+  await expect(instrument).toHaveAttribute("data-beat", "0")
+  await expect(instrument.locator(".machine").first()).toBeHidden()
+  const delays = [
+    850, 1100, 950, 1100, 1150, 1150, 1150, 1150, 1200, 1250, 1350,
+  ]
+  for (const [i, delay] of delays.entries()) {
+    await page.clock.runFor(delay + 10)
+    await expect(instrument).toHaveAttribute("data-beat", String(i + 1))
+  }
+  await page.clock.runFor(14500)
+  await expect(instrument).toHaveAttribute("data-beat", "11")
+  await page.clock.runFor(700)
+  await expect(instrument).toHaveAttribute("data-beat", "0")
+  await expect(button).toHaveAttribute("aria-pressed", "true")
 })

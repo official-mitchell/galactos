@@ -25,5 +25,5 @@ test('hero copy and diagram stay readable at 390', async ({ page }) => {
     expect(clipped).toBeLessThanOrEqual(1)
   }
   await expect(hero.locator('.ribbon li:last-child strong')).toHaveText(/Next Charge Still Scheduled/)
-  await expect(hero.locator('.consequence')).toContainText('charged again')
+  await expect(hero.locator('.consequence')).toContainText('Your agents promised it would work, it didn’t.')
 })

@@ -31,7 +31,7 @@ function Opening() {
         </a>
         <div className="split">
           <div>
-            <p className="kicker">How It Works · Support Case C-184</p>
+            <p className="kicker">How It Works · Illustrative Support Case</p>
             <h1>
               Support closed the ticket at 09:03. <em>Was it safe</em> to tell
               the customer the subscription was canceled?
@@ -92,7 +92,7 @@ const steps = [
   [
     "Trace Execution",
     "What did each system do?",
-    "09:02 · Refund accepted and cancellation queued. 09:03 · Support closed C-184.",
+    "09:02 · Refund accepted and cancellation queued. 09:03 · Support closed the ticket.",
   ],
   [
     "Verify Actual State",
@@ -474,7 +474,7 @@ function Artifacts() {
       </div>
     </div>,
     <div className="map-plate">
-      <div className="kicker">C-184 · Reported Actions → Independent Reads</div>
+      <div className="kicker">Reported Actions → Independent Reads</div>
       {[
         ["09:02", "Refund Accepted", "10:05 · Payment Ledger", "Pending"],
         [
@@ -529,7 +529,7 @@ function Artifacts() {
           ],
           [
             "Evidence",
-            "C-184 · Subscription Record and Billing Schedule. The ledger shows a pending refund within its window.",
+            "Subscription Record and Billing Schedule. The ledger shows a pending refund within its window.",
           ],
           [
             "Consequence",
@@ -582,7 +582,7 @@ function Artifacts() {
   return (
     <section className="chapter night" id="section-artifacts">
       <div className="measure">
-        <p className="kicker">Sample Handoff · C-184</p>
+        <p className="kicker">Sample Handoff</p>
         <h2>
           Reliability Diagnostic <em>Artifacts in Depth</em>
         </h2>
@@ -645,6 +645,20 @@ function Scope() {
           </a>
         </div>
         <dl className="ruled">
+          <div>
+            <dt>Reliability Diagnostic</dt>
+            <dd>
+              A paid investigation of one workflow using agreed evidence.
+              Findings include recommended owners and next steps.
+            </dd>
+          </div>
+          <div>
+            <dt>Optional Fix-It Sprint</dt>
+            <dd>
+              Implements a working control at the agreed point in your system.
+              Your engineers review the change.
+            </dd>
+          </div>
           <div>
             <dt>Before Access</dt>
             <dd>

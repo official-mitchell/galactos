@@ -30,6 +30,7 @@ Format:
 ---
 
 ## 2026-12-28
+- [Codex] Refined the hero, case replay and record checks, sample handoff, recognition, and the evidence fallback diagram. Fixed a capture-only hydration warning.
 - [Codex] Removed the arrow from the hero’s Describe your workflow button.
 
 ## 2026-12-21

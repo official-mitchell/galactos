@@ -1,7 +1,10 @@
 import { type ReactNode } from "react"
 import {
   ArrowRight,
-  ArrowUpRight,
+  ChevronDown,
+  FileSearch,
+  Search,
+  ShieldCheck,
   BrainCircuit,
   BookOpen,
   Braces,
@@ -62,15 +65,17 @@ const cases = [
       "Is another charge due?",
     ],
     request: "Cancel my subscription and refund my last payment.",
-    deadline:
-      "Renewal off by 10:00 · Refund settled within three business days",
+    requirements: [
+      "Renewal off by 10:00",
+      "Refund settled within three business days",
+    ],
     events: [
       "Intent Classified",
       "Policy Retrieved",
       "Refund Accepted",
       "Cancellation Queued",
     ],
-    closed: "Support closed ticket C-184 at 09:03.",
+    closed: "Support closed the ticket at 09:03.",
     checks: [
       [
         "Payment Ledger",
@@ -107,7 +112,10 @@ const cases = [
       "Did a retry succeed?",
     ],
     request: "Assign my demo to a rep and send me a booking link.",
-    deadline: "An assigned owner and a delivered link by the next business day",
+    requirements: [
+      "An assigned owner",
+      "Booking link delivered by the next business day",
+    ],
     events: [
       "Demo Identified",
       "Routing Rule Found",
@@ -139,8 +147,10 @@ const cases = [
       "Did a reminder go out?",
     ],
     request: "Apply my payment and stop the reminder emails.",
-    deadline:
-      "Payment posted at 14:00 · Suppress reminders before the 15:00 run",
+    requirements: [
+      "Payment applied to the invoice",
+      "Reminders suppressed before the 15:00 run",
+    ],
     events: [
       "Invoice Matched",
       "Account Found",
@@ -173,13 +183,11 @@ const systems = [
   [Layers, "Queue"],
   [Database, "System of Record"],
 ] as const
-const timing = [800, 760, 760, 760, 1050, 1100, 850, 850, 900, 950, 850, 13500]
+const timing = [
+  850, 1100, 950, 1100, 1150, 1150, 1150, 1150, 1200, 1250, 1350, 15000,
+]
 export function CaseStudy() {
-  const { ref, step, cycle, select, control, readingProps } = useSequence(
-    timing,
-    cases.length,
-    true,
-  )
+  const { ref, step, cycle, select, control, run } = useSequence(timing, true)
   const item = cases[cycle]
   return (
     <Spread id="case">
@@ -193,7 +201,7 @@ export function CaseStudy() {
           APIs, queues, automation, approvals, and the system of record.
         </p>
       </div>
-      <div ref={ref} className="instrument" data-beat={step} {...readingProps}>
+      <div ref={ref} className="instrument" data-beat={step}>
         <div className="switcher">
           <span className="kicker">Illustrative Cases</span>
           <div className="selectors">
@@ -210,42 +218,30 @@ export function CaseStudy() {
               </button>
             ))}
           </div>
-          {control}
         </div>
-        <div className="case-body" key={cycle}>
+        <div className="case-body" key={run}>
           <div className="obligation">
-            <h3>“{item.request}”</h3>
-            <p>{item.deadline}</p>
+            <h3 className="case-label">Request</h3>
+            <blockquote>“{item.request}”</blockquote>
           </div>
-          <ol className="systems">
-            {systems.map(([Icon, name], i) => {
-              const reported = step > (i === 4 ? 5 : i)
-              return (
-                <li className={reported ? "read" : ""} key={name}>
-                  <span className="machine">
-                    <Icon />
-                    {reported && <Check className="tick" />}
-                  </span>
-                  <b>{name}</b>
-                  <span>
-                    {reported
-                      ? (item.events[i] ?? "Independent Read")
-                      : i === 4
-                        ? "Not Yet Read"
-                        : "Awaiting Event"}
-                  </span>
-                </li>
-              )
-            })}
-          </ol>
-          <div className="closure" data-shown={step >= 5}>
-            <CircleCheck />
-            {item.closed}
+          <div className="case-question">
+            <h3 className="case-label">The Question</h3>
+            <p className="case-question-text">{item.question}</p>
+            <ul className="requirements" aria-label="Completion requirements">
+              {item.requirements.map((requirement, i) => {
+                const Icon = i === 0 ? FileCheck : Clock
+                return (
+                  <li key={requirement}>
+                    <Icon /> {requirement}
+                  </li>
+                )
+              })}
+            </ul>
           </div>
-          <div className="check-title kicker">Check the Records</div>
+          <h3 className="case-label">Verified Completion</h3>
           <div className="checks">
             {item.checks.map(([record, state, note, status], i) => {
-              const read = step >= 6 + i
+              const read = step >= 1 + i
               const Icon =
                 !read || status === "pending"
                   ? Clock
@@ -264,30 +260,58 @@ export function CaseStudy() {
               )
             })}
           </div>
+          <h3 className="case-label workflow-label" data-shown={step >= 4}>
+            The Workflow
+          </h3>
+          <ol className="systems">
+            {systems.map(([Icon, name], i) => {
+              const reported = step >= 4 + i
+              return (
+                <li className={reported ? "read" : ""} key={name}>
+                  <span className="machine" data-shown={reported}>
+                    <Icon />
+                    {reported && <Check className="tick" />}
+                  </span>
+                  <b data-shown={reported}>{name}</b>
+                  <span data-shown={reported}>
+                    {item.events[i] ?? "Independent Read"}
+                  </span>
+                </li>
+              )
+            })}
+          </ol>
+          <div className="closure" data-shown={step >= 9}>
+            <CircleCheck />
+            {item.closed}
+          </div>
           <div className="interpretation">
-            {step < 9 && (
-              <div className="pending-question">
-                <span className="kicker">The Question</span>
-                <h3>{item.question}</h3>
-              </div>
-            )}
-            <div className="verdict" data-shown={step >= 9}>
+            <h3 className="case-label" data-shown={step >= 10}>
+              Post-Mortem Analysis
+            </h3>
+            <div className="verdict" data-shown={step >= 10}>
               <p className="kicker warn">Incomplete</p>
-              <h3>{item.verdict}</h3>
+              <h4>{item.verdict}</h4>
               <p>{item.consequence}</p>
             </div>
-            <div className="inquiry" data-shown={step >= 10}>
-              <p>
-                <strong>Possible Cause</strong>
-                {item.cause}
-              </p>
-              <p>
-                <strong>How to Check</strong>
-                {item.test}
-              </p>
+            <div className="inquiry" data-shown={step >= 11}>
+              <div>
+                <Search />
+                <p>
+                  <strong>Possible Cause</strong>
+                  {item.cause}
+                </p>
+              </div>
+              <div>
+                <FileSearch />
+                <p>
+                  <strong>How to Check</strong>
+                  {item.test}
+                </p>
+              </div>
             </div>
           </div>
         </div>
+        <div className="case-playback">{control}</div>
       </div>
     </Spread>
   )
@@ -350,6 +374,29 @@ const files = [
     "Change and ownership notes",
   ],
 ] as const
+const handoffTiming = [1200, 1550, 0]
+function HandoffCheck() {
+  const { ref, step, control } = useSequence(handoffTiming)
+  return (
+    <div className="handoff-check" ref={ref}>
+      <ol aria-label="Example handoff check">
+        {([
+          [Layers, "Queue accepts request"],
+          [ShieldCheck, "Check the downstream record"],
+          [
+            UserRoundCheck,
+            "Keep open and route to an owner if the record disagrees",
+          ],
+        ] as const).map(([Icon, label], i) => (
+          <li key={label} data-shown={step >= i}>
+            <Icon /> {label}
+          </li>
+        ))}
+      </ol>
+      {control}
+    </div>
+  )
+}
 export function Handoff() {
   return (
     <Spread id="deliverables" ink>
@@ -359,8 +406,9 @@ export function Handoff() {
           <em>keep</em>.
         </h2>
         <p>
-          The Reliability Diagnostic gets you started, the optional Fix-It
-          Sprint adds runnable checks and a working control.
+          The <strong>Reliability Diagnostic</strong> gets you started. The
+          optional <strong>Fix-It Sprint</strong> adds runnable checks and a
+          working control.
         </p>
       </div>
       <div className="inventory">
@@ -391,42 +439,14 @@ export function Handoff() {
           ))}
         </div>
         <aside className="folio" id="section-artifacts">
-          <div className="kicker">Worked Finding · C-184</div>
-          <h3>The queue accepted the job. Did billing stop the renewal?</h3>
-          <dl>
-            {[
-              ["09:02", "Queue", "Accepted"],
-              ["10:00", "Cutoff", "Renewal must be off"],
-              ["10:05", "Billing", "Still scheduled"],
-            ].map(([time, name, state]) => (
-              <div key={time}>
-                <dt>
-                  {time} · {name}
-                </dt>
-                <dd>{state}</dd>
-              </div>
-            ))}
-          </dl>
-          <p>
-            <strong>Proposed Control</strong>Hold closure until billing confirms
-            the change. Route missed cutoffs to Billing Operations.
-          </p>
-          <a href="/method#section-artifacts" className="text-link">
-            Inspect the Sample Handoff <ArrowUpRight />
+          <h3>
+            Your queue accepted the request. Does your agent handoff work?
+          </h3>
+          <HandoffCheck />
+          <a href="/method#section-artifacts" className="action">
+            Inspect the Sample Handoff <ArrowRight />
           </a>
         </aside>
-      </div>
-      <div className="scope-note">
-        <p>
-          The <strong>Reliability Diagnostic</strong> is a paid investigation of
-          one workflow using agreed evidence. Findings include recommended
-          owners and next steps.
-        </p>
-        <p>
-          The optional <strong>Fix-It Sprint</strong> implements a working
-          control at the agreed point in your system. Your engineers review the
-          change.
-        </p>
       </div>
       <div className="objection">
         <h3>
@@ -508,6 +528,7 @@ export function RecognitionGrid() {
                 <b>{title}</b>
                 <span>{impact}</span>
               </span>
+              <ChevronDown className="signal-toggle" aria-hidden="true" />
             </summary>
             <p>{question}</p>
           </details>

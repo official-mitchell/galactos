@@ -1,7 +1,7 @@
 /* 2026-11-03: MAX-996 dev-only capture bridge.
    Accepts ?motion=final|reduced|live and exposes window.__galactos.
    No motion library is installed. ScrollTrigger.refresh runs only when that global exists.
-   seek() sets data-motion-progress and scrolls within the section. motion=final marks every section at progress 1. */
+   seek() sets data-motion-progress and scrolls within the section. */
 export function installGalactosHarness(): void {
   if (window.__galactos) return
 
@@ -25,11 +25,6 @@ export function installGalactosHarness(): void {
       document.documentElement.dataset.scrollTrigger = 'refreshed'
     } else {
       document.documentElement.dataset.scrollTrigger = 'absent'
-    }
-    if (document.documentElement.dataset.motion === 'final') {
-      document.querySelectorAll('section[id^="section-"]').forEach((el) => {
-        el.setAttribute('data-motion-progress', '1')
-      })
     }
     document.documentElement.dataset.galactosReady = 'true'
   })()

@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import { trackContact, trackEvent } from "../../analytics/track"
 import { storySectionProps } from "../../content/sections"
 import { useSequence } from "../../motion/useSequence"
@@ -46,7 +46,7 @@ export function Hero() {
             Describe your workflow
           </a>
           <a className="action secondary" href="/method#section-artifacts">
-            See what your team receives <ArrowUpRight />
+            See what your team receives <ArrowRight />
           </a>
         </div>
         <p className="credit">
@@ -59,9 +59,7 @@ export function Hero() {
           data-running={running}
         >
           <div className="story-caption">
-            <span>
-              Illustrative Workflow <b>·</b> C-184
-            </span>
+            <h2>When the workflow breaks</h2>
             {control}
           </div>
           <ol className="ribbon">
@@ -107,7 +105,7 @@ export function Hero() {
             ))}
           </ol>
           <p className="consequence" data-shown={step === 5}>
-            The customer may be <em>charged again</em>.
+            Your agents promised it would work, <em>it didn’t</em>.
           </p>
         </div>
       </div>

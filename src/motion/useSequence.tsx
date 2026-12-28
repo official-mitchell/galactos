@@ -5,8 +5,7 @@ import { Pause, Play } from "lucide-react"
 // Prerender every observation. Only start the clock in a visible, motion-enabled browser.
 export function useSequence(
   delays: readonly number[],
-  cycles = 1,
-  repeat = false,
+  restartSelected = false,
 ) {
   const ref = useRef<HTMLDivElement>(null)
   const [ready, setReady] = useState(false)
@@ -15,7 +14,7 @@ export function useSequence(
   const [paused, setPaused] = useState(false)
   const [cycle, setCycle] = useState(0)
   const [step, setStep] = useState(0)
-  const [reading, setReading] = useState(false)
+  const [run, setRun] = useState(0)
   const last = delays.length - 1
   useEffect(() => {
     setReady(true)
@@ -54,22 +53,23 @@ export function useSequence(
     }
   }, [])
   const running =
-    visible && enabled && !paused && !(step === last && (reading || !repeat))
+    visible && enabled && !paused && !(step === last && !restartSelected)
   useEffect(() => {
     if (!running) return
     const timer = window.setTimeout(() => {
       if (step < last) setStep(step + 1)
       else {
         setStep(0)
-        setCycle((c) => (c + 1) % cycles)
+        setRun((count) => count + 1)
       }
     }, delays[step])
     return () => clearTimeout(timer)
-  }, [step, delays, cycles, last, running])
+  }, [step, delays, last, running, run])
   function select(index: number) {
     setCycle(index)
-    setStep(last)
-    setPaused(true)
+    setStep(restartSelected ? 0 : last)
+    setPaused(!restartSelected)
+    setRun((count) => count + 1)
   }
   return {
     ref,
@@ -78,20 +78,14 @@ export function useSequence(
     select,
     step: enabled ? step : last,
     running,
-    readingProps: {
-      onMouseEnter: () => setReading(true),
-      onMouseLeave: () => setReading(!!ref.current?.matches(":focus-within")),
-      onFocus: () => setReading(true),
-      onBlur: () => setReading(!!ref.current?.matches(":hover")),
-    },
-    control: enabled && (repeat || step < last) && (
+    run,
+    control: enabled && (restartSelected || step < last) && (
       <button
         type="button"
         className="time-control"
         aria-label={paused ? "Resume animation" : "Pause animation"}
         onClick={() => {
           setPaused(!paused)
-          if (paused) setReading(false)
         }}
       >
         {paused ? <Play /> : <Pause />}

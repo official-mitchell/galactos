@@ -20,13 +20,22 @@ test("opening stays centered above the five illustrated moments", async ({
 test("request leads to a local closure, then a billing read", async ({
   page,
 }) => {
+  await page.clock.install()
   await page.goto("/")
   const story = page.locator(".story")
-  await expect(story).toHaveAttribute("data-ready", "true")
+  await story.scrollIntoViewIfNeeded()
+  await expect(story).toHaveAttribute("data-running", "true")
   await expect(story).not.toContainText("Ticket Closed")
-  await expect(story).toContainText("Ticket Closed", { timeout: 7000 })
+  await page.clock.runFor(1300)
+  await expect(story).toContainText("Refund Accepted")
+  await page.clock.runFor(1100)
+  await expect(story).toContainText("Cancellation Queued")
+  await page.clock.runFor(1100)
+  await expect(story).toContainText("Ticket Closed")
   await expect(story).not.toContainText("Next Charge Still Scheduled")
+  await page.clock.runFor(1500)
   await expect(story).toContainText("Next Charge Still Scheduled")
+  await page.clock.runFor(900)
   await expect(story.locator(".consequence")).toHaveCSS("opacity", "1")
 })
 test("reduced motion makes the completed illustration immediately available", async ({

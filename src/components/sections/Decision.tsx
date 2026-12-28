@@ -2,6 +2,9 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
+  Database,
+  GitPullRequest,
+  UserRoundCheck,
   Clock3,
   CircleHelp,
   TriangleAlert,
@@ -16,61 +19,57 @@ import {
 import { Spread } from "./Investigation"
 import { useSequence } from "../../motion/useSequence"
 
-const clock = [700, 950, 1100, 900, 0]
 export function Explanation() {
-  const { step, ref, control } = useSequence(clock)
   return (
     <Spread id="mechanism" ink>
       <div className="split">
         <div>
-          <p className="kicker">One Request Across All Records</p>
           <h2>
             Gaps appear when nobody follows a request across the{" "}
             <em>whole workflow</em>.
           </h2>
-          <p>
-            Pick a ticket marked resolved. Which record would tell you whether
-            the customer got what they asked for?
-          </p>
-          <p>
-            The billing schedule shows whether the next charge is still due. The
-            support dashboard only shows who closed the ticket.
-          </p>
+          <p>Ask yourself what records verify task completion.</p>
         </div>
-        <div className="axis" ref={ref}>
-          <div className="pair">
-            <span className="kicker">C-184 · Shared Timeline</span>
-            {control}
-          </div>
-          <div className="timeband">
-            <i />
-            <span>09:03</span>
-            <span>57 minutes</span>
-            <span>10:00</span>
-          </div>
-          {[
-            ["Payments", "Was the refund accepted?", "09:02 · Accepted"],
-            ["Support", "Was the ticket closed?", "09:03 · Closed"],
-            ["Billing", "Did renewal stop by 10:00?", "10:05 · Still On"],
-          ].map(([team, q, event], i) => (
-            <div key={team} className="lane">
-              <div>
-                <strong>{team}</strong>
-                <p>{q}</p>
-              </div>
-              <span data-shown={step > i}>{event}</span>
+        <div className="evidence-path">
+          <div className="evidence-read">
+            <Database />
+            <div>
+              <h3>Read the records that prove the outcome</h3>
+              <p>For a cancellation and refund, check both conditions.</p>
             </div>
-          ))}
-          <p data-shown={step === 4}>
-            By the time the cutoff passed, the ticket had been closed for{" "}
-            <strong>57 minutes</strong>.
-          </p>
+          </div>
+          <dl className="evidence-records">
+            <div>
+              <dt>Was renewal stopped?</dt>
+              <dd>Billing schedule</dd>
+            </div>
+            <div>
+              <dt>Did the refund settle?</dt>
+              <dd>Payment ledger</dd>
+            </div>
+          </dl>
+          <div className="evidence-branches">
+            <div>
+              <Check />
+              <h4>Records confirm both</h4>
+              <p>Close the request and record what verified it.</p>
+            </div>
+            <div>
+              <GitPullRequest />
+              <h4>Evidence is missing or disagrees</h4>
+              <p>Keep the request open. Recheck by the deadline.</p>
+              <p className="evidence-owner">
+                <UserRoundCheck /> If it’s still unresolved, assign it to the
+                workflow owner.
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </Spread>
   )
 }
-const verifyTimes = [650, 750, 800, 1100, 1000, 1000, 0]
+const verifyTimes = [850, 950, 1000, 1300, 1250, 1250, 0]
 export function Comparison() {
   const { ref, step, control } = useSequence(verifyTimes)
   return (
@@ -151,7 +150,7 @@ export function Walkthrough() {
         <div>
           <p>
             Was it safe to tell the customer their subscription was canceled?
-            Trace C-184 from a support promise to a proposed repair, then
+            Trace the request from a support promise to a proposed repair, then
             inspect the evidence yourself.
           </p>
           <a className="text-link" href="/method">
@@ -268,7 +267,7 @@ export function Practitioner() {
           </a>
         </div>
         <aside className="margin-note">
-          <p className="kicker">An Investigation Note · C-184</p>
+          <p className="kicker">An Investigation Note</p>
           <h3>“Accepted” is a dangerous place to retry.</h3>
           <p>
             Missing confirmation could mean the refund succeeded and the
