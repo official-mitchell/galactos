@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight } from "lucide-react"
+import { ArrowUpRight } from "lucide-react"
 import { trackContact, trackEvent } from "../../analytics/track"
 import { storySectionProps } from "../../content/sections"
 import { useSequence } from "../../motion/useSequence"
@@ -43,7 +43,7 @@ export function Hero() {
               trackEvent({ name: "nav_click", target: "section-cta" })
             }}
           >
-            Describe your workflow <ArrowRight />
+            Describe your workflow
           </a>
           <a className="action secondary" href="/method#section-artifacts">
             See what your team receives <ArrowUpRight />

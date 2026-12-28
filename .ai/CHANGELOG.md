@@ -29,6 +29,9 @@ Format:
 
 ---
 
+## 2026-12-28
+- [Codex] Removed the arrow from the hero’s Describe your workflow button.
+
 ## 2026-12-21
 - [Codex] Built the v0.6.0 landing and method pages with illustrated traces, C-184 exhibits and files, scoped offers and direct contact. Updated navigation, motion, responsive and handoff checks plus the phone baseline.
 
