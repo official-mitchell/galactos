@@ -5,12 +5,15 @@ test("the refund is pending, cancellation overdue and cause uncertain", async ({
   await page.goto("/?motion=final")
   await expect(page.locator(".checks .pending")).toContainText("Refund Pending")
   await expect(page.locator(".checks .failed")).toHaveCount(2)
+  await expect(page.locator(".checks p")).toHaveCount(0)
+  await expect(page.locator(".case-consequence svg")).toBeVisible()
   await expect(page.locator(".inquiry")).toContainText("Possible Cause")
-  await expect(page.locator(".evidence-records dd")).toHaveText([
-    "Billing schedule",
-    "Payment ledger",
-  ])
-  await expect(page.locator(".evidence-owner")).toContainText("workflow owner")
+  await expect(
+    page.locator(".evidence-records dd > span:last-child"),
+  ).toHaveText(["Billing Schedule", "Payment Ledger"])
+  await expect(page.locator(".evidence-branches > div").last()).toContainText(
+    "workflow owner",
+  )
   await expect(page.locator(".case-body h3")).toHaveText([
     "Cancel my subscription and refund my last payment.",
     "Verified Completion",
@@ -39,10 +42,10 @@ test("each case pairs a five-stage trace with three record reads", async ({
     await expect(page.locator(".verdict")).toContainText(term)
   }
 })
-test("selecting a case restarts it and the same case replays after the hold", async ({
+test("case records reveal one at a time and the next case starts after the hold", async ({
   page,
 }) => {
-  test.setTimeout(60000)
+  test.setTimeout(90000)
   await page.clock.install()
   await page.goto("/")
   const instrument = page.locator(".instrument")
@@ -71,27 +74,35 @@ test("selecting a case restarts it and the same case replays after the hold", as
   await instrument.locator(".switcher").click({ position: { x: 5, y: 5 } })
   await expect(instrument).toHaveAttribute("data-paused", "false")
   const delays = [
-    850, 1100, 950, 1100, 1150, 1150, 1150, 1150, 1200, 1250, 1350,
+    850, 1100, 950, 950, 950, 1100, 1150, 1150, 1150, 1150, 1200, 1250, 1350,
   ]
+  const columns = checks.locator(":scope > div")
+  const workflow = instrument.locator(".systems")
   for (const [i, delay] of delays.entries()) {
     await page.clock.fastForward(delay + 10)
-    await expect(instrument).toHaveAttribute("data-beat", String(i + 1))
-    if (i === 0) {
+    const beat = i + 1
+    await expect(instrument).toHaveAttribute("data-beat", String(beat))
+    if (beat === 1) {
       await expect(request).toBeVisible()
       await expect(question).toBeHidden()
     }
-    if (i === 1) {
+    if (beat === 2) {
       await expect(question).toBeVisible()
       await expect(checks).toBeHidden()
     }
-    if (i === 2) {
+    if (beat >= 3 && beat <= 5) {
       await expect(checks).toBeVisible()
-      await expect(instrument.locator(".machine").first()).toBeHidden()
+      await expect(columns.filter({ visible: true })).toHaveCount(beat - 2)
+      await expect(workflow).toBeHidden()
     }
   }
   await page.clock.fastForward(14500)
-  await expect(instrument).toHaveAttribute("data-beat", "11")
+  await expect(instrument).toHaveAttribute("data-beat", "13")
+  await expect(button).toHaveAttribute("aria-pressed", "true")
   await page.clock.fastForward(700)
   await expect(instrument).toHaveAttribute("data-beat", "0")
-  await expect(button).toHaveAttribute("aria-pressed", "true")
+  await expect(
+    instrument.getByRole("button", { name: "Invoice Collection" }),
+  ).toHaveAttribute("aria-pressed", "true")
+  await expect(button).toBeFocused()
 })

@@ -7,6 +7,7 @@ export function useSequence(
   delays: readonly number[],
   restartSelected = false,
   hold = false,
+  selectionCount = 1,
 ) {
   const ref = useRef<HTMLDivElement>(null)
   const [ready, setReady] = useState(false)
@@ -61,11 +62,13 @@ export function useSequence(
       if (step < last) setStep(step + 1)
       else {
         setStep(0)
+        if (selectionCount > 1)
+          setCycle((index) => (index + 1) % selectionCount)
         setRun((count) => count + 1)
       }
     }, delays[step])
     return () => clearTimeout(timer)
-  }, [step, delays, last, running, run])
+  }, [step, delays, last, running, run, selectionCount])
   function select(index: number) {
     setCycle(index)
     setStep(restartSelected ? 0 : last)

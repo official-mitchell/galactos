@@ -3,8 +3,8 @@ import {
   ArrowUpRight,
   Check,
   Database,
-  GitPullRequest,
-  UserRoundCheck,
+  FileText,
+  CircleCheck,
   Clock3,
   CircleHelp,
   TriangleAlert,
@@ -33,35 +33,59 @@ export function Explanation() {
         </div>
         <div className="evidence-path">
           <div className="evidence-read">
-            <Database />
-            <div>
-              <h3>Read the records that prove the outcome</h3>
-              <p>For a cancellation and refund, check both conditions.</p>
-            </div>
+            <Database aria-hidden="true" />
+            <h3>Read the records that prove the outcome</h3>
           </div>
+          <p className="evidence-context">
+            For a cancellation and refund, check both conditions.
+          </p>
           <dl className="evidence-records">
-            <div>
-              <dt>Was renewal stopped?</dt>
-              <dd>Billing schedule</dd>
-            </div>
-            <div>
-              <dt>Did the refund settle?</dt>
-              <dd>Payment ledger</dd>
-            </div>
+            {[
+              ["Was renewal stopped?", "Billing Schedule"],
+              ["Did the refund settle?", "Payment Ledger"],
+            ].map(([question, record]) => (
+              <div key={record}>
+                <dt>
+                  <span className="evidence-label">Question</span>
+                  <span>
+                    <CircleHelp aria-hidden="true" />
+                    {question}
+                  </span>
+                </dt>
+                <dd>
+                  <span className="evidence-label">Authoritative Record</span>
+                  <span>
+                    <FileText aria-hidden="true" />
+                    {record}
+                  </span>
+                </dd>
+              </div>
+            ))}
           </dl>
+          <h4 className="evidence-next">
+            What to do after checking both records
+          </h4>
           <div className="evidence-branches">
             <div>
-              <Check />
-              <h4>Records confirm both</h4>
-              <p>Close the request and record what verified it.</p>
+              <h5>
+                <CircleCheck aria-hidden="true" />
+                Both conditions verified
+              </h5>
+              <p>
+                Close the request when the schedule shows renewal was stopped
+                and the ledger shows the refund settled. Record both results on
+                the ticket.
+              </p>
             </div>
             <div>
-              <GitPullRequest />
-              <h4>Evidence is missing or disagrees</h4>
-              <p>Keep the request open. Recheck by the deadline.</p>
-              <p className="evidence-owner">
-                <UserRoundCheck /> If it’s still unresolved, assign it to the
-                workflow owner.
+              <h5>
+                <Clock3 aria-hidden="true" />
+                Completion still unverified
+              </h5>
+              <p>
+                Keep the request open if renewal is still scheduled, the refund
+                hasn’t settled, or a record is unavailable. Recheck by the
+                deadline and assign any unresolved issue to the workflow owner.
               </p>
             </div>
           </div>

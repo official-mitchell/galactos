@@ -11,6 +11,7 @@ import {
   Layers,
   Database,
   CircleCheck,
+  CircleHelp,
   Clock,
   TriangleAlert,
   Check,
@@ -64,11 +65,6 @@ const cases = [
   {
     name: "Refund and Cancel",
     question: "Did billing stop the next charge in time?",
-    probes: [
-      "Has the refund settled?",
-      "Is the subscription active?",
-      "Is another charge due?",
-    ],
     request: "Cancel my subscription and refund my last payment.",
     requirements: [
       "Renewal off by 10:00",
@@ -82,24 +78,9 @@ const cases = [
     ],
     closed: "Support closed the ticket at 09:03.",
     checks: [
-      [
-        "Payment Ledger",
-        "Refund Pending",
-        "Within the settlement window",
-        "pending",
-      ],
-      [
-        "Subscription Record",
-        "Still Active",
-        "Checked at 10:05, after cutoff",
-        "failed",
-      ],
-      [
-        "Billing Schedule",
-        "Renewal Scheduled",
-        "Next charge still on file",
-        "failed",
-      ],
+      ["Payment Ledger", "Refund Pending", "pending"],
+      ["Subscription Record", "Still Active", "failed"],
+      ["Billing Schedule", "Renewal Scheduled", "failed"],
     ],
     verdict: "Cancellation missed the cutoff.",
     consequence:
@@ -111,11 +92,6 @@ const cases = [
   {
     name: "Lead Follow-Up",
     question: "Can the prospect actually book the demo?",
-    probes: [
-      "Is there an owner?",
-      "Was the link delivered?",
-      "Did a retry succeed?",
-    ],
     request: "Assign my demo to a rep and send me a booking link.",
     requirements: [
       "An assigned owner",
@@ -129,14 +105,9 @@ const cases = [
     ],
     closed: "The CRM closed the task when the email entered the queue.",
     checks: [
-      ["CRM", "Owner Assigned", "The rep is on the account", "verified"],
-      ["Mail Server", "Message Bounced", "Delivery was rejected", "failed"],
-      [
-        "Delivery Log",
-        "No Replacement",
-        "No delivery by the deadline",
-        "failed",
-      ],
+      ["CRM", "Owner Assigned", "verified"],
+      ["Mail Server", "Message Bounced", "failed"],
+      ["Delivery Log", "No Replacement", "failed"],
     ],
     verdict: "The booking link never arrived.",
     consequence: "The rep must follow up before the prospect moves on.",
@@ -146,11 +117,6 @@ const cases = [
   {
     name: "Invoice Collection",
     question: "Did collections suppress the next reminder?",
-    probes: [
-      "Was payment applied?",
-      "Was it in time?",
-      "Did a reminder go out?",
-    ],
     request: "Apply my payment and stop the reminder emails.",
     requirements: [
       "Payment applied to the invoice",
@@ -164,14 +130,9 @@ const cases = [
     ],
     closed: "Finance closed the case after a successful sync.",
     checks: [
-      ["Ledger", "Zero Balance", "Payment posted at 14:00", "verified"],
-      [
-        "Run Schedule",
-        "Cutoff Met",
-        "Posting preceded the 15:00 run",
-        "verified",
-      ],
-      ["Collections", "Reminder Sent", "Dispatched at 15:02", "failed"],
+      ["Ledger", "Zero Balance", "verified"],
+      ["Run Schedule", "Cutoff Met", "verified"],
+      ["Collections", "Reminder Sent", "failed"],
     ],
     verdict: "A paid customer got a reminder.",
     consequence:
@@ -188,12 +149,18 @@ const systems = [
   [Layers, "Queue"],
   [Database, "System of Record"],
 ] as const
+const verificationStart = 3
+const workflowStart = 6
+const closureBeat = workflowStart + systems.length
+const verdictBeat = closureBeat + 1
+const analysisBeat = verdictBeat + 1
 const timing = [
-  850, 1100, 950, 1100, 1150, 1150, 1150, 1150, 1200, 1250, 1350, 15000,
+  850, 1100, 950, 950, 950, 1100, 1150, 1150, 1150, 1150, 1200, 1250, 1350,
+  15000,
 ]
 export function CaseStudy() {
   const { ref, step, cycle, select, enabled, paused, togglePaused, run } =
-    useSequence(timing, true)
+    useSequence(timing, true, false, cases.length)
   const { pointerProps, isStationaryClick } = useStationaryClick()
   const item = cases[cycle]
   return (
@@ -288,38 +255,44 @@ export function CaseStudy() {
               })}
             </ul>
           </div>
-          <div data-shown={step >= 3}>
+          <div
+            className="case-verification"
+            data-shown={step >= verificationStart}
+          >
             <h3 className="case-label">Verified Completion</h3>
             <div className="checks">
-              {item.checks.map(([record, state, note, status], i) => {
-                const read = step >= 3
+              {item.checks.map(([record, state, status], i) => {
                 const Icon =
-                  !read || status === "pending"
+                  status === "pending"
                     ? Clock
                     : status === "failed"
                       ? TriangleAlert
                       : CircleCheck
                 return (
-                  <div key={record} className={read ? status : ""}>
+                  <div
+                    key={record}
+                    className={status}
+                    data-shown={step >= verificationStart + i}
+                  >
                     <b>{record}</b>
                     <strong>
-                      <Icon />
-                      {read ? state : "Unread"}
+                      <Icon aria-hidden="true" />
+                      {state}
                     </strong>
-                    <p>
-                      <ClockText>{read ? note : item.probes[i]}</ClockText>
-                    </p>
                   </div>
                 )
               })}
             </div>
           </div>
-          <h3 className="case-label workflow-label" data-shown={step >= 4}>
+          <h3
+            className="case-label workflow-label"
+            data-shown={step >= workflowStart}
+          >
             The Workflow
           </h3>
-          <ol className="systems" data-shown={step >= 4}>
+          <ol className="systems" data-shown={step >= workflowStart}>
             {systems.map(([Icon, name], i) => {
-              const reported = step >= 4 + i
+              const reported = step >= workflowStart + i
               return (
                 <li className={reported ? "read" : ""} key={name}>
                   <span className="machine" data-shown={reported}>
@@ -334,22 +307,25 @@ export function CaseStudy() {
               )
             })}
           </ol>
-          <div className="closure" data-shown={step >= 9}>
+          <div className="closure" data-shown={step >= closureBeat}>
             <CircleCheck />
             <span>
               <ClockText>{item.closed}</ClockText>
             </span>
           </div>
           <div className="interpretation">
-            <h3 className="case-label" data-shown={step >= 10}>
+            <h3 className="case-label" data-shown={step >= verdictBeat}>
               Post-Mortem Analysis
             </h3>
-            <div className="verdict" data-shown={step >= 10}>
+            <div className="verdict" data-shown={step >= verdictBeat}>
               <p className="kicker warn">Incomplete</p>
               <h4>{item.verdict}</h4>
-              <p>{item.consequence}</p>
+              <p className="case-consequence">
+                <TriangleAlert aria-hidden="true" />
+                <span>{item.consequence}</span>
+              </p>
             </div>
-            <div className="inquiry" data-shown={step >= 11}>
+            <div className="inquiry" data-shown={step >= analysisBeat}>
               <div>
                 <Search />
                 <p>
@@ -616,7 +592,10 @@ export function RecognitionGrid() {
               </span>
               <ChevronDown className="signal-toggle" aria-hidden="true" />
             </summary>
-            <p>{question}</p>
+            <p className="signal-question">
+              <CircleHelp aria-hidden="true" />
+              <span>{question}</span>
+            </p>
           </details>
         ))}
       </div>

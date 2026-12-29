@@ -30,6 +30,7 @@ Format:
 ---
 
 ## 2026-12-28
+- [Codex] Staggered case verification and rotated case tabs after the hold. Refined hero and recognition typography and clarified the evidence panel.
 - [Codex] Applied browser feedback to the hero clocks and trace, case playback and typography, sample handoff, and cycling recognition cards.
 - [Codex] Refined the hero, case replay and record checks, sample handoff, recognition, and the evidence fallback diagram. Fixed a capture-only hydration warning.
 - [Codex] Removed the arrow from the hero’s Describe your workflow button.
