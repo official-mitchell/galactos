@@ -73,6 +73,7 @@ test("case records reveal one at a time and the next case starts after the hold"
   await expect(instrument).toHaveAttribute("data-beat", "0")
   await instrument.locator(".switcher").click({ position: { x: 5, y: 5 } })
   await expect(instrument).toHaveAttribute("data-paused", "false")
+  await button.focus()
   const delays = [
     850, 1100, 950, 950, 950, 1100, 1150, 1150, 1150, 1150, 1200, 1250, 1350,
   ]
