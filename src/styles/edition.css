@@ -261,17 +261,20 @@
 .track>div {display:grid;justify-items:center;position:relative;text-align:center;font-size:15px;font-weight:550;gap:12px}
 .track span {width:42px;height:42px;border:1px solid var(--rule);border-radius:50%;display:grid;place-items:center;font-size:16px}
 .track .reached span {background:var(--mint);color:var(--good);border-color:var(--good)}
-.track>div:not(:last-child):after {content:"";position:absolute;top:21px;height:1.5px;width:calc(100% - 64px);left:calc(50% + 32px);background:var(--rule)}
-.track>div.reached:after {background:var(--good);transition:background .6s}
-.track .reached:last-child:after {content:"";position:absolute;top:calc(100% + 8px);width:1.5px;height:45px;background:var(--blue);transform-origin:top;animation:drop .85s ease-out}
-.track .reached:last-child:before {content:"";position:absolute;top:calc(100% + 45px);width:10px;height:10px;border:solid var(--blue);border-width:0 2px 2px 0;transform:rotate(45deg)}
-@keyframes drop {from{transform:scaleY(0)}}
-.track.crosscheck {border:0;color:var(--blue)}
+.track:not(.crosscheck)>div:not(:last-child):after {content:"";position:absolute;top:21px;height:1.5px;width:calc(100% - 64px);left:calc(50% + 32px);background:var(--rule)}
+.track:not(.crosscheck)>div.reached:after {background:var(--good);transition:background .6s}
+.track.crosscheck {border:0;color:var(--blue);padding-top:0}
+.crosscheck>div::before {
+  content:"↓";position:absolute;bottom:calc(100% + 5px);left:50%;
+  transform:translateX(-50%);color:var(--blue);line-height:20px;
+}
 .crosscheck span {border:0;width:68px;background:var(--wash);border-radius:6px}
 .crosscheck>div:last-child,.crosscheck>div:nth-child(4) {color:var(--warning)}
 .crosscheck>div:last-child span,.crosscheck>div:nth-child(4) span {background:var(--peach)}
-.crosscheck>div:not(:last-child):after {width:calc(100% - 88px);left:calc(50% + 44px)}
-.outcomes {border-block:1px solid var(--rule);display:grid;grid-template-columns:repeat(3,1fr);gap:36px;padding-block:26px;font-size:16px}
+.outcomes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:720px;margin-inline:auto;font-size:16px}
+.outcomes p {padding:16px}
+.outcomes .verified-outcome {background:var(--wash);border:1px solid var(--blue);border-radius:8px}
+.outcomes p>span {display:block;margin-inline-start:30px}
 .outcomes strong {display:flex;align-items:center;gap:10px;margin-bottom:7px}
 .outcomes svg,.terminal {width:20px;height:20px}
 .terminal {display:inline-block;border:4px double currentColor;border-radius:50%}
@@ -305,17 +308,15 @@
  .decision {display:grid;gap:14px;justify-items:start}
  .track {grid-template-columns:repeat(4,1fr)}
  .track h3 {grid-column:span 4;margin-bottom:22px}
- .track .reached:last-child:after {height:86px}
- .track .reached:last-child:before {top:calc(100% + 86px)}
 }
 @media(max-width:680px){
  .track-pair {display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:28px 0}
+ .track-pair .track {grid-template-rows:subgrid;grid-row:span 5}
  .track {grid-template-columns:1fr;padding:0;gap:26px;grid-template-rows:60px repeat(4,1fr);border:0}
  .track h3 {grid-column:auto;text-align:center;font-size:22px;margin:0}
  .track>div {font-size:14px;gap:6px;height:100%;align-content:start}
- .track>div:not(:last-child):after,.track.crosscheck>div:not(:last-child):after {left:50%;top:calc(100% + 3px);width:1px;height:20px}
- .track .reached:last-child:after {left:calc(50% + 31px);width:calc(100% - 52px);height:1.5px;top:21px}
- .track .reached:last-child:before {left:calc(150% - 31px);top:17px;transform:rotate(-45deg)}
+ .track:not(.crosscheck)>div:not(:last-child):after {left:50%;top:calc(100% + 3px);width:1px;height:20px}
+ .crosscheck>div::before {content:"→";bottom:auto;top:11px;left:-11px}
  .outcomes {grid-template-columns:1fr;gap:18px}
  .offers article {padding:22px}
  .offer-items {grid-template-columns:1fr}
@@ -363,7 +364,6 @@
 .intro h1 {text-wrap:balance}
 .story .ribbon li:last-child {min-height:calc(var(--size)*.8 + 127px)}
 .instrument .switcher {position:relative}
-.chapter .track .reached:last-child:after {animation-iteration-count:1}
 html:is([data-motion=final],[data-motion=reduced]) .page-frame * {animation:none!important;transition:none!important}
 @media(max-width:800px){
  .story .ribbon li:last-child {min-height:120px}

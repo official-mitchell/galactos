@@ -94,7 +94,7 @@ export function Explanation() {
     </Spread>
   )
 }
-const verifyTimes = [850, 950, 1000, 1300, 1250, 1250, 0]
+const verifyTimes = [850, 950, 1000, 1300, 950, 950, 950, 950, 0]
 export function Comparison() {
   const { ref, step, control } = useSequence(verifyTimes)
   return (
@@ -128,16 +128,16 @@ export function Comparison() {
             </span>
             Required by Cutoff
           </div>
-          <div data-shown={step >= 5}>
+          <div data-shown={step >= 6}>
             <span>Off</span>Expected Renewal
           </div>
-          <div data-shown={step >= 6}>
+          <div data-shown={step >= 7}>
             <span>On</span>
             <div>
               Observed at <ClockTime value="10:05" />
             </div>
           </div>
-          <div data-shown={step >= 6}>
+          <div data-shown={step >= 8}>
             <span>
               <TriangleAlert />
             </span>
@@ -146,23 +146,17 @@ export function Comparison() {
         </div>
       </div>
       <div className="outcomes">
-        <p>
-          <strong>
-            <Clock3 /> Pending
-          </strong>
-          The refund still has time to settle.
-        </p>
-        <p>
-          <strong>
-            <CircleHelp /> Unknown
-          </strong>
-          A ledger outage would leave settlement unconfirmed.
-        </p>
-        <p>
+        <p className="verified-outcome">
           <strong className="source">
-            <i className="terminal" /> Verified Complete
+            <i className="terminal" aria-hidden="true" /> Verified Completion
           </strong>
-          Renewal off by cutoff and refund settled within the window.
+          <span>Renewal off by cutoff and refund settled within the window.</span>
+        </p>
+        <p>
+          <strong>
+            <CircleHelp aria-hidden="true" /> Unknown
+          </strong>
+          <span>A ledger outage would leave settlement unconfirmed.</span>
         </p>
       </div>
       <h3 className="signature">

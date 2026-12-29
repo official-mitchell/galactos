@@ -29,6 +29,9 @@ Format:
 
 ---
 
+## 2026-12-29
+- [Codex] Paired reported steps with independently revealed checks and simplified the completion outcomes.
+
 ## 2026-12-28
 - [Codex] Staggered case verification and rotated case tabs after the hold. Refined hero and recognition typography and clarified the evidence panel.
 - [Codex] Applied browser feedback to the hero clocks and trace, case playback and typography, sample handoff, and cycling recognition cards.

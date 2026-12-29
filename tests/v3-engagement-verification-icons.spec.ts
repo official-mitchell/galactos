@@ -16,16 +16,15 @@ test("the two scopes, seven deliverables and three choices are visible", async (
   )
   await expect(page.locator(".file-line")).toHaveCount(6)
 })
-test("independent verification names four distinct outcomes", async ({
+test("independent verification emphasizes verified completion and unknown outcomes", async ({
   page,
 }) => {
   await page.goto("/?motion=final")
   await expect(page.locator(".track .reached")).toHaveCount(4)
   await expect(page.locator(".crosscheck")).toContainText("Incomplete")
   await expect(page.locator(".outcomes strong")).toHaveText([
-    "Pending",
+    "Verified Completion",
     "Unknown",
-    "Verified Complete",
   ])
   await expect(page.locator(".terminal")).toHaveCount(1)
 })
