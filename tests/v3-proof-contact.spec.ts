@@ -8,7 +8,9 @@ test("the examples contain no intake fields and the worksheet is gone", async ({
 }) => {
   await expect(page.locator(".example-note option")).toHaveCount(5)
   await page.selectOption("#example", "3")
-  await expect(page.locator(".example-note blockquote")).toContainText("offboarding")
+  await expect(page.locator(".example-note blockquote")).toContainText(
+    "offboarding",
+  )
   await expect(page.locator("#section-proof,textarea,input")).toHaveCount(0)
 })
 test("contact discloses the five fields only after an explicit choice", async ({
@@ -33,7 +35,7 @@ test("invalid email cannot send and email fallback remains available", async ({
   await section.getByRole("button", { name: "Send" }).click()
   await expect(section).toContainText("valid email")
   await expect(
-    section.locator('a[href="mailto:hello@galactos.io"]'),
+    page.locator('footer a[href="mailto:hello@galactos.io"]'),
   ).toBeVisible()
 })
 test("referral provides copyable text when clipboard is denied", async ({
@@ -49,7 +51,9 @@ test("referral provides copyable text when clipboard is denied", async ({
   )
 })
 
-test("opening a method inquiry survives refresh and cancel returns focus", async ({ page }) => {
+test("opening a method inquiry survives refresh and cancel returns focus", async ({
+  page,
+}) => {
   await page.goto("/method#section-cta")
   const first = page.locator("#f-name")
   await expect(first).toBeFocused()

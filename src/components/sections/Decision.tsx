@@ -1,6 +1,6 @@
 import {
   ArrowRight,
-  ArrowUpRight,
+  KeyRound,
   Check,
   Database,
   FileText,
@@ -150,7 +150,9 @@ export function Comparison() {
           <strong className="source">
             <i className="terminal" aria-hidden="true" /> Verified Completion
           </strong>
-          <span>Renewal off by cutoff and refund settled within the window.</span>
+          <span>
+            Renewal off by cutoff and refund settled within the window.
+          </span>
         </p>
         <p>
           <strong>
@@ -168,20 +170,17 @@ export function Comparison() {
 export function Walkthrough() {
   return (
     <Spread id="method" ink>
-      <div className="split">
+      <div className="centered-action">
         <h2>
           Follow <em>the outcome</em>.
         </h2>
-        <div>
-          <p>
-            Was it safe to tell the customer their subscription was canceled?
-            Trace the request from a support promise to a proposed repair, then
-            inspect the evidence yourself.
-          </p>
-          <a className="text-link" href="/method">
-            Explore How It Works <ArrowUpRight />
-          </a>
-        </div>
+        <p>
+          Trace the request from a support promise to a proposed repair, then
+          inspect the evidence yourself.
+        </p>
+        <a className="action" href="/method">
+          Explore How It Works <ArrowRight />
+        </a>
       </div>
     </Spread>
   )
@@ -236,9 +235,8 @@ export function EngagementPath() {
           and fix it <em>if you choose</em>.
         </h2>
         <p>
-          Start with a fit conversation about one live workflow, its owner and
-          the records you can share. Before paid work, agree in writing on fees,
-          timing, access, exclusions and the decision you need to make.
+          Start with a fit conversation about one live workflow, its owner, and
+          the records you can share.
         </p>
       </div>
       <div className="offers">
@@ -260,15 +258,14 @@ export function EngagementPath() {
           </article>
         ))}
       </div>
-      <div className="decision">
+      <div className="decision centered-action">
         <h3>After Diagnosis</h3>
         <p>
           Keep the files and stop, assign a repair internally, or commission a
-          sprint. If you can already trace the discrepancy and test the repair,
-          start there.
+          sprint.
         </p>
-        <a className="text-link" href="/method#scope">
-          Review the Scope <ArrowUpRight />
+        <a className="action" href="/method#scope">
+          Review the Scope <ArrowRight />
         </a>
       </div>
     </Spread>
@@ -287,20 +284,28 @@ export function Practitioner() {
             requests with your engineers to separate what the records establish
             from what still needs testing.
           </p>
-          <a href="mailto:hello@galactos.io" className="text-link">
+          <a href="mailto:hello@galactos.io" className="action action-outline">
             Email Mitchell <ArrowRight />
           </a>
         </div>
         <aside className="margin-note">
-          <p className="kicker">An Investigation Note</p>
           <h3>“Accepted” is a dangerous place to retry.</h3>
-          <p>
-            Missing confirmation could mean the refund succeeded and the
-            response was lost. Read the ledger against the original payment
-            before retrying. Reuse the request key to prevent a second credit.
-          </p>
-          <a className="text-link" href="/method#repair">
-            Inspect the Illustrative Test Plan <ArrowUpRight />
+          <ul className="investigation-steps">
+            <li>
+              <CircleHelp aria-hidden="true" /> Missing confirmation could mean
+              the refund succeeded and the response was lost.
+            </li>
+            <li>
+              <FileSearch aria-hidden="true" /> Read the ledger against the
+              original payment before retrying.
+            </li>
+            <li>
+              <KeyRound aria-hidden="true" /> Reuse the request key to prevent a
+              second credit.
+            </li>
+          </ul>
+          <a className="action action-outline" href="/method#repair">
+            Inspect the Illustrative Test Plan <ArrowRight />
           </a>
         </aside>
       </div>

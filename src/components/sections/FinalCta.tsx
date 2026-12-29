@@ -165,12 +165,12 @@ export function FinalCta() {
     if (!formOpen || submitted) return
     // Wait for the form to mount, and let the browser finish restoring the fragment on refresh.
     const frame = requestAnimationFrame(focusInquiry)
-    window.addEventListener("load",focusInquiry,{once:true})
+    window.addEventListener("load", focusInquiry, { once: true })
     return () => {
       cancelAnimationFrame(frame)
-      window.removeEventListener("load",focusInquiry)
+      window.removeEventListener("load", focusInquiry)
     }
-  },[formOpen,submitted])
+  }, [formOpen, submitted])
   useEffect(() => {
     function sync() {
       setFormOpen(location.hash === "#section-cta")
@@ -211,10 +211,6 @@ export function FinalCta() {
             What starts the work, which tools touch it, and what still makes you
             check?
           </p>
-          <p>
-            Mitchell will read your note and reply with any questions before
-            suggesting a conversation.
-          </p>
           {!formOpen && !submitted && (
             <a
               ref={trigger}
@@ -231,9 +227,6 @@ export function FinalCta() {
               Describe Your Workflow <ArrowRight />
             </a>
           )}
-          <a className="email" href={"mailto:" + CONTACT_EMAIL}>
-            Prefer email? {CONTACT_EMAIL}
-          </a>
           <Referral />
         </div>
         {submitted ? (
@@ -363,6 +356,7 @@ export function SiteFooter() {
           <a href="/method">How It Works</a>
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>
+          <a href={"mailto:" + CONTACT_EMAIL}>{CONTACT_EMAIL}</a>
         </div>
         <p>{CANONICAL_DEFINITION}</p>
         <p>© {new Date().getFullYear()} Galactos</p>

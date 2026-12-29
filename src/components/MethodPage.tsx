@@ -679,10 +679,11 @@ function Scope() {
           <div>
             <dt>Before Access</dt>
             <dd>
-              Mitchell Opatowsky agrees fees, timing, participants, exclusions,
-              retention and deletion with you in writing. Start with redacted
-              examples and read-only evidence. Leave sensitive records out of
-              the inquiry.
+              Before paid work, agree in writing on fees, timing, access,
+              exclusions and the decision you need to make. Agree on
+              participants, retention and deletion at the same time. Start with
+              redacted examples and read-only evidence. Leave sensitive records
+              out of the inquiry.
             </dd>
           </div>
           <div>

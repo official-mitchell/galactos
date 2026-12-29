@@ -30,6 +30,7 @@ Format:
 ---
 
 ## 2026-12-29
+- [Codex] Centered the walkthrough and decision, moved scope and email copy, and updated practitioner and handoff actions.
 - [Codex] Paired reported steps with independently revealed checks and simplified the completion outcomes.
 
 ## 2026-12-28
