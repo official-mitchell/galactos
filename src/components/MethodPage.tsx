@@ -18,6 +18,7 @@ import {
 } from "lucide-react"
 import { SiteHeader } from "./shell/SiteHeader"
 import { FinalCta, SiteFooter } from "./sections/FinalCta"
+import { ClockText, ClockTime } from "./ClockTime"
 import { handoff } from "./sections/Investigation"
 import { useSequence } from "../motion/useSequence"
 import { WorkflowArt } from "./sections/WorkflowArt"
@@ -33,8 +34,9 @@ function Opening() {
           <div>
             <p className="kicker">How It Works · Illustrative Support Case</p>
             <h1>
-              Support closed the ticket at 09:03. <em>Was it safe</em> to tell
-              the customer the subscription was canceled?
+              Support closed the ticket at <ClockTime value="09:03" />.{" "}
+              <em>Was it safe</em> to tell the customer the subscription was
+              canceled?
             </h1>
             <p>
               Follow one fictional request across support, payments and billing.
@@ -46,7 +48,9 @@ function Opening() {
             <div>
               <WorkflowArt index={0} />
               <div>
-                <p className="kicker">09:00 · Customer Request</p>
+                <p className="kicker">
+                  <ClockTime value="09:00" /> · Customer Request
+                </p>
                 <h3>
                   “Please cancel my subscription and refund my last payment.”
                 </h3>
@@ -55,13 +59,16 @@ function Opening() {
             <div>
               <WorkflowArt index={4} />
               <div>
-                <p className="kicker">10:05 · Billing Schedule</p>
+                <p className="kicker">
+                  <ClockTime value="10:05" /> · Billing Schedule
+                </p>
                 <h3 className="warn">Renewal Still Scheduled</h3>
               </div>
             </div>
             <p>
-              <strong>No.</strong> The 10:00 cancellation cutoff has passed. The
-              refund is still within its three-business-day window.
+              <strong>No.</strong> The <ClockTime value="10:00" /> cancellation
+              cutoff has passed. The refund is still within its
+              three-business-day window.
             </p>
           </div>
         </div>
@@ -157,7 +164,7 @@ function Investigation() {
                 </span>
                 <p className="mobile-probe">{steps[i][1]}</p>
                 <div data-shown={step >= i}>
-                  {text}
+                  <ClockText>{text}</ClockText>
                   {i === 2 && (
                     <div className="fields">
                       <span>
@@ -213,7 +220,9 @@ function Reasoning() {
             ].map(([label, detail]) => (
               <div key={label}>
                 <dt>{label}</dt>
-                <dd>{detail}</dd>
+                <dd>
+                  <ClockText>{detail}</ClockText>
+                </dd>
               </div>
             ))}
           </dl>
@@ -239,7 +248,9 @@ function Reasoning() {
             ].map(([label, desc]) => (
               <li key={label}>
                 <strong>{label}</strong>
-                <p>{desc}</p>
+                <p>
+                  <ClockText>{desc}</ClockText>
+                </p>
               </li>
             ))}
           </ol>
@@ -459,7 +470,9 @@ function Artifacts() {
         ],
       ].map(([term, record, note]) => (
         <div key={term}>
-          <strong>{term}</strong>
+          <strong>
+            <ClockText>{term}</ClockText>
+          </strong>
           <span className="source">{record}</span>
           <p>{note}</p>
         </div>
@@ -498,12 +511,12 @@ function Artifacts() {
       ].map(([time, event, read, status], i) => (
         <div key={read}>
           <span>
-            {time}
+            <ClockTime value={time} />
             <strong>{event}</strong>
           </span>
           <ArrowRight />
           <span>
-            {read}
+            <ClockText>{read}</ClockText>
             <strong className={i === 1 || i === 2 ? "warn" : ""}>
               {status}
             </strong>
@@ -542,7 +555,9 @@ function Artifacts() {
         ].map(([term, detail]) => (
           <div key={term}>
             <dt>{term}</dt>
-            <dd>{detail}</dd>
+            <dd>
+              <ClockText>{detail}</ClockText>
+            </dd>
           </div>
         ))}
       </dl>
@@ -570,7 +585,9 @@ function Artifacts() {
       ].map(([state, detail]) => (
         <div key={state}>
           <strong>{state}</strong>
-          <p>{detail}</p>
+          <p>
+            <ClockText>{detail}</ClockText>
+          </p>
         </div>
       ))}
       <p>

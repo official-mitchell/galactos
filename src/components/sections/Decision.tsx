@@ -16,6 +16,7 @@ import {
   CodeXml,
   SlidersHorizontal,
 } from "lucide-react"
+import { ClockTime } from "../ClockTime"
 import { Spread } from "./Investigation"
 import { useSequence } from "../../motion/useSequence"
 
@@ -98,13 +99,19 @@ export function Comparison() {
         <div className="track crosscheck">
           <h3>Independent Check</h3>
           <div data-shown={step >= 5}>
-            <span>10:00</span>Required by Cutoff
+            <span>
+              <ClockTime value="10:00" />
+            </span>
+            Required by Cutoff
           </div>
           <div data-shown={step >= 5}>
             <span>Off</span>Expected Renewal
           </div>
           <div data-shown={step >= 6}>
-            <span>On</span>Observed at 10:05
+            <span>On</span>
+            <div>
+              Observed at <ClockTime value="10:05" />
+            </div>
           </div>
           <div data-shown={step >= 6}>
             <span>

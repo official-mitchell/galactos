@@ -20,23 +20,41 @@ test("opening stays centered above the five illustrated moments", async ({
 test("request leads to a local closure, then a billing read", async ({
   page,
 }) => {
+  test.setTimeout(60000)
   await page.clock.install()
   await page.goto("/")
   const story = page.locator(".story")
   await story.scrollIntoViewIfNeeded()
   await expect(story).toHaveAttribute("data-running", "true")
+  await page.clock.pauseAt(
+    new Date(await page.evaluate(() => Date.now() + 300)),
+  )
   await expect(story).not.toContainText("Ticket Closed")
-  await page.clock.runFor(1300)
+  await page.clock.fastForward(1300)
   await expect(story).toContainText("Refund Accepted")
-  await page.clock.runFor(1100)
+  await page.clock.fastForward(1100)
   await expect(story).toContainText("Cancellation Queued")
-  await page.clock.runFor(1100)
+  await page.clock.fastForward(1100)
   await expect(story).toContainText("Ticket Closed")
-  await expect(story).not.toContainText("Next Charge Still Scheduled")
-  await page.clock.runFor(1500)
-  await expect(story).toContainText("Next Charge Still Scheduled")
-  await page.clock.runFor(900)
-  await expect(story.locator(".consequence")).toHaveCSS("opacity", "1")
+  await expect(story).not.toContainText("Payment Remains")
+  await page.clock.fastForward(1500)
+  await expect(story).toContainText("Payment Remains")
+  await page.clock.fastForward(900)
+  await expect(story.locator(".consequence")).toHaveAttribute(
+    "data-shown",
+    "true",
+  )
+  await expect(story).toHaveAttribute("data-flowing", "true")
+  await expect(story.locator(".wire")).toHaveCount(3)
+  expect(
+    await story
+      .locator(".wire i")
+      .first()
+      .evaluate(
+        (element) =>
+          getComputedStyle(element, "::after").animationIterationCount,
+      ),
+  ).toBe("infinite")
 })
 test("reduced motion makes the completed illustration immediately available", async ({
   page,
@@ -45,9 +63,7 @@ test("reduced motion makes the completed illustration immediately available", as
   await page.goto("/")
   await expect(page.locator(".story .arrived")).toHaveCount(5)
   await expect(page.locator(".story")).toContainText("Ticket Closed")
-  await expect(page.locator(".story")).toContainText(
-    "Next Charge Still Scheduled",
-  )
+  await expect(page.locator(".story")).toContainText("Payment Remains")
 })
 test.describe("prerender", () => {
   test.use({ javaScriptEnabled: false })

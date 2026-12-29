@@ -73,19 +73,17 @@
 .arrived .wire i {transform:scaleX(1)}
 .wire i:after {content:"";position:absolute;width:7px;height:7px;border-radius:50%;top:50%;transform:translateY(-50%);right:0;background:currentColor;opacity:0}
 [data-current=true] .wire i:after {opacity:1}
-.ribbon li:nth-child(4) .wire {color:var(--blue)}
 .ribbon li:last-child {background:var(--peach);border-radius:8px;transition:background .55s}
 .ribbon li:last-child:not(.arrived) {background:var(--wash)}
 .cutoff {position:absolute;left:0;top:0;transform:translate(-50%,-42%);font-size:12px;font-weight:560;color:var(--sub);padding:2px 8px;background:var(--surface-base);border-radius:3px;z-index:1}
 .ribbon li:last-child:before {content:"";position:absolute;left:0;top:0;height:100%;border-left:1px dashed var(--sub)}
 .ribbon li:not(.arrived) .etching {opacity:.37}
-.ribbon li:not(.arrived) .lift,.ribbon li:not(.arrived) time {visibility:hidden}
+.ribbon li:not(.arrived) .lift,.ribbon li:not(.arrived) .moment time {visibility:hidden}
 .moment {margin-top:10px;display:grid;justify-items:center;gap:4px;font-size:14px;color:var(--sub);line-height:1.4;padding-inline:8px}
 .moment time {font-variant-numeric:tabular-nums;font-size:13px;font-weight:550;letter-spacing:.04em}
 .moment strong {font-size:clamp(16px,1.28vw,19px);letter-spacing:-.025em}
 .ribbon li:first-child span {max-width:250px}
 .ribbon li:nth-child(4).arrived strong {color:var(--good)}
-.ribbon li:last-child.arrived strong {color:var(--warning);font-family:var(--font-display);font-size:clamp(21px,1.8vw,27px);line-height:1.04;max-width:210px}
 .ribbon li:last-child .art {transform:translateY(5px)}
 .ribbon li:last-child {padding-bottom:12px}
 .chapter .consequence {color:var(--ink);font:510 clamp(24px,2.1vw,34px)/1.2 var(--font-display);letter-spacing:-.025em;transition:opacity .55s,transform .55s}
@@ -118,11 +116,10 @@
  .ribbon li:last-child time {top:17px}
  .cutoff {top:0;left:auto;right:16px;transform:translateY(-50%)}
  .art {height:100%;align-items:center}
- .wire {top:calc(50% + 31px);left:50%;width:1.5px;height:calc(100% - 42px)}
+ .wire {top:calc(50% + var(--size)*.34);bottom:-12px;left:50%;width:1.5px;height:auto}
  .wire i {transform-origin:top;transform:scaleY(0)}
  .wire:after {top:auto;bottom:0;right:auto;left:50%;transform:translateX(-50%) rotate(135deg)}
  .wire i:after {top:auto;bottom:0;right:auto;left:50%;transform:translateX(-50%)}
- .ribbon li:nth-child(4) .wire {height:calc(100% - 16px);z-index:2}
  .identity {font-size:25px}
  .identity img {height:27px!important}
 }
@@ -147,7 +144,6 @@
 }
 .intro h1 {letter-spacing:-.038em;word-spacing:.025em}
 .ribbon .wire {z-index:2}
-.ribbon li:last-child.arrived strong {max-width:185px}
 @media(min-width:801px) {
  .ribbon li:last-child {background:transparent}
  .ribbon li:last-child.arrived {background:var(--peach)}
@@ -185,7 +181,7 @@
 .checks>div {padding-inline:10px}
 .checks>div+div {border-left:1px solid var(--rule)}
 .checks b {font-weight:520;font-size:14px}
-.checks strong {font:560 clamp(21px,1.8vw,27px)/1.2 var(--font-display);letter-spacing:-.025em;gap:9px;justify-content:center;margin:5px 0}
+.checks strong {font:650 clamp(16px,1.4vw,21px)/1.3 var(--font-body);letter-spacing:-.01em;gap:9px;justify-content:center;margin:5px 0}
 .checks .failed strong {color:var(--warning)}
 .checks .verified strong {color:var(--blue)}
 .checks p {font-size:14px}
@@ -204,14 +200,13 @@
 .file-line p {margin-top:3px}
 .file-table .file-head {letter-spacing:.08em;align-items:end}
 .folio {border:1px solid var(--rule);padding:clamp(24px,2.3vw,40px);background:var(--face);border-radius:8px}
-.folio h3 {margin:18px 0 24px}
-.folio p {font-size:16px;margin-top:18px}
+.folio h3 {margin:0}
+.chapter .folio-subtitle {font:560 17px/1.4 var(--font-body);margin:8px 0 20px}
 .objection {display:grid;grid-template-columns:1fr;max-width:760px;margin:64px auto 0;text-align:center;gap:15px}
 .objection h3 {font-size:clamp(34px,3vw,48px)}
-.objection p:last-child {font-size:15px}
-.signals {display:grid;grid-template-columns:1fr 1fr;column-gap:var(--gap);margin-top:42px}
-.signals details {border-top:1px solid var(--rule);padding:25px 0}
-.signals summary {list-style:none;display:grid;grid-template-columns:86px 1fr 20px;align-items:center;gap:20px}
+.signals {display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:16px 24px;margin-top:42px}
+.signals details {border:1px solid var(--rule);border-radius:12px;background:var(--face);overflow:hidden}
+.signals summary {list-style:none;display:grid;grid-template-columns:86px minmax(0,1fr) auto;align-items:center;gap:16px;padding:20px}
 .signals summary::-webkit-details-marker {display:none}
 .mini-flow {gap:7px}
 .mini-flow svg {width:28px;height:28px;stroke-width:1.45}
@@ -220,7 +215,7 @@
 .signals details:last-child .mini-flow svg:last-child {color:var(--blue)}
 .signals summary b {font-size:18px;letter-spacing:-.02em;font-weight:610}
 .signals summary span span,.signals p {display:block;color:var(--sub);font-size:15px}
-.signals p {margin:12px 26px 0 106px;color:var(--blue)}
+.signals p {margin:0;padding:0 20px 18px 122px;color:var(--blue)}
 @media(max-width:1050px){
  .inventory,.signals {grid-template-columns:1fr}
  .switcher {gap:14px;padding-inline:16px}
@@ -255,8 +250,8 @@
  .signals summary {grid-template-columns:minmax(0,1fr) auto;row-gap:10px}
  .signals summary>span:nth-child(2) {grid-column:1/-1}
  .signals summary .signal-toggle {grid-area:1/2}
- .signals details {padding:18px 0}
- .signals p {margin:8px 0 0}
+ .signals p {padding:0 16px 16px}
+ .signals summary {padding:16px}
  .signals,.lead-in {margin-block:0 24px}
  .signals {margin-top:26px}
 }
@@ -387,7 +382,6 @@ html:is([data-motion=final],[data-motion=reduced]) .page-frame * {animation:none
  .ribbon li:first-child time {right:2px}
  .ribbon li:first-child .moment strong {padding-right:40px}
  .ribbon li:last-child .moment strong {padding-right:0}
- .ribbon .wire {height:calc(100% - 32px);top:calc(50% + 26px)}
 }
 @media(max-height:780px) and (min-width:1050px){
  #section-hero.chapter {padding-top:30px;padding-bottom:28px}
@@ -401,7 +395,6 @@ html:is([data-motion=final],[data-motion=reduced]) .page-frame * {animation:none
 .interpretation {position:relative}
 .story .ribbon li:not(.arrived) .wire i,.story .ribbon li:last-child:not(.arrived) {transition:none}
 .story .ribbon li:not(.arrived) .wire i {transform:scale(0)}
-.story .ribbon li:nth-child(4):not(.arrived) .wire:after {opacity:0}
 .story .ribbon li:not(.arrived) .etching {transition:none}
 .etching {transition:opacity .45s}
 .no-js .form-trigger {display:none}
@@ -450,12 +443,13 @@ html:is([data-motion=final],[data-motion=reduced]) .page-frame * {animation:none
   letter-spacing:.025em;
 }
 .obligation {padding:28px 18px 12px}
-.obligation blockquote,.chapter .case-question-text {
+.chapter .obligation h3 {
   font:580 clamp(22px,2vw,30px)/1.25 var(--font-display);
   color:var(--ink);
   margin:8px auto 0;
 }
 .case-question {padding:8px 16px 28px}
+.chapter .case-question-text {font:550 clamp(16px,1.5vw,20px)/1.45 var(--font-body)}
 .requirements {display:flex;justify-content:center;flex-wrap:wrap;gap:10px 20px;margin:14px auto 0;color:var(--sub)}
 .requirements li,.inquiry>div,.handoff-check li {display:flex;align-items:start;gap:9px}
 .requirements svg,.inquiry svg,.handoff-check svg {width:19px;height:19px;flex:none;color:var(--blue)}
@@ -467,20 +461,13 @@ html:is([data-motion=final],[data-motion=reduced]) .page-frame * {animation:none
 .case-body .verdict h4 {color:var(--warning);margin:4px 0 8px}
 .case-body .inquiry {max-width:800px;margin:auto;gap:24px;padding:12px 22px 24px}
 .case-body .inquiry>div {padding:14px;border:1px solid var(--rule);border-radius:8px}
-.case-playback {display:flex;justify-content:center;padding-bottom:8px}
-.case-playback:empty {display:none}
 .folio .action {background:var(--ink);color:#0f1e2e;margin-top:22px}
 .folio .action:hover {background:#fff}
 .handoff-check {position:relative;margin-top:12px}
 .handoff-check ol {display:grid;gap:16px}
 .handoff-check li {font-size:15px;line-height:1.45}
-.handoff-check .time-control {margin-top:8px}
 .signal-toggle {width:19px;height:19px;color:var(--sub);transition:transform .2s}
 .signals details[open] .signal-toggle {transform:rotate(180deg)}
-.signals details:first-child {border-top:0}
-@media(min-width:1051px) {
- .signals details:nth-child(2) {border-top:0}
-}
 .evidence-path {border:1px solid var(--rule);border-radius:10px;padding:clamp(16px,3vw,30px);background:var(--face)}
 .evidence-read {display:flex;align-items:start;gap:12px}
 .evidence-path svg {width:21px;height:21px;flex:none;color:var(--blue)}
@@ -512,3 +499,56 @@ html:is([data-motion=final],[data-motion=reduced]) .page-frame * {animation:none
 @media(prefers-reduced-motion:reduce) {
  .wire i:after {animation:none!important}
 }
+
+.clock-time {
+  font-family:"Cascadia Mono","IBM Plex Mono",Consolas,"Liberation Mono",monospace;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.035em;
+  white-space:nowrap;
+}
+.moment .request-quote {
+  max-width:250px;
+  text-align:left;
+  border-inline-start:3px solid var(--blue);
+  background:var(--wash);
+  border-radius:0 5px 5px 0;
+  padding:7px 9px;
+}
+.moment .billing-outcome {
+  color:var(--warning);
+  font:650 clamp(16px,1.4vw,21px)/1.3 var(--font-body);
+}
+@media (min-width:801px) {
+  .chapter .consequence {margin-block:24px 30px}
+  .signal-toggle {width:22px;height:22px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  html.js:not([data-motion=final],[data-motion=reduced]) .story[data-flowing=true] .wire i {
+    overflow:hidden;
+  }
+  html.js:not([data-motion=final],[data-motion=reduced]) .story[data-flowing=true] .wire i:after {
+    inset:0;
+    width:100%;
+    height:100%;
+    background:linear-gradient(90deg,transparent,var(--blue),transparent);
+    border-radius:0;
+    animation:wire-flow 2.4s linear infinite;
+  }
+  .story[data-flowing=true] .ribbon li:nth-child(2) .wire i:after {animation-delay:-.8s}
+  .story[data-flowing=true] .ribbon li:nth-child(3) .wire i:after {animation-delay:-1.6s}
+  .signals details::details-content {
+    interpolate-size:allow-keywords;
+    block-size:0;
+    overflow:clip;
+    transition:block-size .26s ease,content-visibility .26s allow-discrete;
+  }
+  .signals details[open]::details-content {block-size:auto}
+  @media (max-width:800px) {
+    html.js:not([data-motion=final],[data-motion=reduced]) .story[data-flowing=true] .wire i:after {
+      background:linear-gradient(180deg,transparent,var(--blue),transparent);
+      animation-name:wire-flow-down;
+    }
+  }
+}
+@keyframes wire-flow {from {transform:translateX(-100%)} to {transform:translateX(100%)}}
+@keyframes wire-flow-down {from {transform:translateY(-100%)} to {transform:translateY(100%)}}

@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react"
 import { trackContact, trackEvent } from "../../analytics/track"
 import { storySectionProps } from "../../content/sections"
 import { useSequence } from "../../motion/useSequence"
+import { ClockTime } from "../ClockTime"
 import { WorkflowArt } from "./WorkflowArt"
 
 const moments = [
@@ -13,11 +14,11 @@ const moments = [
   ["09:02", "Refund Accepted", "Payment API"],
   ["09:02", "Cancellation Queued", "Billing Queue"],
   ["09:03", "Ticket Closed", "Support Desk"],
-  ["10:05", "Next Charge Still Scheduled", "Billing Record"],
+  ["10:05", "Billing Record", "Payment Remains"],
 ]
 const pacing = [1150, 1050, 1050, 1450, 800, 0]
 export function Hero() {
-  const { ref, step, control, running, ready } = useSequence(pacing)
+  const { ref, step, control, running, ready, inMotion } = useSequence(pacing)
   return (
     <section
       id="section-hero"
@@ -57,6 +58,7 @@ export function Hero() {
           data-ready={ready}
           ref={ref}
           data-running={running}
+          data-flowing={inMotion && step === 5}
         >
           <div className="story-caption">
             <h2>When the workflow breaks</h2>
@@ -69,17 +71,21 @@ export function Hero() {
                 className={step >= i ? "arrived" : ""}
                 data-current={step === i}
               >
-                {i === 4 && <span className="cutoff">10:00 Cutoff</span>}
+                {i === 4 && (
+                  <span className="cutoff">
+                    <ClockTime value="10:00" /> Cutoff
+                  </span>
+                )}
                 <div className="art">
                   <WorkflowArt index={i} />
-                  {i < 4 && (
-                    <span className="wire">
+                  {i < 3 && (
+                    <span className="wire" aria-hidden="true">
                       <i />
                     </span>
                   )}
                 </div>
                 <div className="moment">
-                  <time>{time}</time>
+                  <ClockTime value={time} />
                   <strong>
                     {step < i
                       ? [
@@ -91,15 +97,17 @@ export function Hero() {
                         ][i]
                       : label}
                   </strong>
-                  <span>
-                    {i === 0
-                      ? detail
-                      : step < i
-                        ? i === 4
+                  {i === 0 ? (
+                    <blockquote className="request-quote">{detail}</blockquote>
+                  ) : (
+                    <span className={i === 4 ? "billing-outcome" : undefined}>
+                      {step >= i
+                        ? detail
+                        : i === 4
                           ? "Read After Cutoff"
-                          : "Awaiting Event"
-                        : detail}
-                  </span>
+                          : "Awaiting Event"}
+                    </span>
+                  )}
                 </div>
               </li>
             ))}

@@ -6,6 +6,7 @@ import { Pause, Play } from "lucide-react"
 export function useSequence(
   delays: readonly number[],
   restartSelected = false,
+  hold = false,
 ) {
   const ref = useRef<HTMLDivElement>(null)
   const [ready, setReady] = useState(false)
@@ -52,8 +53,8 @@ export function useSequence(
       document.removeEventListener("visibilitychange", sync)
     }
   }, [])
-  const running =
-    visible && enabled && !paused && !(step === last && !restartSelected)
+  const inMotion = visible && enabled && !paused && !hold
+  const running = inMotion && !(step === last && !restartSelected)
   useEffect(() => {
     if (!running) return
     const timer = window.setTimeout(() => {
@@ -74,6 +75,10 @@ export function useSequence(
   return {
     ref,
     ready,
+    enabled,
+    inMotion,
+    paused,
+    togglePaused: () => setPaused((current) => !current),
     cycle,
     select,
     step: enabled ? step : last,
